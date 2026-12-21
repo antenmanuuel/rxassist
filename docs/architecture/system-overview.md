@@ -1,7 +1,8 @@
 # System overview
 
 Status on 2026-12-21: labels are loaded from DailyMed and RxNorm by a command, stored in
-PostgreSQL, and shown in the web app through the API. Everything drawn with a dashed
+PostgreSQL, searched by words and by meaning together, and shown in the web app through
+the API. The [retrieval pipeline](hybrid-rag-pipeline.md) has its own diagram. Everything drawn with a dashed
 border is planned. openFDA is not used yet.
 
 ## Target architecture
@@ -37,7 +38,7 @@ flowchart LR
     workers --> search
 
     classDef planned stroke-dasharray: 5 5
-    class mcp,retrieval,evidence,orchestration,claude,search,cache,kafka,workers planned
+    class mcp,evidence,orchestration,claude,cache,kafka,workers planned
 ```
 
 ## Responsibilities
@@ -72,6 +73,7 @@ erDiagram
     labels ||--o{ label_versions : "is published as"
     label_versions ||--|{ products : covers
     label_versions ||--|{ sections : contains
+    sections ||--o{ chunks : "is split into"
     products }o--o{ medications : "has active ingredient"
     labels {
         uuid set_id UK "same across versions"
@@ -93,6 +95,13 @@ erDiagram
         text number
         text text
     }
+    chunks {
+        int start_offset "place in the section text"
+        int end_offset
+        vector embedding "384 numbers"
+        tsvector search_vector "word list"
+        text index_version "model and passage size"
+    }
     medications {
         text rxcui UK "RxNorm ingredient"
     }
@@ -105,7 +114,9 @@ erDiagram
 
 Stored versions are never changed; see
 [decision 5](../decisions/0005-store-immutable-label-versions.md). `ingestion_attempts`
-has no foreign key, because an attempt can fail before a label exists.
+has no foreign key, because an attempt can fail before a label exists. `chunks` can always
+be rebuilt from `sections`; see
+[decision 6](../decisions/0006-measure-two-simple-searches-first.md).
 
 ## Request sequence: system status (implemented)
 
@@ -132,12 +143,14 @@ sequenceDiagram
 `/ready` answers whether it can do useful work. If the API itself does not respond,
 the page says so and does not guess the state of the database.
 
-## Failure handling (planned)
+## Failure handling
+
+Only the OpenSearch row is implemented.
 
 | Failure | Behavior |
 |---|---|
 | Claude unavailable | Show the retrieved source passages without a generated answer |
-| OpenSearch unavailable | Semantic search only, clearly labelled |
+| OpenSearch unavailable | Search by meaning only, clearly labelled (implemented) |
 | Redis unavailable | Read from PostgreSQL, more slowly |
 | New label version fails to process | Keep serving the last complete version |
 | Not enough evidence | Say so instead of answering |

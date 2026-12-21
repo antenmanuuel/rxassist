@@ -27,7 +27,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${hanken.variable} ${sourceSerif.variable}`}>
+    <html
+      lang="en"
+      // Tells Next.js to jump, not glide, when a link opens another page.
+      data-scroll-behavior="smooth"
+      className={`${hanken.variable} ${sourceSerif.variable}`}
+    >
       <body className="flex min-h-dvh flex-col antialiased">
         <header className="sticky top-0 z-30 border-b border-line/70 bg-page/80 backdrop-blur-xl">
           <div className="mx-auto flex h-16 max-w-7xl items-center gap-5 px-5 sm:gap-8 sm:px-8">
@@ -43,8 +48,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </Suspense>
             </div>
             <Link
-              href="/medications"
+              href="/search"
               className="ml-auto font-semibold hover:text-accent sm:ml-0"
+            >
+              Search
+            </Link>
+            <Link
+              href="/medications"
+              className="font-semibold hover:text-accent"
             >
               Medications
             </Link>

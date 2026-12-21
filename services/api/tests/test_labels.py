@@ -85,6 +85,15 @@ def test_search_matches_ingredient_and_brand_names_literally(client: TestClient)
     assert names(client, search="a\x00lpha") == ["alphamine"]
 
 
+def test_search_by_post_gives_the_same_result(client: TestClient) -> None:
+    url = "/api/v1/medications"
+    assert (
+        client.post(f"{url}/search", json={"search": "brandex"}).json()
+        == client.get(url, params={"search": "brandex"}).json()
+    )
+    assert client.post(f"{url}/search", json={"search": "a" * 101}).status_code == 422
+
+
 def test_pages_report_the_full_total(client: TestClient) -> None:
     page = client.get("/api/v1/medications", params={"limit": 1, "offset": 1}).json()
     assert ([item["rxcui"] for item in page["items"]], page["total"]) == (["102"], 2)

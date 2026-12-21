@@ -31,6 +31,14 @@ function toRows(status: SystemStatus): Row[] {
   return [
     { name: "API", state: "Running", ok: true },
     { name: "Database", ...databaseRows[status.database] },
+    status.wordSearch
+      ? { name: "OpenSearch", state: "Connected", ok: true }
+      : {
+          name: "OpenSearch",
+          state: "Not ready",
+          ok: false,
+          help: "Search still works, but may miss matches. Start it with docker compose up -d and run rxassist-index.",
+        },
   ];
 }
 
@@ -38,7 +46,7 @@ export function StatusList({ status }: { status: SystemStatus }) {
   return (
     <dl className="divide-y divide-line">
       {toRows(status).map((row) => (
-        <div key={row.name} className="grid grid-cols-[6rem_1fr] py-2.5">
+        <div key={row.name} className="grid grid-cols-[7rem_1fr] py-2.5">
           <dt className="text-muted">{row.name}</dt>
           <dd>
             <span

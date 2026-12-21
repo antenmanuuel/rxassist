@@ -8,8 +8,8 @@ A phase is finished when it works, is tested and documented, and can be explaine
 | 1 (Dec 21-25) | 1. Foundation | Repository, guides, architecture, tested API service | Built, review open |
 | 1 | 2. Full-stack foundation | Next.js, FastAPI and PostgreSQL running together | Built, review open |
 | 2 (Dec 28-Jan 1) | 3. Healthcare data | About 10 DailyMed labels parsed, versioned and stored | Built, review open |
-| 2 | 4. Baseline retrieval | Keyword and semantic baselines on 30 questions | Not started |
-| 3 (Jan 4-8) | 5. Advanced retrieval | BM25, rank fusion and reranking, benchmarked | Not started |
+| 2 | 4. Baseline retrieval | Keyword and semantic baselines on 30 questions | Built, review open |
+| 3 (Jan 4-8) | 5. Advanced retrieval | BM25, rank fusion and reranking, benchmarked | Built, review open |
 | 3 | 6. Claude integration | Answers with verified citations and cost tracking | Not started |
 | 3 | 7. MCP | Read-only MCP server sharing the same services | Not started |
 | 4 (Jan 11-15) | 8. Agentic AI | LangGraph workflow with verification and abstention | Not started |

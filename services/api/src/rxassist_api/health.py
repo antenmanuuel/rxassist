@@ -8,9 +8,10 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from rxassist_api.dependencies import get_engine
+from rxassist_api.dependencies import get_engine, get_word_index
 from rxassist_api.version import VERSION
 from rxassist_core.config import Settings, get_settings
+from rxassist_core.retrieval.word_index import OpenSearchIndex
 
 READINESS_TIMEOUT_SECONDS = 2
 
@@ -28,6 +29,8 @@ class HealthResponse(BaseModel):
 
 class ReadinessChecks(BaseModel):
     database: DatabaseStatus
+    # Search falls back to meaning only, so this alone does not make the service unready.
+    word_search: Literal["ok", "unavailable"]
 
 
 class ReadinessResponse(BaseModel):
@@ -61,12 +64,16 @@ async def health(settings: Annotated[Settings, Depends(get_settings)]) -> Health
     responses={status.HTTP_503_SERVICE_UNAVAILABLE: {"model": ReadinessResponse}},
 )
 async def ready(
-    response: Response, engine: Annotated[AsyncEngine, Depends(get_engine)]
+    response: Response,
+    engine: Annotated[AsyncEngine, Depends(get_engine)],
+    word_index: Annotated[OpenSearchIndex, Depends(get_word_index)],
 ) -> ReadinessResponse:
-    database = await check_database(engine)
+    database, word_search = await asyncio.gather(check_database(engine), word_index.is_available())
     if database != "ok":
         response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
     return ReadinessResponse(
         status="ready" if database == "ok" else "not_ready",
-        checks=ReadinessChecks(database=database),
+        checks=ReadinessChecks(
+            database=database, word_search="ok" if word_search else "unavailable"
+        ),
     )

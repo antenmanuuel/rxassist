@@ -4,16 +4,24 @@ import Form from "next/form";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 
+import { MAX_QUESTION, searchPath } from "@/lib/search";
+
 type Suggestion = { rxcui: string; name: string };
 
 const DELAY_MS = 150;
 
+// Medication names are short. Suggestions are no use for longer text.
+const MAX_NAME_WORDS = 2;
+
 export function MedicationSearch({
   defaultValue = "",
   compact = false,
+  asks = false,
 }: {
   defaultValue?: string;
   compact?: boolean;
+  /** Search inside the labels on Enter, instead of filtering medications. */
+  asks?: boolean;
 }) {
   const router = useRouter();
   const id = useId();
@@ -30,14 +38,19 @@ export function MedicationSearch({
     const controller = new AbortController();
     pending.current = controller;
     setActive(-1);
-    if (!text.trim()) return setItems(null);
+    const words = text.trim().split(/\s+/);
+    if (!text.trim() || (asks && words.length > MAX_NAME_WORDS)) {
+      return setItems(null);
+    }
     try {
       await new Promise((resolve) => setTimeout(resolve, DELAY_MS));
       if (controller.signal.aborted) return;
-      const response = await fetch(
-        `/api/medications?search=${encodeURIComponent(text.trim())}`,
-        { signal: controller.signal },
-      );
+      const response = await fetch("/api/medications", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ search: text.trim() }),
+        signal: controller.signal,
+      });
       const found: Suggestion[] | null = response.ok
         ? await response.json()
         : null;
@@ -60,6 +73,22 @@ export function MedicationSearch({
     router.push(`/medications/${item.rxcui}`);
   }
 
+  function submit(event: React.FormEvent) {
+    const match = items?.find(
+      (item) => item.name.toLowerCase() === value.trim().toLowerCase(),
+    );
+    close();
+    if (!asks) return;
+    event.preventDefault();
+    if (match) return open(match);
+    if (!value.trim()) return;
+    if (window.location.pathname === "/search") {
+      window.location.assign(searchPath(value));
+    } else {
+      router.push(searchPath(value));
+    }
+  }
+
   function onKeyDown(event: React.KeyboardEvent) {
     if (event.key === "Escape") return close();
     if (!items?.length) return;
@@ -80,7 +109,7 @@ export function MedicationSearch({
     <Form
       action="/medications"
       role="search"
-      onSubmit={close}
+      onSubmit={submit}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) close();
       }}
@@ -92,7 +121,9 @@ export function MedicationSearch({
         }`}
       >
         <input
-          name="search"
+          // Without a name, a form sent before the page is ready leaves a question out
+          // of the address.
+          name={asks ? undefined : "search"}
           type="search"
           value={value}
           onChange={(event) => {
@@ -101,17 +132,27 @@ export function MedicationSearch({
           }}
           onKeyDown={onKeyDown}
           role="combobox"
-          aria-label="Search medications by ingredient or brand"
+          aria-label={
+            asks
+              ? "Ask a question or enter a medication"
+              : "Search medications by ingredient or brand"
+          }
           aria-expanded={Boolean(items?.length)}
           aria-controls={`${id}-list`}
           aria-autocomplete="list"
           aria-activedescendant={
             active >= 0 ? `${id}-option-${active}` : undefined
           }
-          placeholder={compact ? "Search medications" : "Try metformin"}
+          placeholder={
+            asks
+              ? compact
+                ? "Search the labels"
+                : "Ask a question"
+              : "Try metformin"
+          }
           autoComplete="off"
-          maxLength={100}
-          className={`min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted ${
+          maxLength={asks ? MAX_QUESTION : 100}
+          className={`mr-2 min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted ${
             compact ? "text-[0.9375rem]" : "text-xl"
           }`}
         />
@@ -137,7 +178,7 @@ export function MedicationSearch({
         </button>
       </div>
 
-      {items && (
+      {items && (items.length > 0 || !asks) && (
         <div className="absolute inset-x-0 top-full z-20 mt-2 overflow-hidden rounded-3xl bg-field p-2 text-ink shadow-search ring-1 ring-field-line">
           {items.length === 0 && (
             <p className="px-4 py-3 text-muted">No medication matches that</p>

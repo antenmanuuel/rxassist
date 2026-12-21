@@ -3,7 +3,7 @@ from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query, status
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from rxassist_api.dependencies import SessionDependency
 from rxassist_core import catalog
@@ -39,6 +39,11 @@ class MedicationItem(Response):
 class MedicationList(Response):
     items: list[MedicationItem]
     total: int
+
+
+class MedicationSearchRequest(BaseModel):
+    search: str = Field(max_length=100, description="Part of an ingredient or product name")
+    limit: int = Field(default=25, ge=1, le=100)
 
 
 class ProductItem(Response):
@@ -120,6 +125,14 @@ async def list_medications(
     term = search.replace("\x00", "").strip() if search else None
     page = await catalog.search_medications(session, term, limit=limit, offset=offset)
     return MedicationList.model_validate(page)
+
+
+# The same search by POST. People may type a question here, and addresses end up in logs.
+@router.post("/medications/search", summary="Search medications without using the address")
+async def search_medications(
+    request: MedicationSearchRequest, session: SessionDependency
+) -> MedicationList:
+    return await list_medications(session, search=request.search, limit=request.limit)
 
 
 @router.get(

@@ -9,7 +9,8 @@ export type DatabaseStatus =
   components["schemas"]["ReadinessChecks"]["database"];
 
 export type SystemStatus =
-  { api: "running"; database: DatabaseStatus } | { api: "unavailable" };
+  | { api: "running"; database: DatabaseStatus; wordSearch: boolean }
+  | { api: "unavailable" };
 
 export async function getSystemStatus(): Promise<SystemStatus> {
   try {
@@ -18,8 +19,10 @@ export async function getSystemStatus(): Promise<SystemStatus> {
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     // A 503 is still a useful answer: it says which dependency is down.
-    const database = (data ?? error)?.checks?.database;
-    return database ? { api: "running", database } : { api: "unavailable" };
+    const checks = (data ?? error)?.checks;
+    if (!checks) return { api: "unavailable" };
+    const { database, word_search } = checks;
+    return { api: "running", database, wordSearch: word_search === "ok" };
   } catch {
     return { api: "unavailable" };
   }

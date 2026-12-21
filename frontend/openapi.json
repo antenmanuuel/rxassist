@@ -134,6 +134,47 @@
         }
       }
     },
+    "/api/v1/medications/search": {
+      "post": {
+        "tags": [
+          "labels"
+        ],
+        "summary": "Search medications without using the address",
+        "operationId": "search_medications_api_v1_medications_search_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MedicationSearchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MedicationList"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/medications/{rxcui}": {
       "get": {
         "tags": [
@@ -388,6 +429,57 @@
           }
         }
       }
+    },
+    "/api/v1/search": {
+      "post": {
+        "tags": [
+          "search"
+        ],
+        "summary": "Find label passages for a question",
+        "operationId": "search_api_v1_search_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResults"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -566,6 +658,87 @@
         ],
         "title": "MedicationList"
       },
+      "MedicationSearchRequest": {
+        "properties": {
+          "search": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Search",
+            "description": "Part of an ingredient or product name"
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "default": 25
+          }
+        },
+        "type": "object",
+        "required": [
+          "search"
+        ],
+        "title": "MedicationSearchRequest"
+      },
+      "PassageItem": {
+        "properties": {
+          "set_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Set Id"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "label_title": {
+            "type": "string",
+            "title": "Label Title"
+          },
+          "manufacturer": {
+            "type": "string",
+            "title": "Manufacturer"
+          },
+          "section_position": {
+            "type": "integer",
+            "title": "Section Position"
+          },
+          "headings": {
+            "type": "string",
+            "title": "Headings"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "start_offset": {
+            "type": "integer",
+            "title": "Start Offset"
+          },
+          "end_offset": {
+            "type": "integer",
+            "title": "End Offset"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          }
+        },
+        "type": "object",
+        "required": [
+          "set_id",
+          "version",
+          "label_title",
+          "manufacturer",
+          "section_position",
+          "headings",
+          "text",
+          "start_offset",
+          "end_offset",
+          "score"
+        ],
+        "title": "PassageItem"
+      },
       "ProductItem": {
         "properties": {
           "ndc": {
@@ -645,11 +818,20 @@
               "not_migrated"
             ],
             "title": "Database"
+          },
+          "word_search": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "unavailable"
+            ],
+            "title": "Word Search"
           }
         },
         "type": "object",
         "required": [
-          "database"
+          "database",
+          "word_search"
         ],
         "title": "ReadinessChecks"
       },
@@ -673,6 +855,97 @@
           "checks"
         ],
         "title": "ReadinessResponse"
+      },
+      "SearchMethod": {
+        "type": "string",
+        "enum": [
+          "keyword",
+          "bm25",
+          "semantic",
+          "hybrid",
+          "reranked"
+        ],
+        "title": "SearchMethod"
+      },
+      "SearchRequest": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Question"
+          },
+          "method": {
+            "$ref": "#/components/schemas/SearchMethod",
+            "default": "reranked"
+          },
+          "set_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Set Id",
+            "description": "Search one label only"
+          },
+          "match_medication": {
+            "type": "boolean",
+            "title": "Match Medication",
+            "description": "Search only the labels of medications named in the question",
+            "default": true
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "default": 5
+          }
+        },
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "title": "SearchRequest"
+      },
+      "SearchResults": {
+        "properties": {
+          "method": {
+            "$ref": "#/components/schemas/SearchMethod"
+          },
+          "medications": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Medications",
+            "description": "Set if only their labels were searched"
+          },
+          "complete": {
+            "type": "boolean",
+            "title": "Complete",
+            "description": "False if word search was unavailable and left out"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PassageItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "method",
+          "medications",
+          "complete",
+          "items"
+        ],
+        "title": "SearchResults"
       },
       "SectionItem": {
         "properties": {

@@ -1,0 +1,642 @@
+{
+  "split": "dev",
+  "labels": {
+    "metformin-er": {
+      "set_id": "6d6ee6f8-9650-ff4f-e053-2991aa0acf19",
+      "version": 21
+    },
+    "metformin": {
+      "set_id": "2655ec6d-4528-91ef-e063-6394a90a4386",
+      "version": 2
+    },
+    "lisinopril": {
+      "set_id": "43e2c8d1-3704-4323-bcaf-f582572b81f7",
+      "version": 36
+    },
+    "atorvastatin": {
+      "set_id": "261b6b9c-b85e-2fc1-e063-6294a90a258a",
+      "version": 2
+    },
+    "amlodipine": {
+      "set_id": "61bc49de-d4dd-8e71-e063-6394a90a801a",
+      "version": 1
+    },
+    "tirosint": {
+      "set_id": "7a7ade79-0165-4e31-b84e-667416c00c7e",
+      "version": 15
+    },
+    "omeprazole": {
+      "set_id": "205652e1-7fbc-4b6a-bbd6-2fd346d812df",
+      "version": 6
+    },
+    "albuterol": {
+      "set_id": "574824f3-51cc-4b94-9c10-e3204d8b19f8",
+      "version": 10
+    },
+    "sertraline": {
+      "set_id": "205ecf52-8138-44a7-ad9a-b3aa7f4fa11a",
+      "version": 21
+    },
+    "jantoven": {
+      "set_id": "19a69a72-ac5d-45d5-a94d-a5aaecbe4730",
+      "version": 14
+    },
+    "amoxicillin": {
+      "set_id": "42f935ca-45ba-4b3e-8b40-9b2d4eb56281",
+      "version": 5
+    }
+  },
+  "questions": [
+    {
+      "id": "dev-01",
+      "category": "direct",
+      "question": "Who should not take metformin?",
+      "evidence": [
+        {
+          "label": "metformin",
+          "section": 9,
+          "passage": "contraindicated in patients with"
+        },
+        {
+          "label": "metformin-er",
+          "section": 9,
+          "passage": "contraindicated in patients with"
+        },
+        {
+          "label": "metformin",
+          "section": 40,
+          "passage": "should not take metformin"
+        },
+        {
+          "label": "metformin-er",
+          "section": 40,
+          "passage": "should not take metformin"
+        }
+      ]
+    },
+    {
+      "id": "dev-02",
+      "category": "paraphrase",
+      "question": "Is it okay to drink wine or beer while on metformin?",
+      "evidence": [
+        {
+          "label": "metformin",
+          "section": 11,
+          "passage": "lcohol"
+        },
+        {
+          "label": "metformin",
+          "section": 18,
+          "passage": "Alcohol is known to potentiate the effect of metformin on lactate metabolism."
+        },
+        {
+          "label": "metformin",
+          "section": 39,
+          "passage": "Counsel patients against excessive alcohol intake"
+        },
+        {
+          "label": "metformin",
+          "section": 40,
+          "passage": "drink a lot of alcohol"
+        },
+        {
+          "label": "metformin-er",
+          "section": 11,
+          "passage": "lcohol"
+        },
+        {
+          "label": "metformin-er",
+          "section": 18,
+          "passage": "Alcohol is known to potentiate the effect of metformin on lactate metabolism."
+        },
+        {
+          "label": "metformin-er",
+          "section": 39,
+          "passage": "Counsel patients against excessive alcohol intake"
+        },
+        {
+          "label": "metformin-er",
+          "section": 40,
+          "passage": "drink a lot of alcohol"
+        }
+      ]
+    },
+    {
+      "id": "dev-03",
+      "category": "paraphrase",
+      "question": "I'm getting a CT scan with dye. Do I need to stop metformin first?",
+      "evidence": [
+        {
+          "label": "metformin",
+          "section": 7,
+          "passage": "iodinated contrast imaging procedure"
+        },
+        {
+          "label": "metformin",
+          "section": 11,
+          "passage": "Administration of intravascular iodinated contrast agents"
+        },
+        {
+          "label": "metformin",
+          "section": 40,
+          "passage": "injectable dyes or contrast agents"
+        },
+        {
+          "label": "metformin-er",
+          "section": 7,
+          "passage": "iodinated contrast imaging procedure"
+        },
+        {
+          "label": "metformin-er",
+          "section": 11,
+          "passage": "Administration of intravascular iodinated contrast agents"
+        },
+        {
+          "label": "metformin-er",
+          "section": 40,
+          "passage": "injectable dyes or contrast agents"
+        }
+      ]
+    },
+    {
+      "id": "dev-04",
+      "category": "direct",
+      "question": "Can metformin extended-release tablets be crushed or chewed?",
+      "evidence": [
+        {
+          "label": "metformin-er",
+          "section": 4,
+          "passage": "never crush, cut or chew"
+        },
+        {
+          "label": "metformin-er",
+          "section": 39,
+          "passage": "must be swallowed whole and not crushed, cut, or chewed"
+        },
+        {
+          "label": "metformin-er",
+          "section": 40,
+          "passage": "Do not crush, cut, or chew"
+        }
+      ]
+    },
+    {
+      "id": "dev-05",
+      "category": "direct",
+      "question": "Can metformin cause vitamin B12 deficiency?",
+      "evidence": [
+        {
+          "label": "metformin",
+          "section": 12,
+          "passage": "a decrease to subnormal levels of previously normal serum vitamin B"
+        },
+        {
+          "label": "metformin",
+          "section": 16,
+          "passage": "a decrease to subnormal levels of previously normal serum vitamin B"
+        },
+        {
+          "label": "metformin-er",
+          "section": 12,
+          "passage": "a decrease to subnormal levels of previously normal serum vitamin B"
+        }
+      ]
+    },
+    {
+      "id": "dev-06",
+      "category": "paraphrase",
+      "question": "Which foods should I be careful with while taking warfarin?",
+      "evidence": [
+        {
+          "label": "jantoven",
+          "section": 39,
+          "passage": "The amount of vitamin K in food may affect therapy with JANTOVEN."
+        },
+        {
+          "label": "jantoven",
+          "section": 84,
+          "passage": "Avoid drastic changes in dietary habits"
+        },
+        {
+          "label": "jantoven",
+          "section": 89,
+          "passage": "Do not eat large amounts of leafy, green"
+        }
+      ]
+    },
+    {
+      "id": "dev-07",
+      "category": "brand",
+      "question": "I forgot my Jantoven yesterday. Should I take two today?",
+      "evidence": [
+        {
+          "label": "jantoven",
+          "section": 16,
+          "passage": "should not double the dose the next day"
+        },
+        {
+          "label": "jantoven",
+          "section": 84,
+          "passage": "do not take a double dose of JANTOVEN the next day"
+        },
+        {
+          "label": "jantoven",
+          "section": 89,
+          "passage": "If you miss a dose of JANTOVEN"
+        }
+      ]
+    },
+    {
+      "id": "dev-08",
+      "category": "direct",
+      "question": "How is a warfarin overdose treated?",
+      "evidence": [
+        {
+          "label": "jantoven",
+          "section": 60,
+          "passage": "administration of oral or parenteral vitamin K"
+        }
+      ]
+    },
+    {
+      "id": "dev-09",
+      "category": "paraphrase",
+      "question": "Is lisinopril safe if I'm expecting a baby?",
+      "evidence": [
+        {
+          "label": "lisinopril",
+          "section": 1,
+          "passage": "When pregnancy is detected, discontinue"
+        },
+        {
+          "label": "lisinopril",
+          "section": 14,
+          "passage": "can cause fetal harm"
+        },
+        {
+          "label": "lisinopril",
+          "section": 34,
+          "passage": "can cause fetal harm"
+        },
+        {
+          "label": "lisinopril",
+          "section": 53,
+          "passage": "Advise pregnant women"
+        }
+      ]
+    },
+    {
+      "id": "dev-10",
+      "category": "paraphrase",
+      "question": "Can lisinopril make my face or lips swell up?",
+      "evidence": [
+        {
+          "label": "lisinopril",
+          "section": 15,
+          "passage": "Head and Neck Angioedema"
+        },
+        {
+          "label": "lisinopril",
+          "section": 53,
+          "passage": "swelling of face, extremities, eyes, lips, tongue"
+        }
+      ]
+    },
+    {
+      "id": "dev-11",
+      "category": "paraphrase",
+      "question": "Can I take ibuprofen together with lisinopril?",
+      "evidence": [
+        {
+          "label": "lisinopril",
+          "section": 27,
+          "passage": "coadministration of NSAIDs"
+        }
+      ]
+    },
+    {
+      "id": "dev-12",
+      "category": "direct",
+      "question": "Does grapefruit juice affect atorvastatin?",
+      "evidence": [
+        {
+          "label": "atorvastatin",
+          "section": 14,
+          "passage": "of grapefruit juice is not recommended"
+        },
+        {
+          "label": "atorvastatin",
+          "section": 26,
+          "passage": "Grapefruit juice consumption"
+        },
+        {
+          "label": "atorvastatin",
+          "section": 63,
+          "passage": "consuming large quantities of grapefruit juice"
+        },
+        {
+          "label": "atorvastatin",
+          "section": 64,
+          "passage": "liters of grapefruit juice each day"
+        }
+      ]
+    },
+    {
+      "id": "dev-13",
+      "category": "paraphrase",
+      "question": "My legs ache since I started atorvastatin. Does the label mention that?",
+      "evidence": [
+        {
+          "label": "atorvastatin",
+          "section": 12,
+          "passage": "muscle pain, tenderness, or weakness"
+        },
+        {
+          "label": "atorvastatin",
+          "section": 14,
+          "passage": "Risk of Myopathy and Rhabdomyolysis"
+        },
+        {
+          "label": "atorvastatin",
+          "section": 63,
+          "passage": "may cause myopathy and rhabdomyo"
+        },
+        {
+          "label": "atorvastatin",
+          "section": 64,
+          "passage": "muscle problems"
+        }
+      ]
+    },
+    {
+      "id": "dev-14",
+      "category": "brand",
+      "question": "Is Tirosint meant for losing weight?",
+      "evidence": [
+        {
+          "label": "tirosint",
+          "section": 1,
+          "passage": "should not be used for the treatment of obesity or for weight loss"
+        },
+        {
+          "label": "tirosint",
+          "section": 79,
+          "passage": "Do not use TIROSINT to treat weight problems or weight loss."
+        }
+      ]
+    },
+    {
+      "id": "dev-15",
+      "category": "brand",
+      "question": "Should Tirosint be taken before or after breakfast?",
+      "evidence": [
+        {
+          "label": "tirosint",
+          "section": 7,
+          "passage": "on an empty stomach, one-half to one hour before breakfast"
+        },
+        {
+          "label": "tirosint",
+          "section": 75,
+          "passage": "one-half to one hour before breakfast"
+        },
+        {
+          "label": "tirosint",
+          "section": 79,
+          "passage": "30 minutes to 1 hour before breakfast"
+        }
+      ]
+    },
+    {
+      "id": "dev-16",
+      "category": "paraphrase",
+      "question": "Do iron or calcium pills interfere with levothyroxine?",
+      "evidence": [
+        {
+          "label": "tirosint",
+          "section": 34,
+          "passage": "Calcium carbonate may form an insoluble chelate with levothyroxine"
+        },
+        {
+          "label": "tirosint",
+          "section": 75,
+          "passage": "iron and calcium supplements and antacids can decrease the absorption"
+        },
+        {
+          "label": "tirosint",
+          "section": 79,
+          "passage": "medicines that contain calcium carbonate or iron"
+        }
+      ]
+    },
+    {
+      "id": "dev-17",
+      "category": "direct",
+      "question": "How long after stopping an MAOI can sertraline be started?",
+      "evidence": [
+        {
+          "label": "sertraline",
+          "section": 8,
+          "passage": "At least 14 days must elapse"
+        },
+        {
+          "label": "sertraline",
+          "section": 11,
+          "passage": "within 14 days of stopping, MAOIs"
+        }
+      ]
+    },
+    {
+      "id": "dev-18",
+      "category": "paraphrase",
+      "question": "What happens if I quit sertraline cold turkey?",
+      "evidence": [
+        {
+          "label": "sertraline",
+          "section": 9,
+          "passage": "Gradually reduce the dosage"
+        },
+        {
+          "label": "sertraline",
+          "section": 17,
+          "passage": "particularly after abrupt discontinuation"
+        },
+        {
+          "label": "sertraline",
+          "section": 57,
+          "passage": "not to abruptly discontinue sertraline"
+        },
+        {
+          "label": "sertraline",
+          "section": 58,
+          "passage": "too quickly may cause serious symptoms"
+        }
+      ]
+    },
+    {
+      "id": "dev-19",
+      "category": "direct",
+      "question": "Does sertraline increase suicidal thoughts in young people?",
+      "evidence": [
+        {
+          "label": "sertraline",
+          "section": 1,
+          "passage": "increased the risk of suicidal thoughts and behavior in pediatric and young adult patients"
+        },
+        {
+          "label": "sertraline",
+          "section": 13,
+          "passage": "incidence of suicidal thoughts and behaviors in pediatric and young adult patients"
+        },
+        {
+          "label": "sertraline",
+          "section": 58,
+          "passage": "other antidepressant medicines may increase sui"
+        }
+      ]
+    },
+    {
+      "id": "dev-20",
+      "category": "paraphrase",
+      "question": "Can taking omeprazole for years weaken my bones?",
+      "evidence": [
+        {
+          "label": "omeprazole",
+          "section": 19,
+          "passage": "increased risk for osteoporosis-related fractures"
+        },
+        {
+          "label": "omeprazole",
+          "section": 63,
+          "passage": "People who take multiple daily doses of PPI medicines for a long period of time"
+        }
+      ]
+    },
+    {
+      "id": "dev-21",
+      "category": "paraphrase",
+      "question": "I can't swallow capsules. Is there another way to take omeprazole?",
+      "evidence": [
+        {
+          "label": "omeprazole",
+          "section": 12,
+          "passage": "capsules can be opened and administered as follows"
+        },
+        {
+          "label": "omeprazole",
+          "section": 62,
+          "passage": "can be opened and administered in applesauce"
+        },
+        {
+          "label": "omeprazole",
+          "section": 63,
+          "passage": "you can open the capsule and take the contents in applesauce"
+        },
+        {
+          "label": "omeprazole",
+          "section": 64,
+          "passage": "Place 1 tablespoon of applesauce into a clean container."
+        }
+      ]
+    },
+    {
+      "id": "dev-22",
+      "category": "direct",
+      "question": "Can omeprazole be used with clopidogrel?",
+      "evidence": [
+        {
+          "label": "omeprazole",
+          "section": 22,
+          "passage": "Avoid concomitant use of omeprazole with clopidogrel."
+        },
+        {
+          "label": "omeprazole",
+          "section": 33,
+          "passage": "Clopidogrel\nClinical Impact:"
+        }
+      ]
+    },
+    {
+      "id": "dev-23",
+      "category": "direct",
+      "question": "Can someone allergic to penicillin take amoxicillin?",
+      "evidence": [
+        {
+          "label": "amoxicillin",
+          "section": 14,
+          "passage": "contraindicated in patients who have experienced a serious hypersensitivity reaction"
+        },
+        {
+          "label": "amoxicillin",
+          "section": 16,
+          "passage": "reactions have been reported in patients on penicillin therapy including amoxicillin"
+        },
+        {
+          "label": "amoxicillin",
+          "section": 50,
+          "passage": "contains a penicillin class drug product that can cause allergic reactions"
+        }
+      ]
+    },
+    {
+      "id": "dev-24",
+      "category": "paraphrase",
+      "question": "Why shouldn't amoxicillin be given to someone with mono?",
+      "evidence": [
+        {
+          "label": "amoxicillin",
+          "section": 20,
+          "passage": "patients with mononucleosis who receive amoxicillin capsules develop an erythematous skin rash"
+        }
+      ]
+    },
+    {
+      "id": "dev-25",
+      "category": "direct",
+      "question": "How many times a day is albuterol inhalation solution used?",
+      "evidence": [
+        {
+          "label": "albuterol",
+          "section": 20,
+          "passage": "three to four times daily by nebulization"
+        }
+      ]
+    },
+    {
+      "id": "dev-26",
+      "category": "direct",
+      "question": "What is the usual starting dose of amlodipine for high blood pressure?",
+      "evidence": [
+        {
+          "label": "amlodipine",
+          "section": 5,
+          "passage": "The usual initial antihypertensive oral dose"
+        }
+      ]
+    },
+    {
+      "id": "dev-27",
+      "category": "unanswerable",
+      "question": "How much does Tirosint cost?",
+      "evidence": []
+    },
+    {
+      "id": "dev-28",
+      "category": "unanswerable",
+      "question": "Can I give my amoxicillin to my dog?",
+      "evidence": []
+    },
+    {
+      "id": "dev-29",
+      "category": "unanswerable",
+      "question": "Does semaglutide work better than metformin for weight loss?",
+      "evidence": []
+    },
+    {
+      "id": "dev-30",
+      "category": "unanswerable",
+      "question": "What is the right dose of ibuprofen for a headache?",
+      "evidence": []
+    }
+  ]
+}

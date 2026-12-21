@@ -62,3 +62,40 @@ commits for this phase are dated in that planned week (December 28 to January 1)
   table, because merged cells are not stored and a guess could mislead
 - Removed the dark theme at the user's request
 - Checked in Chrome at 1440 and 390 pixels wide: no console errors or sideways scrolling
+
+### Phase 4
+
+Also built on Monday, December 21, with commits dated January 1 and 4. Work continued into
+the lunch break because the user asked for it.
+
+- Wrote 30 questions with expected sections before any search existed
+- Split 21 label versions into 1,974 passages and embedded them locally in about 30 seconds
+- Measured both searches untuned. By meaning: a correct section in the first five results
+  for 26 of 26 questions. By words: 23 of 26
+- The evaluation command refused to run at first, because one expected section did not
+  contain its quoted passage. The entry was removed before any score was seen
+- Added the search endpoint and page. Questions are sent by POST and kept after the "#" in
+  the page address, so they do not reach server logs
+- Fixed: links into a label opened at the top, because the label arrives after the page.
+  The page now scrolls once the sections are there. Checked four times in Chrome at 1440
+  and 390 pixels wide
+- An automated security review found three ways a question could still reach a log: the
+  suggestions request, a form sent before the page was ready, and database error messages.
+  All were fixed, with tests, before the phase was pushed
+- Checks: 96 Python and 32 frontend tests passed; lint, types and production build clean
+
+### Phase 5
+
+Built on Monday, December 21, from about 12:00, partly in the lunch break because the user
+asked to continue. Commits are dated January 4 and 5.
+
+- Committed 30 harder validation questions before writing any code for this phase
+- Added OpenSearch with BM25, rank fusion, a cross-encoder and a medication filter
+- Fusion alone turned out worse than search by meaning. With reranking, 18 of 53 questions
+  were ordered better and 12 worse. Kept it as a modest gain and wrote down when to undo it
+- Compared a larger reranker, other candidate counts and other passage sizes. None was
+  clearly better, so the settings chosen beforehand stayed
+- Outage test on the running stack: with OpenSearch stopped, search answered in 0.17 s and
+  the page said that part of it was unavailable. It recovered when OpenSearch returned
+- Checked in Chrome at 1440 and 390 pixels wide: no console errors or sideways scrolling
+- Checks: 116 Python and 35 frontend tests passed; lint, types and production build clean

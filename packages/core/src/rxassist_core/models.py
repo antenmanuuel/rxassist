@@ -1,11 +1,22 @@
 from datetime import date, datetime
 from uuid import UUID
 
-from sqlalchemy import CheckConstraint, ForeignKey, Identity, Text, UniqueConstraint, func
-from sqlalchemy.dialects.postgresql import ARRAY, TIMESTAMP
+from pgvector.sqlalchemy import Vector
+from sqlalchemy import (
+    CheckConstraint,
+    Computed,
+    ForeignKey,
+    Identity,
+    Index,
+    Text,
+    UniqueConstraint,
+    func,
+)
+from sqlalchemy.dialects.postgresql import ARRAY, TIMESTAMP, TSVECTOR
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from rxassist_core.database import Base
+from rxassist_core.retrieval.embedding import EMBEDDING_DIMENSIONS
 
 
 class Medication(Base):
@@ -101,6 +112,33 @@ class Section(Base):
     number: Mapped[str | None] = mapped_column(Text)
     title: Mapped[str | None] = mapped_column(Text)
     text: Mapped[str] = mapped_column(Text)
+
+
+class Chunk(Base):
+    """A passage of a section, prepared for search. Can be rebuilt from the sections."""
+
+    __tablename__ = "chunks"
+    __table_args__ = (
+        UniqueConstraint("section_id", "position"),
+        CheckConstraint("start_offset >= 0 AND end_offset > start_offset", name="offsets_valid"),
+        Index("ix_chunks_search_vector", "search_vector", postgresql_using="gin"),
+    )
+
+    id: Mapped[int] = mapped_column(Identity(always=True), primary_key=True)
+    section_id: Mapped[int] = mapped_column(ForeignKey("sections.id"))
+    position: Mapped[int]
+    # Where the passage is in the section text, so that it can be checked and highlighted.
+    start_offset: Mapped[int]
+    end_offset: Mapped[int]
+    context: Mapped[str] = mapped_column(Text)
+    text: Mapped[str] = mapped_column(Text)
+    embedding: Mapped[list[float]] = mapped_column(Vector(EMBEDDING_DIMENSIONS), deferred=True)
+    search_vector: Mapped[str] = mapped_column(
+        TSVECTOR,
+        Computed("to_tsvector('english', context || ' ' || text)", persisted=True),
+        deferred=True,
+    )
+    index_version: Mapped[str] = mapped_column(Text)
 
 
 class IngestionAttempt(Base):

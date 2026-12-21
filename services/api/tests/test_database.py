@@ -22,9 +22,9 @@ def test_ready_follows_the_migration_state(
         command.downgrade(alembic_config, "base")
         reverted = client.get("/ready")
 
-    assert (before.status_code, before.json()["checks"]) == (503, {"database": "not_migrated"})
+    assert (before.status_code, before.json()["checks"]["database"]) == (503, "not_migrated")
     assert (migrated.status_code, migrated.json()) == (
         200,
-        {"status": "ready", "checks": {"database": "ok"}},
+        {"status": "ready", "checks": {"database": "ok", "word_search": "unavailable"}},
     )
     assert reverted.status_code == 503

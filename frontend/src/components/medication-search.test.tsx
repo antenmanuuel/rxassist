@@ -44,7 +44,9 @@ test("waits for a pause in typing before asking", async () => {
   await screen.findAllByRole("option");
 
   expect(fetchMock).toHaveBeenCalledOnce();
-  expect(fetchMock.mock.calls[0]?.[0]).toBe("/api/medications?search=met");
+  const [address, request] = fetchMock.mock.calls[0]!;
+  expect(address).toBe("/api/medications");
+  expect(JSON.parse(request.body)).toEqual({ search: "met" });
 });
 
 test("escape closes the suggestions and keeps the text", async () => {
@@ -68,4 +70,36 @@ test("stays usable when suggestions fail", async () => {
 
   expect(screen.queryByText("No medication matches that")).toBeNull();
   expect(screen.getByRole("button", { name: "Search" })).toBeEnabled();
+});
+
+test("a question opens the label search and is never sent for suggestions", async () => {
+  render(<MedicationSearch asks />);
+
+  const input = screen.getByRole("combobox");
+  await userEvent.click(input);
+  await userEvent.paste("Is a rash normal?");
+  await userEvent.keyboard("{Enter}");
+
+  expect(push).toHaveBeenCalledExactlyOnceWith(
+    "/search#Is%20a%20rash%20normal%3F",
+  );
+  expect(fetchMock).not.toHaveBeenCalled();
+});
+
+test("a complete medication name opens that medication", async () => {
+  render(<MedicationSearch asks />);
+
+  await userEvent.type(screen.getByRole("combobox"), "Metformin");
+  await screen.findAllByRole("option");
+  await userEvent.keyboard("{Enter}");
+
+  expect(push).toHaveBeenCalledExactlyOnceWith("/medications/6809");
+});
+
+test("only a medication name can be part of the form's address", () => {
+  const { rerender } = render(<MedicationSearch asks />);
+  expect(screen.getByRole("combobox")).not.toHaveAttribute("name");
+
+  rerender(<MedicationSearch />);
+  expect(screen.getByRole("combobox")).toHaveAttribute("name", "search");
 });

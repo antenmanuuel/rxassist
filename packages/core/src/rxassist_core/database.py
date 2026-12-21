@@ -26,5 +26,7 @@ def create_engine(settings: Settings) -> AsyncEngine:
         settings.database_url.get_secret_value(),
         # Replace connections that died while idle, such as after a database restart.
         pool_pre_ping=True,
+        # Query values can hold a question about someone's health. Errors go to the log.
+        hide_parameters=True,
         connect_args={"timeout": CONNECT_TIMEOUT_SECONDS},
     )

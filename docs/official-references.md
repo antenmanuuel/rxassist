@@ -86,6 +86,25 @@ Notes, checked on 2026-12-21:
 Image: `pgvector/pgvector:1.0.0-pg18`. PostgreSQL 18 images store data below
 `/var/lib/postgresql`, not `/var/lib/postgresql/data` as older guides show.
 
+## Search
+
+| Technology | Version | Purpose | Documentation |
+|---|---|---|---|
+| OpenSearch | 3.10.1 | BM25 word search | https://docs.opensearch.org/ |
+| opensearch-py | 3.2.0 | OpenSearch client | https://github.com/opensearch-project/opensearch-py |
+| Sentence Transformers | 6.3.0 | Runs both models | https://www.sbert.net/ |
+| PyTorch | 2.16.0 | Used by Sentence Transformers | https://docs.pytorch.org/docs/stable/ |
+| pgvector for Python | 0.5.1 | Vector columns in SQLAlchemy | https://github.com/pgvector/pgvector-python |
+| BGE small English v1.5 | revision `5c38ec7c` | Embedding model, 384 numbers, MIT license | https://huggingface.co/BAAI/bge-small-en-v1.5 |
+| MiniLM L6 v2 cross-encoder | revision `233902d2` | Reranking, Apache 2.0 license | https://huggingface.co/cross-encoder/ms-marco-MiniLM-L6-v2 |
+
+- The model reads at most 512 tokens. The longest passage with its headings has 304.
+- Its authors recommend a fixed instruction before short questions, and none before
+  passages.
+- `DISABLE_SECURITY_PLUGIN` turns off passwords and encryption in OpenSearch. It is only
+  acceptable for the local setup.
+- `ts_rank` is described at https://www.postgresql.org/docs/18/textsearch-controls.html
+
 ## Frontend
 
 Exact versions are locked in `frontend/pnpm-lock.yaml`.

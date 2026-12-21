@@ -4,6 +4,7 @@ import { cache } from "react";
 
 import { api } from "./api/client";
 import type { components } from "./api/schema";
+import type { Method } from "./search";
 
 const TIMEOUT_MS = 5000;
 
@@ -12,6 +13,8 @@ export type MedicationDetail = components["schemas"]["MedicationDetail"];
 export type LabelDetail = components["schemas"]["LabelDetail"];
 export type Product = components["schemas"]["ProductItem"];
 export type Section = components["schemas"]["SectionItem"];
+export type Passage = components["schemas"]["PassageItem"];
+export type SearchResults = components["schemas"]["SearchResults"];
 
 type Result<T> = { data?: T; response: Response };
 
@@ -26,10 +29,10 @@ function read<T>({ data, response }: Result<T>): T | null {
 const signal = () => AbortSignal.timeout(TIMEOUT_MS);
 
 export async function listMedications(search: string): Promise<MedicationList> {
-  const query = { search: search.slice(0, 100) || undefined, limit: 100 };
+  const body = { search: search.slice(0, 100), limit: 100 };
   const list = read(
-    await api.GET("/api/v1/medications", {
-      params: { query },
+    await api.POST("/api/v1/medications/search", {
+      body,
       signal: signal(),
     }),
   );
@@ -71,4 +74,17 @@ export async function getSections(setId: string, version: number) {
       signal: signal(),
     }),
   );
+}
+
+export async function searchPassages(
+  question: string,
+  method: Method,
+  matchMedication: boolean,
+): Promise<SearchResults> {
+  const { data, response } = await api.POST("/api/v1/search", {
+    body: { question, method, match_medication: matchMedication, limit: 5 },
+    signal: signal(),
+  });
+  if (!data) throw new Error(`API returned ${response.status}`);
+  return data;
 }

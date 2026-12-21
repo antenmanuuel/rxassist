@@ -8,12 +8,17 @@ dependencies = [
     "asyncpg>=0.32.0",
     "defusedxml>=0.7.1",
     "httpx>=0.29.0",
+    "opensearch-py[async]>=3.2.0",
+    "pgvector>=0.5.1",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
+    "sentence-transformers>=6.3.0",
     "sqlalchemy[asyncio]>=2.1.10",
 ]
 
 [project.scripts]
+rxassist-evaluate = "rxassist_core.evaluation:main"
+rxassist-index = "rxassist_core.retrieval.indexing:main"
 rxassist-ingest = "rxassist_core.cli:main"
 
 [build-system]

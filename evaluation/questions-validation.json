@@ -1,0 +1,578 @@
+{
+  "split": "validation",
+  "labels": {
+    "metformin-er": {
+      "set_id": "6d6ee6f8-9650-ff4f-e053-2991aa0acf19",
+      "version": 21
+    },
+    "metformin": {
+      "set_id": "2655ec6d-4528-91ef-e063-6394a90a4386",
+      "version": 2
+    },
+    "lisinopril": {
+      "set_id": "43e2c8d1-3704-4323-bcaf-f582572b81f7",
+      "version": 36
+    },
+    "atorvastatin": {
+      "set_id": "261b6b9c-b85e-2fc1-e063-6294a90a258a",
+      "version": 2
+    },
+    "amlodipine": {
+      "set_id": "61bc49de-d4dd-8e71-e063-6394a90a801a",
+      "version": 1
+    },
+    "tirosint": {
+      "set_id": "7a7ade79-0165-4e31-b84e-667416c00c7e",
+      "version": 15
+    },
+    "omeprazole": {
+      "set_id": "205652e1-7fbc-4b6a-bbd6-2fd346d812df",
+      "version": 6
+    },
+    "albuterol": {
+      "set_id": "574824f3-51cc-4b94-9c10-e3204d8b19f8",
+      "version": 10
+    },
+    "sertraline": {
+      "set_id": "205ecf52-8138-44a7-ad9a-b3aa7f4fa11a",
+      "version": 21
+    },
+    "jantoven": {
+      "set_id": "19a69a72-ac5d-45d5-a94d-a5aaecbe4730",
+      "version": 14
+    },
+    "amoxicillin": {
+      "set_id": "42f935ca-45ba-4b3e-8b40-9b2d4eb56281",
+      "version": 5
+    }
+  },
+  "questions": [
+    {
+      "id": "val-01",
+      "category": "direct",
+      "question": "Can I breastfeed while taking metformin?",
+      "evidence": [
+        {
+          "label": "metformin",
+          "section": 21,
+          "passage": "metformin is present in human milk"
+        },
+        {
+          "label": "metformin-er",
+          "section": 21,
+          "passage": "metformin is present in human milk"
+        }
+      ]
+    },
+    {
+      "id": "val-02",
+      "category": "paraphrase",
+      "question": "I found what looks like a whole metformin tablet in the toilet. Is that normal?",
+      "evidence": [
+        {
+          "label": "metformin",
+          "section": 40,
+          "passage": "pass a soft mass in your stools"
+        },
+        {
+          "label": "metformin-er",
+          "section": 39,
+          "passage": "eliminated in the feces as a soft mass"
+        },
+        {
+          "label": "metformin-er",
+          "section": 40,
+          "passage": "pass a soft mass in your stools"
+        }
+      ]
+    },
+    {
+      "id": "val-03",
+      "category": "direct",
+      "question": "What INR should someone with atrial fibrillation aim for on warfarin?",
+      "evidence": [
+        {
+          "label": "jantoven",
+          "section": 7,
+          "passage": "In patients with non-valvular AF, anticoagulate with warfarin to target INR of 2.5"
+        }
+      ]
+    },
+    {
+      "id": "val-04",
+      "category": "brand",
+      "question": "Do herbal supplements like ginkgo interact with Jantoven?",
+      "evidence": [
+        {
+          "label": "jantoven",
+          "section": 39,
+          "passage": "ginkgo"
+        },
+        {
+          "label": "jantoven",
+          "section": 86,
+          "passage": "botanical (herbal) products except on advice of your physician"
+        },
+        {
+          "label": "jantoven",
+          "section": 89,
+          "passage": "herbal supplements"
+        }
+      ]
+    },
+    {
+      "id": "val-05",
+      "category": "paraphrase",
+      "question": "I'm having a tooth pulled and I take warfarin. What should I do?",
+      "evidence": [
+        {
+          "label": "jantoven",
+          "section": 17,
+          "passage": "Some dental or surgical procedures may necessitate"
+        },
+        {
+          "label": "jantoven",
+          "section": 84,
+          "passage": "healthcare professionals and dentists that they are taking JANTOVEN"
+        },
+        {
+          "label": "jantoven",
+          "section": 89,
+          "passage": "healthcare providers and dentists that you are taking JANTOVEN"
+        }
+      ]
+    },
+    {
+      "id": "val-06",
+      "category": "direct",
+      "question": "Can I use a salt substitute with lisinopril?",
+      "evidence": [
+        {
+          "label": "lisinopril",
+          "section": 18,
+          "passage": "potassium-containing salt substitutes"
+        },
+        {
+          "label": "lisinopril",
+          "section": 53,
+          "passage": "not to use salt substitutes containing potassium"
+        }
+      ]
+    },
+    {
+      "id": "val-07",
+      "category": "paraphrase",
+      "question": "Which lisinopril tablets contain a yellow dye that can trigger allergies?",
+      "evidence": [
+        {
+          "label": "lisinopril",
+          "section": 20,
+          "passage": "FD&C Yellow No. 5 (tartrazine) which may cause allergic-type reactions"
+        },
+        {
+          "label": "lisinopril",
+          "section": 41,
+          "passage": "FD&C Yellow #5 (tartrazine)"
+        }
+      ]
+    },
+    {
+      "id": "val-08",
+      "category": "paraphrase",
+      "question": "Can my cholesterol pill atorvastatin push my blood sugar up?",
+      "evidence": [
+        {
+          "label": "atorvastatin",
+          "section": 17,
+          "passage": "Increases in HbA1c and fasting serum glucose levels have been reported"
+        },
+        {
+          "label": "atorvastatin",
+          "section": 63,
+          "passage": "Inform patients that increases in HbA1c"
+        },
+        {
+          "label": "atorvastatin",
+          "section": 64,
+          "passage": "Your blood sugar level may increase"
+        }
+      ]
+    },
+    {
+      "id": "val-09",
+      "category": "paraphrase",
+      "question": "I have diabetes and just started levothyroxine. Will I need more insulin?",
+      "evidence": [
+        {
+          "label": "tirosint",
+          "section": 28,
+          "passage": "increased antidiabetic agent or insulin requirements"
+        },
+        {
+          "label": "tirosint",
+          "section": 35,
+          "passage": "increased antidiabetic agent or insulin requirements"
+        },
+        {
+          "label": "tirosint",
+          "section": 79,
+          "passage": "it may be harder to control your blood sugar levels"
+        }
+      ]
+    },
+    {
+      "id": "val-10",
+      "category": "brand",
+      "question": "Do walnuts or soy affect Tirosint?",
+      "evidence": [
+        {
+          "label": "tirosint",
+          "section": 42,
+          "passage": "Soybean flour (infant formula), cottonseed meal, walnuts"
+        },
+        {
+          "label": "tirosint",
+          "section": 64,
+          "passage": "certain foods such as soybeans"
+        },
+        {
+          "label": "tirosint",
+          "section": 79,
+          "passage": "soybean flour, cotton seed meal, walnuts"
+        }
+      ]
+    },
+    {
+      "id": "val-11",
+      "category": "brand",
+      "question": "Can I move Tirosint capsules into a weekly pill box?",
+      "evidence": [
+        {
+          "label": "tirosint",
+          "section": 73,
+          "passage": "do not remove the individual capsules from blister packaging until ready to use"
+        },
+        {
+          "label": "tirosint",
+          "section": 75,
+          "passage": "not to remove capsules from the blisters in advance"
+        },
+        {
+          "label": "tirosint",
+          "section": 79,
+          "passage": "Do not remove TIROSINT capsules from the original blister package"
+        }
+      ]
+    },
+    {
+      "id": "val-12",
+      "category": "paraphrase",
+      "question": "Can sertraline make a drug test come back positive?",
+      "evidence": [
+        {
+          "label": "sertraline",
+          "section": 21,
+          "passage": "False-positive urine immunoassay screening tests"
+        },
+        {
+          "label": "sertraline",
+          "section": 30,
+          "passage": "False-positive urine immunoassay screening tests"
+        }
+      ]
+    },
+    {
+      "id": "val-13",
+      "category": "direct",
+      "question": "Can sertraline cause low sodium in older adults?",
+      "evidence": [
+        {
+          "label": "sertraline",
+          "section": 20,
+          "passage": "Hyponatremia may occur"
+        },
+        {
+          "label": "sertraline",
+          "section": 35,
+          "passage": "clinically significant hyponatremia in elderly patients"
+        },
+        {
+          "label": "sertraline",
+          "section": 58,
+          "passage": "Low salt (sodium) levels in the blood"
+        }
+      ]
+    },
+    {
+      "id": "val-14",
+      "category": "brand",
+      "question": "Does Zoloft lower sex drive?",
+      "evidence": [
+        {
+          "label": "sertraline",
+          "section": 23,
+          "passage": "may cause symptoms of sexual dysfunction"
+        },
+        {
+          "label": "sertraline",
+          "section": 25,
+          "passage": "decreased libido"
+        },
+        {
+          "label": "sertraline",
+          "section": 57,
+          "passage": "Sexual Dysfunction"
+        },
+        {
+          "label": "sertraline",
+          "section": 58,
+          "passage": "Sexual problems (dysfunction)"
+        }
+      ]
+    },
+    {
+      "id": "val-15",
+      "category": "direct",
+      "question": "Is it risky to take aspirin with sertraline?",
+      "evidence": [
+        {
+          "label": "sertraline",
+          "section": 15,
+          "passage": "Concomitant use of aspirin"
+        },
+        {
+          "label": "sertraline",
+          "section": 28,
+          "passage": "aspirin, clopidogrel, heparin, warfarin"
+        },
+        {
+          "label": "sertraline",
+          "section": 57,
+          "passage": "with aspirin, NSAIDs, other antiplatelet drugs"
+        },
+        {
+          "label": "sertraline",
+          "section": 58,
+          "passage": "or aspirin"
+        }
+      ]
+    },
+    {
+      "id": "val-16",
+      "category": "direct",
+      "question": "Can omeprazole cause low magnesium?",
+      "evidence": [
+        {
+          "label": "omeprazole",
+          "section": 24,
+          "passage": "Hypomagnesemia, symptomatic and asymptomatic, has been reported"
+        },
+        {
+          "label": "omeprazole",
+          "section": 63,
+          "passage": "Low magnesium levels in your body."
+        }
+      ]
+    },
+    {
+      "id": "val-17",
+      "category": "direct",
+      "question": "What happens when omeprazole is combined with high-dose methotrexate?",
+      "evidence": [
+        {
+          "label": "omeprazole",
+          "section": 27,
+          "passage": "may elevate and prolong serum levels of methotrexate"
+        },
+        {
+          "label": "omeprazole",
+          "section": 33,
+          "passage": "Concomitant use of omeprazole with methotrexate"
+        }
+      ]
+    },
+    {
+      "id": "val-18",
+      "category": "paraphrase",
+      "question": "Will amoxicillin stop my birth control from working?",
+      "evidence": [
+        {
+          "label": "amoxicillin",
+          "section": 28,
+          "passage": "reduced efficacy of combined oral estrogen/progesterone contraceptives"
+        }
+      ]
+    },
+    {
+      "id": "val-19",
+      "category": "paraphrase",
+      "question": "I've had watery stools since finishing amoxicillin. Is that serious?",
+      "evidence": [
+        {
+          "label": "amoxicillin",
+          "section": 18,
+          "passage": "mild diarrhea to fatal colitis"
+        },
+        {
+          "label": "amoxicillin",
+          "section": 50,
+          "passage": "diarrhea is a common problem caused by antibiotics"
+        }
+      ]
+    },
+    {
+      "id": "val-20",
+      "category": "direct",
+      "question": "How is the amoxicillin dose changed in severe kidney disease?",
+      "evidence": [
+        {
+          "label": "amoxicillin",
+          "section": 12,
+          "passage": "Severely impaired patients with a glomerular filtration rate"
+        },
+        {
+          "label": "amoxicillin",
+          "section": 37,
+          "passage": "dosage adjustment is usually required in patients with severe renal impairment"
+        }
+      ]
+    },
+    {
+      "id": "val-21",
+      "category": "paraphrase",
+      "question": "My ankles are puffy since I started amlodipine. Is that a known effect?",
+      "evidence": [
+        {
+          "label": "amlodipine",
+          "section": 16,
+          "passage": "with the most common adverse event being peripheral edema"
+        },
+        {
+          "label": "amlodipine",
+          "section": 42,
+          "passage": "swelling of your legs or ankles"
+        }
+      ]
+    },
+    {
+      "id": "val-22",
+      "category": "direct",
+      "question": "What is the most simvastatin someone on amlodipine should take?",
+      "evidence": [
+        {
+          "label": "amlodipine",
+          "section": 20,
+          "passage": "Limit the dose of simvastatin in patients on amlodipine to 20 mg daily"
+        }
+      ]
+    },
+    {
+      "id": "val-23",
+      "category": "direct",
+      "question": "How should albuterol vials be stored?",
+      "evidence": [
+        {
+          "label": "albuterol",
+          "section": 22,
+          "passage": "Store vials in pouch until time of use."
+        },
+        {
+          "label": "albuterol",
+          "section": 24,
+          "passage": "Store Albuterol Inhalation Solution"
+        }
+      ]
+    },
+    {
+      "id": "val-24",
+      "category": "paraphrase",
+      "question": "Is albuterol safe for someone with an irregular heartbeat?",
+      "evidence": [
+        {
+          "label": "albuterol",
+          "section": 6,
+          "passage": "clinically significant cardiac effect"
+        },
+        {
+          "label": "albuterol",
+          "section": 8,
+          "passage": "should be used with caution in patients with cardiovascular disorders"
+        }
+      ]
+    },
+    {
+      "id": "val-25",
+      "category": "no medication named",
+      "question": "Which thyroid medicine must be taken on an empty stomach?",
+      "evidence": [
+        {
+          "label": "tirosint",
+          "section": 7,
+          "passage": "on an empty stomach, one-half to one hour before breakfast"
+        },
+        {
+          "label": "tirosint",
+          "section": 79,
+          "passage": "on an empty stomach"
+        }
+      ]
+    },
+    {
+      "id": "val-26",
+      "category": "no medication named",
+      "question": "Which drug can cause purple toes?",
+      "evidence": [
+        {
+          "label": "jantoven",
+          "section": 28,
+          "passage": "purple toes syndrome"
+        },
+        {
+          "label": "jantoven",
+          "section": 84,
+          "passage": "purple discoloration of toe(s)"
+        }
+      ]
+    },
+    {
+      "id": "val-27",
+      "category": "misspelled",
+      "question": "Does metfromin lower vitamin B12?",
+      "evidence": [
+        {
+          "label": "metformin",
+          "section": 12,
+          "passage": "a decrease to subnormal levels of previously normal serum vitamin B"
+        },
+        {
+          "label": "metformin",
+          "section": 16,
+          "passage": "a decrease to subnormal levels of previously normal serum vitamin B"
+        },
+        {
+          "label": "metformin-er",
+          "section": 12,
+          "passage": "a decrease to subnormal levels of previously normal serum vitamin B"
+        }
+      ]
+    },
+    {
+      "id": "val-28",
+      "category": "unanswerable",
+      "question": "Is sertraline better than fluoxetine for anxiety?",
+      "evidence": []
+    },
+    {
+      "id": "val-29",
+      "category": "unanswerable",
+      "question": "Can my cat take omeprazole?",
+      "evidence": []
+    },
+    {
+      "id": "val-30",
+      "category": "unanswerable",
+      "question": "Which pharmacy near me has Tirosint in stock?",
+      "evidence": []
+    }
+  ]
+}

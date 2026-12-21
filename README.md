@@ -9,9 +9,16 @@ answers that link back to the original drug label.
 ## Status
 
 In early development. Working today: loading real drug labels from DailyMed with their
-version history, finding a medication by name, and reading any stored label version.
-Searching inside labels, AI answers and the MCP server are planned, not built. See the
-[roadmap](ROADMAP.md) and [current progress](docs/current-progress.md).
+version history, finding a medication by name, reading any stored label version, and
+searching inside labels with a plain question. AI answers and the MCP server are
+planned, not built. See the [roadmap](ROADMAP.md) and
+[current progress](docs/current-progress.md).
+
+Search combines BM25 and embeddings and reorders the results with a cross-encoder. On 53
+answerable test questions it had a correct section in its first five results for 51.
+Search by meaning alone also reached 51, but ordered the results slightly worse. The sets
+are small and not yet reviewed by a person; see the
+[method and limits](docs/benchmark-results.md).
 
 ## The problem
 
@@ -23,10 +30,11 @@ designed to retrieve the source first, answer only from it, and check each citat
 ## Architecture
 
 The web API and an MCP server for AI assistants will share the same retrieval and
-verification services, backed by PostgreSQL. Document processing will move to Kafka
+verification services, backed by PostgreSQL and OpenSearch. Document processing will move to Kafka
 workers once there is a synchronous baseline to compare with.
 
 - [System overview and diagram](docs/architecture/system-overview.md)
+- [How a question becomes a list of passages](docs/architecture/hybrid-rag-pipeline.md)
 - [Decision records](docs/decisions)
 
 ## Run it locally
@@ -39,6 +47,7 @@ docker compose up -d --wait
 uv sync
 uv run alembic -c packages/core/alembic.ini upgrade head
 uv run rxassist-ingest packages/core/seed-labels.txt --previous 1
+uv run rxassist-index
 uv run uvicorn rxassist_api.main:create_app --factory --reload
 ```
 
@@ -51,10 +60,12 @@ pnpm dev
 ```
 
 Open http://localhost:3000 for the app or http://localhost:8000/docs for the API docs.
-`docker compose down` stops the database and keeps its data.
+`docker compose down` stops PostgreSQL and OpenSearch and keeps their data. OpenSearch needs
+about 1 GB of memory. Without it, search still works by meaning only.
 
 `rxassist-ingest` downloads 11 example labels from DailyMed, each with its previous
-version if there is one. It is safe to run again.
+version if there is one. `rxassist-index` prepares them for search, and downloads the
+two search models the first time. Both are safe to run again.
 
 Configuration comes from environment variables; see [.env.example](.env.example).
 
@@ -69,6 +80,12 @@ uv run pytest -m "not integration"   # quick, no Docker
 
 cd frontend
 pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build
+```
+
+To measure the search on the loaded labels:
+
+```bash
+uv run rxassist-evaluate evaluation/questions-dev.json evaluation/questions-validation.json
 ```
 
 After changing the API, update the frontend types:
@@ -88,6 +105,9 @@ pnpm --dir frontend generate:api
 | pgvector | Vector search in PostgreSQL | [Docs](https://github.com/pgvector/pgvector) | 1.0.0 |
 | SQLAlchemy | Database access | [Docs](https://docs.sqlalchemy.org/) | 2.1.10 |
 | Alembic | Migrations | [Docs](https://alembic.sqlalchemy.org/) | 1.20.1 |
+| OpenSearch | BM25 word search | [Docs](https://docs.opensearch.org/) | 3.10.1 |
+| Sentence Transformers | Runs both search models | [Docs](https://www.sbert.net/) | 6.3.0 |
+| BGE small English v1.5 | Embedding model | [Model card](https://huggingface.co/BAAI/bge-small-en-v1.5) | |
 | Pydantic Settings | Configuration | [Docs](https://docs.pydantic.dev/) | 2.16.4 |
 | DailyMed web services | Source of drug labels | [Docs](https://dailymed.nlm.nih.gov/dailymed/app-support-web-services.cfm) | v2 |
 | RxNorm API | Medication name matching | [Docs](https://lhncbc.nlm.nih.gov/RxNav/APIs/RxNormAPIs.html) | |

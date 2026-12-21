@@ -9,6 +9,14 @@ export function SectionNav({ links }: { links: SectionLink[] }) {
   const [current, setCurrent] = useState(links[0]?.id);
   const menu = useRef<HTMLDetailsElement>(null);
 
+  // The label arrives after the page opens, too late for the browser to find the section
+  // that a link from the search results points to.
+  useEffect(() => {
+    document
+      .getElementById(window.location.hash.slice(1))
+      ?.scrollIntoView({ behavior: "instant" });
+  }, []);
+
   useEffect(() => {
     // The current section is the last one that starts above the upper third.
     const update = () => {

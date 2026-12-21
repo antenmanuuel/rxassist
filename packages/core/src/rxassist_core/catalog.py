@@ -24,7 +24,16 @@ class MedicationPage:
     total: int
 
 
-def _current_version() -> ScalarSelect[int]:
+@dataclass(frozen=True)
+class NamedLabel:
+    """One ingredient of one product that a label covers."""
+
+    label_id: int
+    medication: str
+    product: str
+
+
+def current_version() -> ScalarSelect[int]:
     """The highest stored version number of the label in the outer query."""
     other = aliased(LabelVersion)
     return (
@@ -43,7 +52,7 @@ async def search_medications(
         .select_from(LabelVersion)
         .join(LabelVersion.products)
         .join(Product.medications)
-        .where(LabelVersion.version == _current_version())
+        .where(LabelVersion.version == current_version())
     )
     if search:
         matching = matching.where(
@@ -77,7 +86,7 @@ async def current_labels(session: AsyncSession, medication: Medication) -> Seque
             .join(LabelVersion.label)
             .options(contains_eager(LabelVersion.label), selectinload(LabelVersion.products))
             .where(
-                LabelVersion.version == _current_version(),
+                LabelVersion.version == current_version(),
                 LabelVersion.products.any(Product.medications.any(Medication.id == medication.id)),
             )
             .order_by(LabelVersion.title, LabelVersion.manufacturer, LabelVersion.id)
@@ -120,3 +129,15 @@ async def list_sections(session: AsyncSession, version: LabelVersion) -> Sequenc
             select(Section).filter_by(label_version_id=version.id).order_by(Section.position)
         )
     ).all()
+
+
+async def named_labels(session: AsyncSession) -> list[NamedLabel]:
+    """List the names under which each current label can be found."""
+    rows = await session.execute(
+        select(LabelVersion.label_id, Medication.name.label("medication"), Product.name)
+        .join(Product, Product.label_version_id == LabelVersion.id)
+        .join(Product.medications)
+        .where(LabelVersion.version == current_version())
+        .distinct()
+    )
+    return [NamedLabel(row.label_id, row.medication, row.name) for row in rows]

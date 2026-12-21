@@ -55,6 +55,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/medications/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Search medications without using the address */
+        post: operations["search_medications_api_v1_medications_search_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/medications/{rxcui}": {
         parameters: {
             query?: never;
@@ -117,6 +134,23 @@ export interface paths {
         get: operations["list_sections_api_v1_labels__set_id__sections_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Find label passages for a question */
+        post: operations["search_api_v1_search_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -202,6 +236,45 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** MedicationSearchRequest */
+        MedicationSearchRequest: {
+            /**
+             * Search
+             * @description Part of an ingredient or product name
+             */
+            search: string;
+            /**
+             * Limit
+             * @default 25
+             */
+            limit: number;
+        };
+        /** PassageItem */
+        PassageItem: {
+            /**
+             * Set Id
+             * Format: uuid
+             */
+            set_id: string;
+            /** Version */
+            version: number;
+            /** Label Title */
+            label_title: string;
+            /** Manufacturer */
+            manufacturer: string;
+            /** Section Position */
+            section_position: number;
+            /** Headings */
+            headings: string;
+            /** Text */
+            text: string;
+            /** Start Offset */
+            start_offset: number;
+            /** End Offset */
+            end_offset: number;
+            /** Score */
+            score: number;
+        };
         /** ProductItem */
         ProductItem: {
             /** Ndc */
@@ -224,6 +297,11 @@ export interface components {
              * @enum {string}
              */
             database: "ok" | "unreachable" | "not_migrated";
+            /**
+             * Word Search
+             * @enum {string}
+             */
+            word_search: "ok" | "unavailable";
         };
         /** ReadinessResponse */
         ReadinessResponse: {
@@ -233,6 +311,50 @@ export interface components {
              */
             status: "ready" | "not_ready";
             checks: components["schemas"]["ReadinessChecks"];
+        };
+        /**
+         * SearchMethod
+         * @enum {string}
+         */
+        SearchMethod: "keyword" | "bm25" | "semantic" | "hybrid" | "reranked";
+        /** SearchRequest */
+        SearchRequest: {
+            /** Question */
+            question: string;
+            /** @default reranked */
+            method: components["schemas"]["SearchMethod"];
+            /**
+             * Set Id
+             * @description Search one label only
+             */
+            set_id?: string | null;
+            /**
+             * Match Medication
+             * @description Search only the labels of medications named in the question
+             * @default true
+             */
+            match_medication: boolean;
+            /**
+             * Limit
+             * @default 5
+             */
+            limit: number;
+        };
+        /** SearchResults */
+        SearchResults: {
+            method: components["schemas"]["SearchMethod"];
+            /**
+             * Medications
+             * @description Set if only their labels were searched
+             */
+            medications: string[];
+            /**
+             * Complete
+             * @description False if word search was unavailable and left out
+             */
+            complete: boolean;
+            /** Items */
+            items: components["schemas"]["PassageItem"][];
         };
         /** SectionItem */
         SectionItem: {
@@ -359,6 +481,39 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MedicationList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_medications_api_v1_medications_search_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MedicationSearchRequest"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -542,6 +697,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_api_v1_search_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SearchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchResults"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

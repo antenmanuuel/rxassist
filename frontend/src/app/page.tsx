@@ -5,8 +5,8 @@ import { MedicationSearch } from "@/components/medication-search";
 
 const plans = [
   {
-    title: "Ask in your own words",
-    text: "Get an answer that quotes the label. If the label doesn’t say, RxAssist will tell you so.",
+    title: "Get a written answer",
+    text: "A short answer that quotes the label. If the label doesn’t say, RxAssist will tell you so.",
   },
   {
     title: "Compare two medications",
@@ -26,11 +26,11 @@ export default function HomePage() {
           Drug labels, made easy to read
         </h1>
         <p className="mx-auto mt-6 max-w-[38rem] text-lg leading-relaxed text-balance text-muted sm:text-2xl sm:leading-normal">
-          Look up a medication, pick a question, and go straight to the part of
-          the official label that covers it.
+          Ask a question or look up a medication, and go straight to the words
+          in the official label.
         </p>
         <div className="mx-auto mt-9 max-w-2xl">
-          <MedicationSearch />
+          <MedicationSearch asks />
         </div>
         <Link
           href="/medications"

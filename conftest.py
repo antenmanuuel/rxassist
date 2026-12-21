@@ -11,11 +11,15 @@ from alembic.config import Config
 from sqlalchemy import make_url, text
 from sqlalchemy.ext.asyncio import create_async_engine
 from testcontainers.community.postgres import PostgresContainer
+from testcontainers.core.container import DockerContainer
+from testcontainers.core.wait_strategies import HttpWaitStrategy
 
 from rxassist_core.config import get_settings
 
 # Keep in step with docker-compose.yml
 POSTGRES_IMAGE = "pgvector/pgvector:1.0.0-pg18"
+
+OPENSEARCH_IMAGE = "opensearchproject/opensearch:3.10.1"
 
 # Nothing listens on port 1, so connections are refused immediately.
 UNREACHABLE_DATABASE = "postgresql+asyncpg://user:not-a-real-password@127.0.0.1:1/none"
@@ -25,6 +29,8 @@ UNREACHABLE_DATABASE = "postgresql+asyncpg://user:not-a-real-password@127.0.0.1:
 def settings_environment(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     monkeypatch.setenv("RXASSIST_ENVIRONMENT", "test")
     monkeypatch.setenv("RXASSIST_DATABASE_URL", UNREACHABLE_DATABASE)
+    monkeypatch.setenv("RXASSIST_PRELOAD_MODEL", "false")
+    monkeypatch.setenv("RXASSIST_OPENSEARCH_URL", "http://127.0.0.1:1")
     get_settings.cache_clear()
     yield
     get_settings.cache_clear()
@@ -48,6 +54,21 @@ def alembic_config() -> Config:
 def postgres_server() -> Iterator[str]:
     with PostgresContainer(POSTGRES_IMAGE, driver="asyncpg") as postgres:
         yield postgres.get_connection_url()
+
+
+@pytest.fixture(scope="session")
+def opensearch() -> Iterator[str]:
+    container = (
+        DockerContainer(OPENSEARCH_IMAGE)
+        .with_env("discovery.type", "single-node")
+        .with_env("DISABLE_SECURITY_PLUGIN", "true")
+        .with_env("DISABLE_INSTALL_DEMO_CONFIG", "true")
+        .with_env("OPENSEARCH_JAVA_OPTS", "-Xms512m -Xmx512m")
+        .with_exposed_ports(9200)
+        .waiting_for(HttpWaitStrategy(9200, "/_cluster/health"))
+    )
+    with container:
+        yield f"http://{container.get_container_host_ip()}:{container.get_exposed_port(9200)}"
 
 
 @pytest.fixture

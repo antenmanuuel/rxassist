@@ -27,7 +27,10 @@ def test_ready_reports_an_unreachable_database_without_leaking_details(
         response = client.get("/ready")
 
     assert response.status_code == 503
-    assert response.json() == {"status": "not_ready", "checks": {"database": "unreachable"}}
+    assert response.json() == {
+        "status": "not_ready",
+        "checks": {"database": "unreachable", "word_search": "unavailable"},
+    }
     assert "readiness check failed" in caplog.text
     assert "not-a-real-password" not in response.text + caplog.text
 
@@ -50,7 +53,7 @@ def test_ready_gives_up_when_the_database_hangs(monkeypatch: pytest.MonkeyPatch)
         response = client.get("/ready")
 
     assert response.status_code == 503
-    assert response.json()["checks"] == {"database": "unreachable"}
+    assert response.json()["checks"]["database"] == "unreachable"
 
 
 def test_invalid_environment_stops_startup(monkeypatch: pytest.MonkeyPatch) -> None:
