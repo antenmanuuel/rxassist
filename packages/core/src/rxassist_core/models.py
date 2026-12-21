@@ -1,4 +1,5 @@
 from datetime import date, datetime
+from decimal import Decimal
 from uuid import UUID
 
 from pgvector.sqlalchemy import Vector
@@ -8,6 +9,7 @@ from sqlalchemy import (
     ForeignKey,
     Identity,
     Index,
+    Numeric,
     Text,
     UniqueConstraint,
     func,
@@ -157,4 +159,24 @@ class IngestionAttempt(Base):
     error: Mapped[str | None] = mapped_column(Text)
     finished_at: Mapped[datetime] = mapped_column(
         TIMESTAMP(timezone=True), server_default=func.now()
+    )
+
+
+class ModelCall(Base):
+    """One request to Claude and its cost. Never holds the question or the answer."""
+
+    __tablename__ = "model_calls"
+
+    id: Mapped[int] = mapped_column(Identity(always=True), primary_key=True)
+    purpose: Mapped[str] = mapped_column(Text)
+    model: Mapped[str] = mapped_column(Text)
+    # "started" until the call ends, then Claude's stop reason or "rejected".
+    outcome: Mapped[str] = mapped_column(Text, server_default="started")
+    input_tokens: Mapped[int | None]
+    output_tokens: Mapped[int | None]
+    # The highest possible cost until the real one is known.
+    cost_usd: Mapped[Decimal] = mapped_column(Numeric(12, 6))
+    duration_ms: Mapped[int | None]
+    started_at: Mapped[datetime] = mapped_column(
+        TIMESTAMP(timezone=True), server_default=func.now(), index=True
     )

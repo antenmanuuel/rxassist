@@ -3,21 +3,6 @@ import Link from "next/link";
 import { LabelDemo } from "@/components/label-demo";
 import { MedicationSearch } from "@/components/medication-search";
 
-const plans = [
-  {
-    title: "Get a written answer",
-    text: "A short answer that quotes the label. If the label doesn’t say, RxAssist will tell you so.",
-  },
-  {
-    title: "Compare two medications",
-    text: "Read the same section of two labels side by side.",
-  },
-  {
-    title: "Use it from an AI assistant",
-    text: "Let an assistant such as Claude look up the same passages.",
-  },
-];
-
 export default function HomePage() {
   return (
     <main className="flex-1">
@@ -81,26 +66,37 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section
-        aria-labelledby="plans"
-        className="mx-auto max-w-7xl px-5 pt-20 sm:px-8 sm:pt-28"
-      >
-        <h2
-          id="plans"
-          className="text-4xl font-extrabold tracking-[-0.035em] sm:text-5xl"
-        >
-          Coming next
-        </h2>
-        <dl className="mt-10 grid gap-x-12 gap-y-8 md:grid-cols-3">
-          {plans.map(({ title, text }) => (
-            <div key={title}>
-              <dt className="text-xl font-bold">{title}</dt>
-              <dd className="mt-2 text-lg leading-relaxed text-muted">
-                {text}
-              </dd>
-            </div>
-          ))}
-        </dl>
+      <section className="mx-auto grid max-w-7xl gap-x-16 gap-y-12 px-5 pt-20 sm:px-8 sm:pt-28 md:grid-cols-2">
+        <div>
+          <h2 className="text-3xl font-extrabold tracking-[-0.03em] sm:text-4xl">
+            Get a written answer
+          </h2>
+          <p className="mt-3 max-w-md text-lg leading-relaxed text-muted">
+            A short answer in which every sentence quotes a label. If the labels
+            don’t say, RxAssist tells you so.
+          </p>
+          <Link
+            href="/search"
+            className="mt-4 inline-block text-lg font-semibold text-accent hover:underline"
+          >
+            Ask a question
+          </Link>
+        </div>
+        <div>
+          <h2 className="text-3xl font-extrabold tracking-[-0.03em] sm:text-4xl">
+            Use it from Claude
+          </h2>
+          <p className="mt-3 max-w-md text-lg leading-relaxed text-muted">
+            Let your assistant search the same labels, compare them and check
+            its quotes.
+          </p>
+          <Link
+            href="/connect"
+            className="mt-4 inline-block text-lg font-semibold text-accent hover:underline"
+          >
+            Connect an assistant
+          </Link>
+        </div>
       </section>
     </main>
   );

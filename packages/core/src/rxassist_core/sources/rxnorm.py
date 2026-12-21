@@ -1,6 +1,7 @@
 """RxNorm API: https://lhncbc.nlm.nih.gov/RxNav/APIs/RxNormAPIs.html"""
 
 from dataclasses import dataclass
+from typing import Literal
 
 from pydantic import BaseModel, Field, ValidationError
 
@@ -59,17 +60,44 @@ class RxNorm:
             self._cache[unii] = await self._look_up(unii)
         return self._cache[unii]
 
+    async def find_ingredients(
+        self, identifier: str, kind: Literal["name", "ndc", "rxcui"]
+    ) -> list[Ingredient]:
+        """Find the active ingredients behind a brand or generic name, NDC or RxNorm code.
+
+        Combination products have several. The list is empty if RxNorm knows nothing exact.
+        """
+        try:
+            if kind == "rxcui":
+                # The code becomes part of the address, so only a number may pass.
+                if not (identifier.isascii() and identifier.isdecimal()):
+                    return []
+                rxcui = identifier
+            else:
+                # 2 tries an exact match first, then ignores word order, case and salts.
+                by_name = {"name": identifier, "search": "2"}
+                by_ndc = {"idtype": "NDC", "id": identifier}
+                ids = await self._ids(by_name if kind == "name" else by_ndc)
+                if not ids:
+                    return []
+                rxcui = ids[0]
+            return await self._ingredients(rxcui)
+        except ValidationError as error:
+            raise SourceError("Unexpected RxNorm response") from error
+
     async def _look_up(self, unii: str) -> Ingredient | None:
         try:
-            body = await self._http.get(f"{API}/rxcui.json", {"idtype": "UNII_CODE", "id": unii})
-            ids = _IdResponse.model_validate_json(body).id_group.rxnorm_ids
-            if not ids:
-                return None
-            body = await self._http.get(f"{API}/rxcui/{ids[0]}/related.json", {"tty": "IN"})
-            groups = _RelatedResponse.model_validate_json(body).related.groups
+            ids = await self._ids({"idtype": "UNII_CODE", "id": unii})
+            ingredients = await self._ingredients(ids[0]) if ids else []
         except ValidationError as error:
             raise SourceError(f"Unexpected RxNorm response for {unii}") from error
-        ingredients = [concept for group in groups for concept in group.concepts]
-        if len(ingredients) != 1:
-            return None
-        return Ingredient(rxcui=ingredients[0].rxcui, name=ingredients[0].name)
+        return ingredients[0] if len(ingredients) == 1 else None
+
+    async def _ids(self, params: dict[str, str]) -> list[str]:
+        body = await self._http.get(f"{API}/rxcui.json", params)
+        return _IdResponse.model_validate_json(body).id_group.rxnorm_ids
+
+    async def _ingredients(self, rxcui: str) -> list[Ingredient]:
+        body = await self._http.get(f"{API}/rxcui/{rxcui}/related.json", {"tty": "IN"})
+        groups = _RelatedResponse.model_validate_json(body).related.groups
+        return [Ingredient(item.rxcui, item.name) for group in groups for item in group.concepts]

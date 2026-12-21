@@ -2,7 +2,8 @@
 
 Status on 2026-12-21: labels are loaded from DailyMed and RxNorm by a command, stored in
 PostgreSQL, searched by words and by meaning together, and shown in the web app through
-the API. The [retrieval pipeline](hybrid-rag-pipeline.md) has its own diagram. Everything drawn with a dashed
+the API. Claude writes answers from the passages found, and code checks each quote. AI assistants
+read the same labels through an MCP server. The [retrieval pipeline](hybrid-rag-pipeline.md) has its own diagram. Everything drawn with a dashed
 border is planned. openFDA is not used yet.
 
 ## Target architecture
@@ -20,11 +21,13 @@ flowchart LR
     end
 
     api --> orchestration[LangGraph workflow]
+    evidence --> claude
     api --> shared
     api -- readiness check --> pg
     orchestration --> shared
     orchestration --> claude[Claude API]
     mcp --> shared
+    mcp -. medication names .-> sources
 
     shared --> pg[(PostgreSQL + pgvector)]
     shared --> search[(OpenSearch)]
@@ -38,7 +41,7 @@ flowchart LR
     workers --> search
 
     classDef planned stroke-dasharray: 5 5
-    class mcp,evidence,orchestration,claude,cache,kafka,workers planned
+    class orchestration,cache,kafka,workers planned
 ```
 
 ## Responsibilities
@@ -105,6 +108,12 @@ erDiagram
     medications {
         text rxcui UK "RxNorm ingredient"
     }
+    model_calls {
+        text purpose
+        text model
+        text outcome
+        numeric cost_usd "highest possible cost until the call ends"
+    }
     ingestion_attempts {
         uuid set_id
         text status "stored, unchanged or failed"
@@ -114,9 +123,38 @@ erDiagram
 
 Stored versions are never changed; see
 [decision 5](../decisions/0005-store-immutable-label-versions.md). `ingestion_attempts`
-has no foreign key, because an attempt can fail before a label exists. `chunks` can always
+has no foreign key, because an attempt can fail before a label exists. `model_calls` holds
+costs only, never a question or an answer. `chunks` can always
 be rebuilt from `sections`; see
 [decision 6](../decisions/0006-measure-two-simple-searches-first.md).
+
+## Request sequence: written answer (implemented)
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant A as FastAPI
+    participant P as PostgreSQL
+    participant C as Claude
+    B->>A: POST /api/v1/answers (through Next.js)
+    A-->>B: searching
+    A->>P: Find the eight best passages
+    A-->>B: writing
+    A->>P: Reserve the highest possible cost
+    alt Within the monthly limit
+        A->>C: Question and passages
+        C-->>A: Decision, statements, quotes
+        A->>P: Record the real cost
+        A-->>B: checking
+        A->>A: Find every quote and number in its passage
+        A-->>B: Checked statements only
+    else Limit reached, or Claude unavailable
+        A-->>B: failed, with a reason
+    end
+```
+
+The passages come from a separate search request, so they stay on the page whatever happens
+here. See [decision 8](../decisions/0008-check-every-quote-in-code.md).
 
 ## Request sequence: system status (implemented)
 
@@ -145,15 +183,15 @@ the page says so and does not guess the state of the database.
 
 ## Failure handling
 
-Only the OpenSearch row is implemented.
+The Claude, OpenSearch and evidence rows are implemented.
 
 | Failure | Behavior |
 |---|---|
-| Claude unavailable | Show the retrieved source passages without a generated answer |
+| Claude unavailable | Show the retrieved source passages without a generated answer (implemented) |
 | OpenSearch unavailable | Search by meaning only, clearly labelled (implemented) |
 | Redis unavailable | Read from PostgreSQL, more slowly |
 | New label version fails to process | Keep serving the last complete version |
-| Not enough evidence | Say so instead of answering |
+| Not enough evidence | Say so instead of answering (implemented) |
 
 ## Explaining it in an interview
 

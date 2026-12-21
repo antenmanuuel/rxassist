@@ -15,8 +15,8 @@ rxassist-api = { workspace = true }
 members = ["packages/*", "services/*"]
 
 [tool.pytest.ini_options]
-# Lets tests share the example labels in search_data.py.
-pythonpath = ["packages/core/tests"]
+# Lets tests share the examples in search_data.py and mcp_data.py.
+pythonpath = ["packages/core/tests", "services/mcp/tests"]
 testpaths = ["packages", "services"]
 addopts = "--import-mode=importlib --strict-markers"
 markers = ["integration: needs Docker"]

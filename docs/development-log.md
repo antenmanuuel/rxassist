@@ -99,3 +99,41 @@ asked to continue. Commits are dated January 4 and 5.
   the page said that part of it was unavailable. It recovered when OpenSearch returned
 - Checked in Chrome at 1440 and 390 pixels wide: no console errors or sideways scrolling
 - Checks: 116 Python and 35 frontend tests passed; lint, types and production build clean
+
+### Phase 6
+
+Built on Monday, December 21, from 13:24. Commits are dated January 5 to 7. The user approved
+paid Claude calls, first with a limit of $5 that Claude chose, then $20.
+
+- Added a spending ledger that reserves the highest possible cost before each call
+- Added answers with quotes that code finds in the label, and a page that shows them
+- The first evaluation showed that Claude should not describe what labels leave out. Replaced
+  that with a yes or no field
+- Mistake: the validation run was started too close to the limit. The limit held, but the
+  evaluator crashed and lost about $0.67 of finished calls. It now keeps partial results.
+  Eight interrupted calls still count with their highest cost, $1.35 in total
+- An automated security review found that the SDK repeats requests by itself, so that one
+  reservation could cover several bills. Turned off. While checking its second finding, found
+  and closed a way for other websites to cause paid answers on this computer
+- Recorded for the phase: $5.59 for 483 finished calls, plus the $1.35 above
+- Checked the production build in Chrome at 1440 and 390 pixels wide with real answers: no
+  console errors or sideways scrolling, and no question in the server logs
+- Checks: 152 Python and 45 frontend tests passed; lint, types and production build clean
+
+### Phase 7
+
+Built on Monday, December 21, from 13:53. Commits are dated January 7 and 8. No paid calls.
+
+- Moved the search startup and quote checks into the core, so that both entry points share them
+- Added nine tools, five resources and five prompts, then HTTP with a token
+- Left out the tool for safety communications, because there is no data for it
+- The user asked for instructions in the web app. Added the page `/connect`, and replaced
+  "Coming next" on the home page, which listed features that now exist
+- An automated security review found that retry warnings contained the address with the medication
+  code. They now name the host only
+- On the running system, the API and the MCP server returned the same five passages for one
+  question. Search took 2.0 seconds as the first call of a new server
+- Checked with the MCP Inspector and the connection check of Claude Code, over STDIO and HTTP
+- Checked the new pages in Chrome at 1440 and 390 pixels wide: no console errors or sideways
+  scrolling
+- Checks: 188 Python and 49 frontend tests passed; lint, types and production build clean

@@ -22,12 +22,15 @@ def _without_null_characters(value: str) -> str:
     return value.replace("\x00", " ")
 
 
+QuestionText = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=300),
+    AfterValidator(_without_null_characters),
+]
+
+
 class SearchRequest(BaseModel):
-    question: Annotated[
-        str,
-        StringConstraints(strip_whitespace=True, min_length=1, max_length=300),
-        AfterValidator(_without_null_characters),
-    ]
+    question: QuestionText
     method: SearchMethod = SearchMethod.RERANKED
     set_id: UUID | None = Field(default=None, description="Search one label only")
     match_medication: bool = Field(

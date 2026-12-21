@@ -1,52 +1,34 @@
-import asyncio
-import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from typing import Any
 
 from fastapi import FastAPI
 
+from rxassist_api.answers import router as answers_router
 from rxassist_api.health import router as health_router
 from rxassist_api.labels import router as labels_router
 from rxassist_api.search import router as search_router
 from rxassist_api.version import VERSION
 from rxassist_core.config import get_settings
-from rxassist_core.database import create_engine
-from rxassist_core.retrieval.embedding import BgeEmbedder
-from rxassist_core.retrieval.indexing import index_version
-from rxassist_core.retrieval.local_model import LocalModel, ModelNotAvailableError
-from rxassist_core.retrieval.reranking import CrossEncoderReranker
-from rxassist_core.retrieval.search import Searcher
-from rxassist_core.retrieval.word_index import OpenSearchIndex
-
-logger = logging.getLogger(__name__)
+from rxassist_core.generation.answers import Answerer
+from rxassist_core.generation.claude import Claude, create_client
+from rxassist_core.services import open_services
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
-    engine = create_engine(settings)
-    app.state.engine = engine
-    app.state.word_index = word_index = OpenSearchIndex(settings)
-    embedder, reranker = BgeEmbedder(settings), CrossEncoderReranker(settings)
-    app.state.searcher = Searcher(embedder, word_index, reranker, index_version(settings))
-    # Runs in the background, so that everything else is available immediately.
-    loading = asyncio.create_task(_preload(embedder, reranker)) if settings.preload_model else None
-    try:
-        yield
-    finally:
-        if loading:
-            await loading
-        await word_index.close()
-        await engine.dispose()
-
-
-async def _preload(*models: LocalModel[Any]) -> None:
-    for model in models:
+    async with open_services(settings) as services:
+        app.state.engine = services.engine
+        app.state.word_index = services.word_index
+        app.state.searcher = services.searcher
+        claude_client = create_client(settings)
+        claude = Claude(claude_client, services.engine, settings)
+        app.state.answerer = Answerer(services.searcher, claude)
         try:
-            await asyncio.to_thread(model.load)
-        except ModelNotAvailableError as error:
-            logger.warning("Search is limited. %s", error)
+            yield
+        finally:
+            if claude_client:
+                await claude_client.close()
 
 
 def create_app() -> FastAPI:
@@ -66,4 +48,5 @@ def create_app() -> FastAPI:
     app.include_router(health_router)
     app.include_router(labels_router)
     app.include_router(search_router)
+    app.include_router(answers_router)
     return app

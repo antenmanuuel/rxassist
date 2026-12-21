@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "rxassist": {
+      "command": "uv",
+      "args": ["run", "--directory", "/path/to/rxassist", "rxassist-mcp"]
+    }
+  }
+}

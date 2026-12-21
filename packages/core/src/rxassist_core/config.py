@@ -1,3 +1,4 @@
+from decimal import Decimal
 from functools import lru_cache
 from typing import Literal
 
@@ -28,6 +29,18 @@ class Settings(BaseSettings):
 
     opensearch_url: str = "http://localhost:9200"
     opensearch_index: str = "rxassist-chunks"
+
+    # Without a key, everything works except written answers.
+    anthropic_api_key: SecretStr | None = None
+    answer_model: str = "claude-opus-5-6"
+    answer_effort: Literal["low", "medium", "high"] = "low"
+    # Includes thinking. Also the most that one answer can cost.
+    answer_max_tokens: int = Field(default=8000, ge=1024, le=32000)
+    # Counts every Claude call since the start of the month, in UTC.
+    monthly_spending_limit_usd: Decimal = Field(default=Decimal(5), ge=0)
+
+    # Protects the MCP server when it runs over HTTP. Not needed for local assistants.
+    mcp_token: SecretStr | None = Field(default=None, min_length=32)
 
     # Loading takes seconds, so the API does it at startup and not for the first question.
     preload_model: bool = True

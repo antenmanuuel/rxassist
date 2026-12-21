@@ -157,14 +157,112 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Answer a question from the labels, with checked citations
+         * @description Send progress, then one answer or one failure. Unchecked text is never sent.
+         */
+        post: operations["answer_api_v1_answers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AnswerEvent */
+        AnswerEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "answer";
+            decision: components["schemas"]["Decision"];
+            /** Statements */
+            statements: components["schemas"]["StatementItem"][];
+            /**
+             * Sources
+             * @description Only the sources that a statement cites
+             */
+            sources: components["schemas"]["Source"][];
+            /**
+             * Removed
+             * @description Statements left out because their citations failed the checks
+             */
+            removed: number;
+            /** Fully Answered */
+            fully_answered: boolean;
+            /**
+             * Medications
+             * @description Set if only their labels were used
+             */
+            medications: string[];
+            /**
+             * Complete
+             * @description False if word search was unavailable and left out
+             */
+            complete: boolean;
+            /** Model */
+            model: string | null;
+        };
+        /** AnswerRequest */
+        AnswerRequest: {
+            /** Question */
+            question: string;
+            /**
+             * Match Medication
+             * @description Use only the labels of medications named in the question
+             * @default true
+             */
+            match_medication: boolean;
+        };
+        /** CitationItem */
+        CitationItem: {
+            /** Source */
+            source: number;
+            /**
+             * Quote
+             * @description Exactly as it is in the label
+             */
+            quote: string;
+            /** Start Offset */
+            start_offset: number;
+            /** End Offset */
+            end_offset: number;
+        };
+        /**
+         * Decision
+         * @enum {string}
+         */
+        Decision: "answer" | "not_in_labels" | "personal_advice";
         /** ErrorResponse */
         ErrorResponse: {
             /** Detail */
             detail: string;
+        };
+        /** FailedEvent */
+        FailedEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "failed";
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "search_unavailable" | "claude_unavailable" | "spending_limit" | "refused" | "unusable";
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -290,6 +388,15 @@ export interface components {
             /** Routes */
             routes: string[];
         };
+        /** ProgressEvent */
+        ProgressEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "progress";
+            stage: components["schemas"]["Stage"];
+        };
         /** ReadinessChecks */
         ReadinessChecks: {
             /**
@@ -379,6 +486,41 @@ export interface components {
             version: number;
             /** Items */
             items: components["schemas"]["SectionItem"][];
+        };
+        /** Source */
+        Source: {
+            /**
+             * Number
+             * @description Citations refer to this number
+             */
+            number: number;
+            /**
+             * Set Id
+             * Format: uuid
+             */
+            set_id: string;
+            /** Version */
+            version: number;
+            /** Label Title */
+            label_title: string;
+            /** Manufacturer */
+            manufacturer: string;
+            /** Section Position */
+            section_position: number;
+            /** Headings */
+            headings: string;
+        };
+        /**
+         * Stage
+         * @enum {string}
+         */
+        Stage: "searching" | "writing" | "checking";
+        /** StatementItem */
+        StatementItem: {
+            /** Text */
+            text: string;
+            /** Citations */
+            citations: components["schemas"]["CitationItem"][];
         };
         /** ValidationError */
         ValidationError: {
@@ -739,6 +881,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    answer_api_v1_answers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

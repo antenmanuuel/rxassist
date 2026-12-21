@@ -141,3 +141,14 @@ async def named_labels(session: AsyncSession) -> list[NamedLabel]:
         .distinct()
     )
     return [NamedLabel(row.label_id, row.medication, row.name) for row in rows]
+
+
+def with_subsections(sections: Sequence[Section], position: int) -> list[Section]:
+    """A section and everything below it, in document order. Empty if it does not exist."""
+    inside: set[int] = set()
+    found = []
+    for section in sections:
+        if section.position == position or section.parent_position in inside:
+            inside.add(section.position)
+            found.append(section)
+    return found

@@ -1,0 +1,24 @@
+[project]
+name = "rxassist-mcp"
+version = "0.1.0"
+description = "RxAssist tools for AI assistants"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "httpx>=0.29.0",
+    "mcp>=2.4.0",
+    "pydantic>=2.14.4",
+    "rxassist-core",
+    "sqlalchemy[asyncio]>=2.1.10",
+    "starlette>=1.11.2",
+    "uvicorn>=0.58.0",
+]
+
+[project.scripts]
+rxassist-mcp = "rxassist_mcp.server:main"
+
+[build-system]
+requires = ["uv_build>=0.11.32,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+rxassist-core = { workspace = true }

@@ -8,6 +8,7 @@ import { type Method, readQuestion, searchPath } from "@/lib/search";
 
 import { MedicationSearch } from "./medication-search";
 import { SectionText } from "./section-text";
+import { WrittenAnswer } from "./written-answer";
 
 const examples = [
   {
@@ -103,6 +104,11 @@ export function LabelSearch() {
               </label>
             ))}
           </fieldset>
+          <WrittenAnswer
+            key={`${matchMedication} ${question}`}
+            question={question}
+            matchMedication={matchMedication}
+          />
           <div aria-live="polite" className="mt-12">
             <Results
               outcome={outcome?.key === key ? outcome : null}

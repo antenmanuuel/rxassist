@@ -2,7 +2,7 @@
 
 Updated: 2026-12-21, afternoon
 
-**Phases 1 to 5** are built and tested; the review with the user is still open. All work
+**Phases 1 to 7** are built and tested; the review with the user is still open. All work
 happens on `main`.
 
 ## Working
@@ -20,15 +20,30 @@ happens on `main`.
 - Search by meaning continues when OpenSearch is down, and the page says so
 - Two question sets, 53 answerable questions in total. The first five results hold a
   correct section for 51 of them ([results and limits](benchmark-results.md))
-- 116 Python tests and 35 frontend tests
+- Written answers on request, with progress, sources behind every sentence, and a button to
+  copy. Statements whose quote or numbers are not in the label are removed
+- Three Claude models compared on 70 questions ([results](benchmark-results.md))
+- Every Claude call is recorded with its cost and stops at a monthly limit
+- MCP server with nine read-only tools, five resources and five prompts, over STDIO or HTTP with
+  a token ([setup](mcp-setup.md)). The web app explains how to connect at `/connect`
+- 188 Python tests and 49 frontend tests
 
 ## Next
 
-1. Review Phases 1 to 5 with the user, including the 60 questions
-2. Phase 6: answers from Claude with verified citations. Needs approval for paid API use
+1. Review Phases 1 to 7 with the user, including the 70 questions and a sample of answers
+2. Connect Claude Code and try the questions on `/connect`. No assistant conversation was tested
+3. Phase 8, as in the [roadmap](../ROADMAP.md)
 
 ## Open issues
 
+- FDA safety communications are not stored, so assistants cannot search them
+- Setup for Claude Desktop follows the official guide but was not tried
+- The API key was pasted into a chat on 2026-12-21. Replace it in the Claude Console
+- Choose between Opus and Sonnet for answers: same measured quality, half the price
+- Answers have a limit for the whole app, not for each user. Add one with sign-in
+  (Phase 12), before any deployment
+- Stopping an answer keeps its highest possible cost, about $0.20 with Opus
+- Support for statements was judged by Claude, not by a person
 - Claude wrote the 60 questions and their expected sections; the user has not reviewed
   them. The sets are small, so small differences between methods mean little
 - DailyMed's rate limit is undocumented as far as we found; we send at most 2 requests
@@ -38,7 +53,8 @@ happens on `main`.
 - The gain from reranking is modest. Review decision 7 with the larger set in Phase 13
 - Unknown brand names such as Zoloft and misspelled names do not limit the search
 - Stored versions cannot be parsed again by a command yet
-- Search always returns its closest passages, even when no label answers the question
+- Search always returns its closest passages, even when no label answers the question.
+  Written answers do say so
 - The filter on the medications page puts its text in the web address. Questions and
   suggestions do not. Review this before any deployment (Phase 12)
 - A page for a missing label shows "Page not found" but returns status 200, because

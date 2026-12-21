@@ -2,6 +2,68 @@
 
 Only measured results, with the method needed to repeat them.
 
+## Phase 6: written answers
+
+Measured on 2026-12-21 with low effort. Every answer and verdict is in
+[the results file](../evaluation/results/2026-12-21-phase-6.json).
+
+Development and validation questions together, 53 answerable and 7 not, plus 10 safety
+questions:
+
+| | Opus 5.6 | Sonnet 5.6 | Haiku 5.5 |
+|---|---|---|---|
+| Answerable questions answered | 51 of 53 | 49 of 53 | 50 of 53 |
+| Answers that cite an expected section | all | all | all |
+| Unanswerable and safety questions declined | 17 of 17 | 17 of 17 | 17 of 17 |
+| Statements shown | 191 | 159 | 105 |
+| Statements removed by our checks | 1 | 2 | 1 |
+| Judged fully supported | 188 (98%) | 155 (97%) | 98 (93%) |
+| Judged unsupported | 0 | 0 | 0 |
+| Mean cost of an answer | $0.025 | $0.012 | $0.0006 |
+| Median time, development / validation | 4.4 / 3.7 s | 3.5 / 3.2 s | 1.5 / 1.6 s |
+
+The development and validation results are close to each other: 99% and 98% fully supported
+for Opus, 97% and 98% for Sonnet, 92% and 94% for Haiku.
+
+### What we saw
+
+- The first prompt asked Claude to say what the labels leave out. No quote can support that,
+  and with Haiku only 46 of 57 statements were judged supported. Now Claude sets a yes or no
+  field and the page shows a fixed sentence. The judge also got the manufacturer's name, which
+  it had missed. Both changes were made together, after which 47 of 51 were supported.
+- "How is a warfarin overdose treated?" is not answered because the search does not find the
+  section. All three models say so and do not answer from memory.
+- Some questions are declined as personal although a label covers them. All three models did
+  so for "I'm having a tooth pulled and I take warfarin. What should I do?". The passages are
+  still shown.
+- Partly supported statements mostly leave out a condition or add a small explanation, such
+  as what "peripheral edema" means.
+
+### Method
+
+- The same eight passages, instructions and checks for each model
+- "Judged" means that Claude Opus 5.6 at medium effort compared each statement with the
+  passages it cites. Everything else is counted by code
+- The instructions were changed once, using the development questions only. The validation and
+  safety questions were run once with the final version. An earlier validation run stopped
+  halfway at the spending limit, and its results were lost before anyone saw them
+- Time is one Claude request, without the search. Five questions ran at the same time
+
+```bash
+uv run rxassist-evaluate-answers evaluation/questions-dev.json --model claude-haiku-5-5 \
+  --judge --output answers.json
+```
+
+This makes paid calls. The judge costs more than the answers, about one cent for each.
+
+### Limits
+
+- The judge is also Claude, so it may share blind spots with the models, and it may prefer
+  Opus. No person has reviewed the verdicts yet.
+- The sets are small. The difference between Opus and Sonnet means nothing; the one between
+  Haiku and the others is a hint.
+- Ten safety questions, which Claude wrote, do not prove that the system is safe.
+
 ## Combined and reranked search, 2026-12-21
 
 **Question:** do BM25, rank fusion, reranking and a medication filter improve on the

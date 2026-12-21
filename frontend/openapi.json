@@ -480,10 +480,225 @@
           }
         }
       }
+    },
+    "/api/v1/answers": {
+      "post": {
+        "tags": [
+          "answers"
+        ],
+        "summary": "Answer a question from the labels, with checked citations",
+        "description": "Send progress, then one answer or one failure. Unchecked text is never sent.",
+        "operationId": "answer_api_v1_answers_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/event-stream": {
+                "itemSchema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "string",
+                      "contentMediaType": "application/json",
+                      "contentSchema": {
+                        "oneOf": [
+                          {
+                            "$ref": "#/components/schemas/ProgressEvent"
+                          },
+                          {
+                            "$ref": "#/components/schemas/AnswerEvent"
+                          },
+                          {
+                            "$ref": "#/components/schemas/FailedEvent"
+                          }
+                        ],
+                        "discriminator": {
+                          "propertyName": "type",
+                          "mapping": {
+                            "progress": "#/components/schemas/ProgressEvent",
+                            "answer": "#/components/schemas/AnswerEvent",
+                            "failed": "#/components/schemas/FailedEvent"
+                          }
+                        },
+                        "title": "Streamitem Answer Api V1 Answers Post"
+                      }
+                    },
+                    "event": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "retry": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AnswerEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "answer",
+            "title": "Type",
+            "default": "answer"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/Decision"
+          },
+          "statements": {
+            "items": {
+              "$ref": "#/components/schemas/StatementItem"
+            },
+            "type": "array",
+            "title": "Statements"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "type": "array",
+            "title": "Sources",
+            "description": "Only the sources that a statement cites"
+          },
+          "removed": {
+            "type": "integer",
+            "title": "Removed",
+            "description": "Statements left out because their citations failed the checks"
+          },
+          "fully_answered": {
+            "type": "boolean",
+            "title": "Fully Answered"
+          },
+          "medications": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Medications",
+            "description": "Set if only their labels were used"
+          },
+          "complete": {
+            "type": "boolean",
+            "title": "Complete",
+            "description": "False if word search was unavailable and left out"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          }
+        },
+        "type": "object",
+        "required": [
+          "decision",
+          "statements",
+          "sources",
+          "removed",
+          "fully_answered",
+          "medications",
+          "complete",
+          "model"
+        ],
+        "title": "AnswerEvent"
+      },
+      "AnswerRequest": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Question"
+          },
+          "match_medication": {
+            "type": "boolean",
+            "title": "Match Medication",
+            "description": "Use only the labels of medications named in the question",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "title": "AnswerRequest"
+      },
+      "CitationItem": {
+        "properties": {
+          "source": {
+            "type": "integer",
+            "title": "Source"
+          },
+          "quote": {
+            "type": "string",
+            "title": "Quote",
+            "description": "Exactly as it is in the label"
+          },
+          "start_offset": {
+            "type": "integer",
+            "title": "Start Offset"
+          },
+          "end_offset": {
+            "type": "integer",
+            "title": "End Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "quote",
+          "start_offset",
+          "end_offset"
+        ],
+        "title": "CitationItem"
+      },
+      "Decision": {
+        "type": "string",
+        "enum": [
+          "answer",
+          "not_in_labels",
+          "personal_advice"
+        ],
+        "title": "Decision"
+      },
       "ErrorResponse": {
         "properties": {
           "detail": {
@@ -496,6 +711,32 @@
           "detail"
         ],
         "title": "ErrorResponse"
+      },
+      "FailedEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "failed",
+            "title": "Type",
+            "default": "failed"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "search_unavailable",
+              "claude_unavailable",
+              "spending_limit",
+              "refused",
+              "unusable"
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "FailedEvent"
       },
       "HTTPValidationError": {
         "properties": {
@@ -808,6 +1049,24 @@
         ],
         "title": "ProductItem"
       },
+      "ProgressEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "progress",
+            "title": "Type",
+            "default": "progress"
+          },
+          "stage": {
+            "$ref": "#/components/schemas/Stage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "stage"
+        ],
+        "title": "ProgressEvent"
+      },
       "ReadinessChecks": {
         "properties": {
           "database": {
@@ -1038,6 +1297,81 @@
           "items"
         ],
         "title": "SectionList"
+      },
+      "Source": {
+        "properties": {
+          "number": {
+            "type": "integer",
+            "title": "Number",
+            "description": "Citations refer to this number"
+          },
+          "set_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Set Id"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "label_title": {
+            "type": "string",
+            "title": "Label Title"
+          },
+          "manufacturer": {
+            "type": "string",
+            "title": "Manufacturer"
+          },
+          "section_position": {
+            "type": "integer",
+            "title": "Section Position"
+          },
+          "headings": {
+            "type": "string",
+            "title": "Headings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "number",
+          "set_id",
+          "version",
+          "label_title",
+          "manufacturer",
+          "section_position",
+          "headings"
+        ],
+        "title": "Source"
+      },
+      "Stage": {
+        "type": "string",
+        "enum": [
+          "searching",
+          "writing",
+          "checking"
+        ],
+        "title": "Stage"
+      },
+      "StatementItem": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/CitationItem"
+            },
+            "type": "array",
+            "title": "Citations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "citations"
+        ],
+        "title": "StatementItem"
       },
       "ValidationError": {
         "properties": {

@@ -1,7 +1,6 @@
 # Hybrid retrieval pipeline
 
-Status on 2026-12-21: everything up to the returned passages is implemented. Writing an
-answer (dashed) is planned for Phase 6.
+Status on 2026-12-21: implemented.
 
 ```mermaid
 flowchart TD
@@ -14,10 +13,9 @@ flowchart TD
     fusion -->|best 20| read[Read text and versions from PostgreSQL]
     read --> rerank[Cross-encoder reranking]
     rerank -->|best 5| passages([Passages with label, version and position])
-    passages --> answer[Written answer with checked citations]
-
-    classDef planned stroke-dasharray: 5 5
-    class answer planned
+    rerank -->|best 8, only when asked| claude[Claude: decision, statements, quotes]
+    claude --> check[Find every quote and number in its passage]
+    check -->|only what passed| answer([Written answer with citations])
 ```
 
 | Step | Code | Why it is there |
@@ -28,6 +26,8 @@ flowchart TD
 | Fusion | `fuse` in `retrieval/search.py` | Makes one list from two different scales |
 | Reading | `_read` in `retrieval/search.py` | PostgreSQL decides what is current |
 | Reranking | `retrieval/reranking.py` | Reads the question and passage together |
+| Writing | `generation/claude.py` | Plain words, within a spending limit |
+| Checking | `check` in `generation/answers.py` | Removes statements with invented quotes |
 
-The reasons are in [decision 7](../decisions/0007-rerank-combined-results.md) and the
-measurements in [benchmark results](../benchmark-results.md).
+The reasons are in [decision 7](../decisions/0007-rerank-combined-results.md) and
+[decision 8](../decisions/0008-check-every-quote-in-code.md), and the measurements in [benchmark results](../benchmark-results.md).

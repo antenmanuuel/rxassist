@@ -192,3 +192,36 @@ def test_unknown_and_ambiguous_substances_are_not_guessed() -> None:
 
     for handler in (unknown, ambiguous):
         assert run(handler, lambda c: RxNorm(c).ingredient_for_unii("ABC")) is None
+
+
+def test_a_brand_name_resolves_to_every_ingredient() -> None:
+    handler, requests = rxnorm_answers("hydrochlorothiazide", "lisinopril")
+
+    found = run(handler, lambda c: RxNorm(c).find_ingredients("Zestoretic", "name"))
+
+    assert [item.name for item in found] == ["hydrochlorothiazide", "lisinopril"]
+    assert requests[0].url.params["name"] == "Zestoretic"
+
+
+def test_an_unknown_name_resolves_to_nothing() -> None:
+    handler, _ = answers(httpx.Response(200, json={"idGroup": {}}))
+
+    assert run(handler, lambda c: RxNorm(c).find_ingredients("nothing", "name")) == []
+
+
+def test_a_code_that_is_not_a_number_is_never_sent() -> None:
+    handler, requests = answers()
+
+    assert run(handler, lambda c: RxNorm(c).find_ingredients("../drugs", "rxcui")) == []
+    assert requests == []
+
+
+def test_retries_do_not_log_what_was_asked(caplog: pytest.LogCaptureFixture) -> None:
+    handler, _ = answers(
+        httpx.Response(503), httpx.Response(200, json={"relatedGroup": {"conceptGroup": []}})
+    )
+
+    run(handler, lambda c: RxNorm(c).find_ingredients("6809", "rxcui"))
+
+    assert "rxnav.nlm.nih.gov" in caplog.text
+    assert "6809" not in caplog.text

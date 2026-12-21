@@ -59,7 +59,9 @@ class SourceClient:
 
             if attempt < MAX_ATTEMPTS:
                 delay = _backoff(attempt, retry_after)
-                logger.warning("%s from %s, retrying in %.1fs", problem, url, delay)
+                # The rest of the address can name a medication that someone asked about.
+                host = httpx.URL(url).host
+                logger.warning("%s from %s, retrying in %.1fs", problem, host, delay)
                 await self._sleep(delay)
         raise SourceError(f"{problem} from {url} after {MAX_ATTEMPTS} attempts")
 

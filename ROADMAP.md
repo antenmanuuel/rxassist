@@ -10,8 +10,8 @@ A phase is finished when it works, is tested and documented, and can be explaine
 | 2 (Dec 28-Jan 1) | 3. Healthcare data | About 10 DailyMed labels parsed, versioned and stored | Built, review open |
 | 2 | 4. Baseline retrieval | Keyword and semantic baselines on 30 questions | Built, review open |
 | 3 (Jan 4-8) | 5. Advanced retrieval | BM25, rank fusion and reranking, benchmarked | Built, review open |
-| 3 | 6. Claude integration | Answers with verified citations and cost tracking | Not started |
-| 3 | 7. MCP | Read-only MCP server sharing the same services | Not started |
+| 3 | 6. Claude integration | Answers with verified citations and cost tracking | Built, review open |
+| 3 | 7. MCP | Read-only MCP server sharing the same services | Built, review open |
 | 4 (Jan 11-15) | 8. Agentic AI | LangGraph workflow with verification and abstention | Not started |
 | 4 | 9. Frontend product | Assistant, explorer, viewer and comparison screens | Not started |
 | 4 | 10. Distributed systems | Kafka ingestion compared with the synchronous baseline | Not started |

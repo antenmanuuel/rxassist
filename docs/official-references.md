@@ -34,6 +34,7 @@ Checked on 2026-12-21 with single live requests.
 - `https://rxnav.nlm.nih.gov/REST/rxcui.json?name=metformin` returns RxCUI 6809.
 - `/rxcui.json?idtype=UNII_CODE&id=...` finds a concept by FDA substance code, and
   `/rxcui/{id}/related.json?tty=IN` gives its general ingredient.
+- `/rxcui.json?name=...&search=2` also finds brand names, and `idtype=NDC` finds packages.
 - No API key needed. Limit: 20 requests per second per IP address. We send at most 10.
 
 ### openFDA drug label API (supplementary)
@@ -63,7 +64,9 @@ Exact versions are locked in `uv.lock`.
 | defusedxml | 0.7.1 | Safe parsing of downloaded XML | https://pypi.org/project/defusedxml/ | https://github.com/tiran/defusedxml |
 | Testcontainers | 4.15.0 | Throwaway PostgreSQL for tests | https://testcontainers-python.readthedocs.io/ | https://github.com/testcontainers/testcontainers-python |
 | pytest | 9.2.0 | Tests | https://docs.pytest.org/ | https://github.com/pytest-dev/pytest |
-| httpx2 | 2.18.1 | Needed by the FastAPI test client | https://pypi.org/project/httpx2/ | |
+| MCP Python SDK | 2.4.0 | MCP server and test client | https://py.sdk.modelcontextprotocol.io/ | https://github.com/modelcontextprotocol/python-sdk |
+| Anthropic SDK | 2.23.0 | Claude API client | https://platform.claude.com/docs/ | https://github.com/anthropics/anthropic-sdk-python |
+| httpx2 | 2.18.1 | Used by the Anthropic SDK and the FastAPI test client | https://pypi.org/project/httpx2/ | |
 | Ruff | 0.17.8 | Linting and formatting | https://docs.astral.sh/ruff/ | https://github.com/astral-sh/ruff |
 | mypy | 2.5.0 | Static type checking | https://mypy.readthedocs.io/ | https://github.com/python/mypy |
 
@@ -123,3 +126,32 @@ Exact versions are locked in `frontend/pnpm-lock.yaml`.
 - TypeScript is held at 5.9.3. See decision record 4.
 - Next.js also ships its documentation in `node_modules/next/dist/docs/`.
 - The Hanken Grotesk and Source Serif 4 fonts are downloaded at build time, so a build needs internet access.
+
+## Claude API
+
+Checked 2026-12-21.
+
+| Model | Input, per million tokens | Output, per million tokens |
+|---|---|---|
+| `claude-opus-5-6` | $4 | $20 |
+| `claude-sonnet-5-6` | $2 | $10 |
+| `claude-haiku-5-5`, prompts up to 100,000 tokens | $0.10 | $0.50 |
+
+- [Prices](https://platform.claude.com/docs/en/about-claude/pricing). They are also in
+  `generation/spending.py`; update both together.
+- [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
+  cannot be combined with the API's citations.
+- Models after version 5.5 can stop without matching the schema. The call is still billed. See
+  [later models](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/later-models).
+- Thinking is always on for Opus 5.6 and counts as output. Effort controls how much.
+
+## Model Context Protocol
+
+Checked 2026-12-21.
+
+- Version 2 of the Python SDK renamed `FastMCP` to `MCPServer`. See the
+  [migration guide](https://py.sdk.modelcontextprotocol.io/v2/migration/).
+- SDK and client agreed on protocol version 2026-07-28.
+- At the INFO level the SDK logs error messages of tools, so the server logs warnings only.
+- Setup for [Claude Code](https://code.claude.com/docs/en/mcp) and
+  [Claude Desktop](https://modelcontextprotocol.io/docs/develop/connect-local-servers)

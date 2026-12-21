@@ -8,6 +8,7 @@ from uuid import uuid4
 import pytest
 from alembic import command
 from alembic.config import Config
+from search_data import add_indexed_labels
 from sqlalchemy import make_url, text
 from sqlalchemy.ext.asyncio import create_async_engine
 from testcontainers.community.postgres import PostgresContainer
@@ -31,6 +32,8 @@ def settings_environment(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     monkeypatch.setenv("RXASSIST_DATABASE_URL", UNREACHABLE_DATABASE)
     monkeypatch.setenv("RXASSIST_PRELOAD_MODEL", "false")
     monkeypatch.setenv("RXASSIST_OPENSEARCH_URL", "http://127.0.0.1:1")
+    # Tests must never spend money, even if .env holds a key.
+    monkeypatch.setenv("RXASSIST_ANTHROPIC_API_KEY", "")
     get_settings.cache_clear()
     yield
     get_settings.cache_clear()
@@ -94,3 +97,16 @@ def database(
     use_database(empty_database)
     command.upgrade(alembic_config, "head")
     return empty_database
+
+
+@pytest.fixture
+def indexed_database(database: str) -> str:
+    """A database with the example labels, prepared for search."""
+
+    async def add() -> None:
+        engine = create_async_engine(database)
+        await add_indexed_labels(engine)
+        await engine.dispose()
+
+    asyncio.run(add())
+    return database

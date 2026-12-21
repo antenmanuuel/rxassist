@@ -9,9 +9,10 @@ answers that link back to the original drug label.
 ## Status
 
 In early development. Working today: loading real drug labels from DailyMed with their
-version history, finding a medication by name, reading any stored label version, and
-searching inside labels with a plain question. AI answers and the MCP server are
-planned, not built. See the [roadmap](ROADMAP.md) and
+version history, finding a medication by name, reading any stored label version,
+searching inside labels with a plain question, and answers written by Claude in which every
+quote has been found in the label. An MCP server gives AI assistants nine read-only tools for
+the same labels. See the [roadmap](ROADMAP.md) and
 [current progress](docs/current-progress.md).
 
 Search combines BM25 and embeddings and reorders the results with a cross-encoder. On 53
@@ -19,6 +20,10 @@ answerable test questions it had a correct section in its first five results for
 Search by meaning alone also reached 51, but ordered the results slightly worse. The sets
 are small and not yet reviewed by a person; see the
 [method and limits](docs/benchmark-results.md).
+
+On the same questions Claude Opus 5.6 answered 51, always citing an expected section, and
+declined all 17 questions that it should not answer. A second Claude check found 188 of 191
+statements fully supported by their sources and none unsupported.
 
 ## The problem
 
@@ -29,7 +34,7 @@ designed to retrieve the source first, answer only from it, and check each citat
 
 ## Architecture
 
-The web API and an MCP server for AI assistants will share the same retrieval and
+The web API and the MCP server for AI assistants share the same retrieval and
 verification services, backed by PostgreSQL and OpenSearch. Document processing will move to Kafka
 workers once there is a synchronous baseline to compare with.
 
@@ -67,6 +72,10 @@ about 1 GB of memory. Without it, search still works by meaning only.
 version if there is one. `rxassist-index` prepares them for search, and downloads the
 two search models the first time. Both are safe to run again.
 
+Written answers need a Claude API key in `.env`, and cost about 2.5 cents each with the
+default model. Calls stop at a monthly limit of $5 unless you change it. Everything else works
+without a key.
+
 Configuration comes from environment variables; see [.env.example](.env.example).
 
 ## Checks
@@ -88,6 +97,13 @@ To measure the search on the loaded labels:
 uv run rxassist-evaluate evaluation/questions-dev.json evaluation/questions-validation.json
 ```
 
+To use RxAssist from Claude Code or Claude Desktop, open http://localhost:3000/connect or see
+the [MCP setup](docs/mcp-setup.md), [tools](docs/mcp-tools.md) and
+[security](docs/mcp-security.md).
+
+To compare Claude models on written answers, see the
+[method](docs/benchmark-results.md#phase-6-written-answers). It makes paid calls.
+
 After changing the API, update the frontend types:
 
 ```bash
@@ -108,6 +124,9 @@ pnpm --dir frontend generate:api
 | OpenSearch | BM25 word search | [Docs](https://docs.opensearch.org/) | 3.10.1 |
 | Sentence Transformers | Runs both search models | [Docs](https://www.sbert.net/) | 6.3.0 |
 | BGE small English v1.5 | Embedding model | [Model card](https://huggingface.co/BAAI/bge-small-en-v1.5) | |
+| Claude API | Written answers | [Docs](https://platform.claude.com/docs) | Opus 5.6 |
+| Anthropic Python SDK | Claude API client | [Docs](https://platform.claude.com/docs/en/cli-sdks-libraries/overview) | 2.23.0 |
+| MCP Python SDK | Tools for AI assistants | [Docs](https://py.sdk.modelcontextprotocol.io/) | 2.4.0 |
 | Pydantic Settings | Configuration | [Docs](https://docs.pydantic.dev/) | 2.16.4 |
 | DailyMed web services | Source of drug labels | [Docs](https://dailymed.nlm.nih.gov/dailymed/app-support-web-services.cfm) | v2 |
 | RxNorm API | Medication name matching | [Docs](https://lhncbc.nlm.nih.gov/RxNav/APIs/RxNormAPIs.html) | |

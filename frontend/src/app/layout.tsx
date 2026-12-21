@@ -59,6 +59,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             >
               Medications
             </Link>
+            <Link
+              href="/connect"
+              className="hidden font-semibold hover:text-accent sm:block"
+            >
+              Connect
+            </Link>
           </div>
         </header>
         {children}
@@ -68,12 +74,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               For educational use only. RxAssist does not give medical advice.
               Ask a pharmacist or doctor about your own medications.
             </p>
-            <Link
-              href="/status"
-              className="shrink-0 font-semibold text-ink hover:text-accent"
-            >
-              System status
-            </Link>
+            <div className="flex shrink-0 gap-6 font-semibold text-ink">
+              <Link href="/connect" className="hover:text-accent">
+                Connect an assistant
+              </Link>
+              <Link href="/status" className="hover:text-accent">
+                System status
+              </Link>
+            </div>
           </div>
         </footer>
       </body>
