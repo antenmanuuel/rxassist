@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --page: #ffffff;
+  --soft: #f2f4f9;
+  --tint: #e1e9ff;
+  --ink: #101b3b;
+  --muted: #56607a;
+  --line: #dfe3ec;
+  --accent: #1f45f0;
+  --on-accent: #ffffff;
+  --problem: #b3261e;
+  --field: #ffffff;
+  --field-line: #cbd2e1;
+
+  /* Topic colors always carry dark text. */
+  --topic-ink: #101b3b;
+  --topic-uses: #a8d4ff;
+  --topic-avoid: #ffb3a8;
+  --topic-warnings: #ffdc5e;
+  --topic-effects: #ffc48a;
+  --topic-interactions: #cdbdff;
+  --topic-dosing: #9fe8c1;
+  --topic-overdose: #ffb8da;
+  --topic-storage: #a5e6ee;
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-soft: var(--soft);
+  --color-tint: var(--tint);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-problem: var(--problem);
+  --color-field: var(--field);
+  --color-field-line: var(--field-line);
+  --color-topic-ink: var(--topic-ink);
+  --color-topic-uses: var(--topic-uses);
+  --color-topic-avoid: var(--topic-avoid);
+  --color-topic-warnings: var(--topic-warnings);
+  --color-topic-effects: var(--topic-effects);
+  --color-topic-interactions: var(--topic-interactions);
+  --color-topic-dosing: var(--topic-dosing);
+  --color-topic-overdose: var(--topic-overdose);
+  --color-topic-storage: var(--topic-storage);
+  --shadow-search: 0 12px 40px -12px rgb(16 27 59 / 0.28);
+  --font-source: var(--font-source-serif), Georgia, serif;
+  --font-sans: var(--font-hanken), system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    /* Leaves room for the fixed top bar when jumping to a section. */
+    scroll-padding-top: 6rem;
+  }
+
+  body {
+    background: var(--page);
+    color: var(--ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  input[type="search"]::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition-duration: 0s !important;
+    }
+  }
+}
+
+@layer components {
+  .passage-mark {
+    color: var(--topic-ink);
+    background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 0 / 100%
+      100%;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    border-radius: 0.2em;
+    padding: 0.1em 0.2em;
+    margin-inline: -0.2em;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .passage-mark {
+      animation: mark-passage 500ms ease-out;
+    }
+
+    .sheet-in {
+      animation: sheet-in 350ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+  }
+}
+
+@keyframes mark-passage {
+  from {
+    background-size: 0% 100%;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}

@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Invented label for tests. Not a real product. -->
+<document xmlns="urn:hl7-org:v3">
+  <code code="34391-3" codeSystem="2.16.840.1.113883.6.1" displayName="HUMAN PRESCRIPTION DRUG LABEL"/>
+  <title>These highlights do not include all the information needed to use EXAMPLEX.</title>
+  <effectiveTime value="20260304"/>
+  <setId root="11111111-2222-3333-4444-555555555555"/>
+  <versionNumber value="3"/>
+  <author>
+    <assignedEntity>
+      <representedOrganization><name>Example  Labs,
+        Inc.</name></representedOrganization>
+    </assignedEntity>
+  </author>
+  <component>
+    <structuredBody>
+      <component>
+        <section>
+          <code code="48780-1" codeSystem="2.16.840.1.113883.6.1" displayName="SPL product data elements section"/>
+          <subject>
+            <manufacturedProduct>
+              <manufacturedProduct>
+                <code code="00000-101" codeSystem="2.16.840.1.113883.6.69"/>
+                <name>Examplex</name>
+                <formCode code="C42998" displayName="TABLET"/>
+                <asEntityWithGeneric>
+                  <genericMedicine><name>examplamine and testazide</name></genericMedicine>
+                </asEntityWithGeneric>
+                <ingredient classCode="ACTIB">
+                  <quantity><numerator unit="mg" value="20"/><denominator unit="1" value="1"/></quantity>
+                  <ingredientSubstance>
+                    <code code="SALT000001" codeSystem="2.16.840.1.113883.4.9"/>
+                    <name>EXAMPLAMINE HYDROCHLORIDE</name>
+                    <activeMoiety><activeMoiety>
+                      <code code="UNII000001" codeSystem="2.16.840.1.113883.4.9"/>
+                      <name>EXAMPLAMINE</name>
+                    </activeMoiety></activeMoiety>
+                  </ingredientSubstance>
+                </ingredient>
+                <ingredient classCode="ACTIM">
+                  <quantity><numerator unit="mg" value="12.5"/><denominator unit="1" value="1"/></quantity>
+                  <ingredientSubstance>
+                    <name>TESTAZIDE</name>
+                    <activeMoiety><activeMoiety>
+                      <code code="UNII000002" codeSystem="2.16.840.1.113883.4.9"/>
+                      <name>TESTAZIDE</name>
+                    </activeMoiety></activeMoiety>
+                  </ingredientSubstance>
+                </ingredient>
+                <ingredient classCode="IACT">
+                  <ingredientSubstance><name>STARCH</name></ingredientSubstance>
+                </ingredient>
+              </manufacturedProduct>
+              <consumedIn><substanceAdministration>
+                <routeCode code="C38288" displayName="ORAL"/>
+              </substanceAdministration></consumedIn>
+            </manufacturedProduct>
+          </subject>
+          <subject>
+            <manufacturedProduct>
+              <manufacturedProduct>
+                <code code="00000-102" codeSystem="2.16.840.1.113883.6.69"/>
+                <name>Examplex Oral</name>
+                <formCode code="C42986" displayName="SOLUTION"/>
+                <ingredient classCode="ACTIB">
+                  <quantity><numerator unit="mg" value="250"/><denominator unit="mL" value="5"/></quantity>
+                  <ingredientSubstance>
+                    <name>EXAMPLAMINE</name>
+                    <activeMoiety><activeMoiety>
+                      <code code="UNII000001" codeSystem="2.16.840.1.113883.4.9"/>
+                      <name>EXAMPLAMINE</name>
+                    </activeMoiety></activeMoiety>
+                  </ingredientSubstance>
+                </ingredient>
+              </manufacturedProduct>
+            </manufacturedProduct>
+          </subject>
+        </section>
+      </component>
+      <component>
+        <section>
+          <code code="34070-3" codeSystem="2.16.840.1.113883.6.1" displayName="CONTRAINDICATIONS SECTION"/>
+          <title>4 CONTRAINDICATIONS</title>
+          <text>
+            <paragraph>Do not use in patients with:</paragraph>
+            <list listType="unordered">
+              <item>eGFR below 30 mL/min/1.73 m<sup>2</sup> <content styleCode="italics">[see <linkHtml href="#s5">Warnings (5.1)</linkHtml>]</content>.</item>
+              <item>Allergy to <content styleCode="bold">EXAMPLEX</content>.</item>
+            </list>
+          </text>
+          <excerpt><highlight><text><paragraph>Short highlight that repeats the section.</paragraph></text></highlight></excerpt>
+        </section>
+      </component>
+      <component>
+        <section>
+          <code code="34069-5" codeSystem="2.16.840.1.113883.6.1" displayName="HOW SUPPLIED SECTION"/>
+          <title>16 HOW SUPPLIED/STORAGE AND HANDLING</title>
+          <component>
+            <section>
+              <code code="42229-5" codeSystem="2.16.840.1.113883.6.1" displayName="SPL UNCLASSIFIED SECTION"/>
+              <title>16.1 How Supplied</title>
+              <text>
+                <table>
+                  <caption>Table 1: Packages</caption>
+                  <thead><tr><th>Strength</th><th>Bottle</th></tr></thead>
+                  <tbody>
+                    <tr><td><paragraph>20 mg</paragraph></td><td>30<br/>tablets</td></tr>
+                    <tr><td> </td><td> </td></tr>
+                  </tbody>
+                </table>
+              </text>
+            </section>
+          </component>
+          <component>
+            <section>
+              <code code="44425-7" codeSystem="2.16.840.1.113883.6.1" displayName="STORAGE AND HANDLING SECTION"/>
+              <title>16.2 Storage</title>
+              <text>Store at 20°C.<br/>Keep dry.<renderMultiMedia referencedObject="MM1"/></text>
+            </section>
+          </component>
+        </section>
+      </component>
+      <component>
+        <section>
+          <code code="34076-0" codeSystem="2.16.840.1.113883.6.1" displayName="INFORMATION FOR PATIENTS SECTION"/>
+          <title>Information for Patients</title>
+          <text><paragraph>An older label has no section numbers.</paragraph></text>
+        </section>
+      </component>
+    </structuredBody>
+  </component>
+</document>

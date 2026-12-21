@@ -1,0 +1,13 @@
+# DailyMed set IDs of the example labels: ten medications, chosen to cover different
+# forms, manufacturers, label ages and section layouts.
+6d6ee6f8-9650-ff4f-e053-2991aa0acf19  # metformin extended release, Granules
+2655ec6d-4528-91ef-e063-6394a90a4386  # metformin immediate release, Coupler
+43e2c8d1-3704-4323-bcaf-f582572b81f7  # lisinopril, Actavis
+261b6b9c-b85e-2fc1-e063-6294a90a258a  # atorvastatin, Coupler
+61bc49de-d4dd-8e71-e063-6394a90a801a  # amlodipine, Unit Dose Solutions
+7a7ade79-0165-4e31-b84e-667416c00c7e  # levothyroxine capsules (Tirosint), IBSA
+205652e1-7fbc-4b6a-bbd6-2fd346d812df  # omeprazole, American Health Packaging
+574824f3-51cc-4b94-9c10-e3204d8b19f8  # albuterol solution, Nephron; no section numbers
+205ecf52-8138-44a7-ad9a-b3aa7f4fa11a  # sertraline, Accord
+19a69a72-ac5d-45d5-a94d-a5aaecbe4730  # warfarin (Jantoven), Upsher-Smith
+42f935ca-45ba-4b3e-8b40-9b2d4eb56281  # amoxicillin, Micro Labs

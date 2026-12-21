@@ -1,0 +1,42 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+dist/
+
+# Node
+node_modules/
+.next/
+*.tsbuildinfo
+playwright-report/
+test-results/
+
+# Local data and model files
+data/
+models/
+*.log
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+
+# Local working notes
+docs/project-requirements.md
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+.claude/
+.playwright-mcp/

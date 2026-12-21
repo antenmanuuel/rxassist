@@ -1,0 +1,106 @@
+# Official references
+
+Only technology in use, or an external API already checked, is listed here. Each
+new dependency is added when a feature needs it.
+
+## Data sources
+
+Checked on 2026-12-21 with single live requests.
+
+### DailyMed web services v2 (primary source)
+
+- Docs: https://dailymed.nlm.nih.gov/dailymed/app-support-web-services.cfm
+- Base URL: `https://dailymed.nlm.nih.gov/dailymed/services/v2`
+- No API key. GET only.
+- `/spls.json?drug_name=...&pagesize=...&page=...` lists labels. The metadata has
+  `total_elements`, `total_pages` and `next_page_url`.
+- `/spls/{SETID}/history.json` lists versions. Version numbers can have gaps.
+- `/spls/{SETID}.xml` returns the current label. The `.json` form returns 415, so
+  label content must be parsed from XML.
+- `/getFile.cfm?type=zip&setid=...&version=...` (outside the v2 base URL) downloads
+  a specific version. Confirmed for a non-current version.
+- Label XML is HL7 v3 (`urn:hl7-org:v3`). Sections carry LOINC codes, for example
+  `34070-3` for contraindications.
+- Missing values can be the string `"null"` rather than JSON null.
+- The current label and the same version from `getFile.cfm` were byte for byte the same
+  for the two labels compared.
+- Unverified: no rate limit was found on the web services page. We send at most 2
+  requests per second.
+
+### RxNorm API
+
+- Docs: https://lhncbc.nlm.nih.gov/RxNav/APIs/RxNormAPIs.html
+- Terms: https://lhncbc.nlm.nih.gov/RxNav/TermsofService.html
+- `https://rxnav.nlm.nih.gov/REST/rxcui.json?name=metformin` returns RxCUI 6809.
+- `/rxcui.json?idtype=UNII_CODE&id=...` finds a concept by FDA substance code, and
+  `/rxcui/{id}/related.json?tty=IN` gives its general ingredient.
+- No API key needed. Limit: 20 requests per second per IP address. We send at most 10.
+
+### openFDA drug label API (supplementary)
+
+- Docs: https://open.fda.gov/apis/drug/label/
+- Limits: https://open.fda.gov/apis/authentication/
+- Without a key: 240 requests per minute and 1,000 per day per IP address. With a
+  free key: 240 per minute and 120,000 per day.
+- License: CC0 public domain unless noted (https://open.fda.gov/license/).
+- openFDA describes its results as unvalidated and not for medical decisions.
+
+## Python API service
+
+Exact versions are locked in `uv.lock`.
+
+| Package | Version | Purpose | Documentation | Source |
+|---|---|---|---|---|
+| Python | 3.13 | Runtime, pinned in `.python-version` | https://docs.python.org/3.13/ | https://github.com/python/cpython |
+| FastAPI | 0.168.4 | HTTP routing, validation, OpenAPI | https://fastapi.tiangolo.com/ | https://github.com/fastapi/fastapi |
+| Pydantic Settings | 2.16.4 | Typed configuration from environment variables | https://docs.pydantic.dev/ | https://github.com/pydantic/pydantic-settings |
+| Uvicorn | 0.58.0 | ASGI server | https://www.uvicorn.org/ | https://github.com/encode/uvicorn |
+| uv | 0.11.32 | Dependencies, lockfile and workspace | https://docs.astral.sh/uv/ | https://github.com/astral-sh/uv |
+| SQLAlchemy | 2.1.10 | Async database access and connection pool | https://docs.sqlalchemy.org/ | https://github.com/sqlalchemy/sqlalchemy |
+| asyncpg | 0.32.0 | PostgreSQL driver | https://magicstack.github.io/asyncpg/ | https://github.com/MagicStack/asyncpg |
+| Alembic | 1.20.1 | Database migrations | https://alembic.sqlalchemy.org/ | https://github.com/sqlalchemy/alembic |
+| HTTPX | 0.29.0 | Async requests to public data sources | https://www.python-httpx.org/ | https://github.com/encode/httpx |
+| defusedxml | 0.7.1 | Safe parsing of downloaded XML | https://pypi.org/project/defusedxml/ | https://github.com/tiran/defusedxml |
+| Testcontainers | 4.15.0 | Throwaway PostgreSQL for tests | https://testcontainers-python.readthedocs.io/ | https://github.com/testcontainers/testcontainers-python |
+| pytest | 9.2.0 | Tests | https://docs.pytest.org/ | https://github.com/pytest-dev/pytest |
+| httpx2 | 2.18.1 | Needed by the FastAPI test client | https://pypi.org/project/httpx2/ | |
+| Ruff | 0.17.8 | Linting and formatting | https://docs.astral.sh/ruff/ | https://github.com/astral-sh/ruff |
+| mypy | 2.5.0 | Static type checking | https://mypy.readthedocs.io/ | https://github.com/python/mypy |
+
+Notes, checked on 2026-12-21:
+
+- Python 3.13 rather than 3.15: PyTorch 2.16.0, asyncpg 0.32.0 and
+  confluent-kafka 2.16.2, which later phases need, publish 3.13 wheels. 3.15
+  support was not checked.
+- Starlette, which FastAPI is built on, now lists `httpx2` as the dependency for
+  its test client. Older examples use `httpx`.
+- `/health` shows the environment name. Review that before any public deployment.
+
+## Database
+
+| Technology | Version | Purpose | Documentation |
+|---|---|---|---|
+| PostgreSQL | 18 | Source of truth | https://www.postgresql.org/docs/18/ |
+| pgvector | 1.0.0 | Vector similarity search | https://github.com/pgvector/pgvector |
+
+Image: `pgvector/pgvector:1.0.0-pg18`. PostgreSQL 18 images store data below
+`/var/lib/postgresql`, not `/var/lib/postgresql/data` as older guides show.
+
+## Frontend
+
+Exact versions are locked in `frontend/pnpm-lock.yaml`.
+
+| Package | Version | Purpose | Documentation |
+|---|---|---|---|
+| Next.js | 16.5.3 | Web framework, App Router | https://nextjs.org/docs |
+| React | 19.3.1 | User interface | https://react.dev/ |
+| TypeScript | 5.9.3 | Static types | https://www.typescriptlang.org/docs/ |
+| Tailwind CSS | 4.3.3 | Styling | https://tailwindcss.com/docs |
+| openapi-typescript | 7.13.0 | Types generated from the API | https://openapi-ts.dev/ |
+| openapi-fetch | 0.17.0 | Small typed HTTP client | https://openapi-ts.dev/openapi-fetch/ |
+| Vitest | 5.1.2 | Tests | https://vitest.dev/ |
+| Testing Library (React) | 16.3.3 | Component tests | https://testing-library.com/ |
+
+- TypeScript is held at 5.9.3. See decision record 4.
+- Next.js also ships its documentation in `node_modules/next/dist/docs/`.
+- The Hanken Grotesk and Source Serif 4 fonts are downloaded at build time, so a build needs internet access.

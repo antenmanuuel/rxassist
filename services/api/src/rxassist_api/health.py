@@ -1,0 +1,72 @@
+import asyncio
+import logging
+from typing import Annotated, Literal
+
+from fastapi import APIRouter, Depends, Response, status
+from pydantic import BaseModel
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.ext.asyncio import AsyncEngine
+
+from rxassist_api.dependencies import get_engine
+from rxassist_api.version import VERSION
+from rxassist_core.config import Settings, get_settings
+
+READINESS_TIMEOUT_SECONDS = 2
+
+logger = logging.getLogger(__name__)
+router = APIRouter(tags=["operations"])
+
+DatabaseStatus = Literal["ok", "unreachable", "not_migrated"]
+
+
+class HealthResponse(BaseModel):
+    status: Literal["ok"]
+    version: str
+    environment: str
+
+
+class ReadinessChecks(BaseModel):
+    database: DatabaseStatus
+
+
+class ReadinessResponse(BaseModel):
+    status: Literal["ready", "not_ready"]
+    checks: ReadinessChecks
+
+
+async def check_database(engine: AsyncEngine) -> DatabaseStatus:
+    try:
+        async with asyncio.timeout(READINESS_TIMEOUT_SECONDS), engine.connect() as connection:
+            vector_version = await connection.scalar(
+                text("SELECT extversion FROM pg_extension WHERE extname = 'vector'")
+            )
+    except (SQLAlchemyError, OSError) as error:
+        # The message can contain connection details, so log only the type.
+        logger.warning("Database readiness check failed: %s", type(error).__name__)
+        return "unreachable"
+    return "ok" if vector_version else "not_migrated"
+
+
+# Liveness only: a failing dependency must not make an orchestrator restart a
+# healthy process. Dependency checks belong in /ready.
+@router.get("/health", summary="Check that the service is running")
+async def health(settings: Annotated[Settings, Depends(get_settings)]) -> HealthResponse:
+    return HealthResponse(status="ok", version=VERSION, environment=settings.environment)
+
+
+@router.get(
+    "/ready",
+    summary="Check that the service can handle requests",
+    responses={status.HTTP_503_SERVICE_UNAVAILABLE: {"model": ReadinessResponse}},
+)
+async def ready(
+    response: Response, engine: Annotated[AsyncEngine, Depends(get_engine)]
+) -> ReadinessResponse:
+    database = await check_database(engine)
+    if database != "ok":
+        response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    return ReadinessResponse(
+        status="ready" if database == "ok" else "not_ready",
+        checks=ReadinessChecks(database=database),
+    )

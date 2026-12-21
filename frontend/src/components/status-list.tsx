@@ -1,0 +1,65 @@
+import type { DatabaseStatus, SystemStatus } from "@/lib/system-status";
+
+type Row = { name: string; state: string; ok: boolean; help?: string };
+
+const databaseRows: Record<DatabaseStatus, Omit<Row, "name">> = {
+  ok: { state: "Connected", ok: true },
+  unreachable: {
+    state: "Not reachable",
+    ok: false,
+    help: "Start it with docker compose up -d, then check again.",
+  },
+  not_migrated: {
+    state: "Needs setup",
+    ok: false,
+    help: "Run the database migrations, then check again.",
+  },
+};
+
+function toRows(status: SystemStatus): Row[] {
+  if (status.api === "unavailable") {
+    return [
+      {
+        name: "API",
+        state: "Not responding",
+        ok: false,
+        help: "Start the API service, then check again.",
+      },
+      { name: "Database", state: "Unknown until the API responds", ok: false },
+    ];
+  }
+  return [
+    { name: "API", state: "Running", ok: true },
+    { name: "Database", ...databaseRows[status.database] },
+  ];
+}
+
+export function StatusList({ status }: { status: SystemStatus }) {
+  return (
+    <dl className="divide-y divide-line">
+      {toRows(status).map((row) => (
+        <div key={row.name} className="grid grid-cols-[6rem_1fr] py-2.5">
+          <dt className="text-muted">{row.name}</dt>
+          <dd>
+            <span
+              className={row.ok ? "font-medium" : "font-medium text-problem"}
+            >
+              {row.state}
+            </span>
+            {row.help && (
+              <p className="mt-0.5 text-sm text-muted">{row.help}</p>
+            )}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+export function StatusListLoading() {
+  return (
+    <p role="status" className="min-h-[5.625rem] py-2.5 text-muted">
+      Checking the API and database…
+    </p>
+  );
+}

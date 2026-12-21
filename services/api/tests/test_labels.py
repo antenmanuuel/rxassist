@@ -1,0 +1,139 @@
+import asyncio
+from collections.abc import Iterator
+from datetime import UTC, date, datetime
+from uuid import UUID
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+
+from rxassist_api.main import create_app
+from rxassist_core.models import Label, LabelVersion, Medication, Product, Section
+
+pytestmark = pytest.mark.integration
+
+FIRST = UUID(int=1)
+SECOND = UUID(int=2)
+UNKNOWN = UUID(int=9)
+
+
+def version(label: Label, number: int, name: str, *medications: Medication) -> LabelVersion:
+    return LabelVersion(
+        label=label,
+        version=number,
+        title=name,
+        manufacturer="Example Labs",
+        effective_date=date(2026, 1, number),
+        source_url=f"https://example.test/{number}",
+        source_xml=b"<document/>",
+        content_hash="0" * 64,
+        retrieved_at=datetime(2026, 2, 1, tzinfo=UTC),
+        products=[
+            Product(position=1, name=name, routes=["ORAL"], medications=list(medications)),
+        ],
+        sections=[
+            Section(position=2, parent_position=1, depth=1, number="1.1", text=f"v{number}"),
+            Section(position=1, depth=0, number="1", title="USES", text=""),
+        ],
+    )
+
+
+@pytest.fixture
+def client(database: str) -> Iterator[TestClient]:
+    async def add_labels() -> None:
+        alpha = Medication(rxcui="101", name="alphamine")
+        beta = Medication(rxcui="102", name="betazide 5%")
+        dropped = Medication(rxcui="103", name="formerly included")
+        first, second = Label(set_id=FIRST), Label(set_id=SECOND)
+        engine = create_async_engine(database)
+        async with AsyncSession(engine) as session, session.begin():
+            session.add_all(
+                [
+                    version(first, 2, "Brandex", alpha, beta),
+                    version(first, 1, "Oldname", alpha, dropped),
+                    version(second, 1, "Alphamine", alpha),
+                ]
+            )
+        await engine.dispose()
+
+    asyncio.run(add_labels())
+    with TestClient(create_app()) as client:
+        yield client
+
+
+def names(client: TestClient, **params: str | int) -> list[str]:
+    response = client.get("/api/v1/medications", params=params)
+    assert response.status_code == 200
+    return [item["name"] for item in response.json()["items"]]
+
+
+def test_medications_are_listed_from_current_labels_only(client: TestClient) -> None:
+    assert client.get("/api/v1/medications").json() == {
+        "items": [
+            {"rxcui": "101", "name": "alphamine", "label_count": 2},
+            {"rxcui": "102", "name": "betazide 5%", "label_count": 1},
+        ],
+        "total": 2,
+    }
+
+
+def test_search_matches_ingredient_and_brand_names_literally(client: TestClient) -> None:
+    assert names(client, search="ALPHA") == ["alphamine"]
+    assert names(client, search=" brandex ") == ["alphamine", "betazide 5%"]
+    assert names(client, search="%") == ["betazide 5%"]
+    assert names(client, search="oldname") == []
+    assert names(client, search="a\x00lpha") == ["alphamine"]
+
+
+def test_pages_report_the_full_total(client: TestClient) -> None:
+    page = client.get("/api/v1/medications", params={"limit": 1, "offset": 1}).json()
+    assert ([item["rxcui"] for item in page["items"]], page["total"]) == (["102"], 2)
+
+
+def test_a_medication_shows_the_current_version_of_each_label(client: TestClient) -> None:
+    medication = client.get("/api/v1/medications/101").json()
+    assert [(label["title"], label["version"]) for label in medication["labels"]] == [
+        ("Alphamine", 1),
+        ("Brandex", 2),
+    ]
+
+
+def test_a_label_can_be_read_at_any_stored_version(client: TestClient) -> None:
+    url = f"/api/v1/labels/{FIRST}"
+
+    assert client.get(url).json()["title"] == "Brandex"
+    assert client.get(url, params={"version": 1}).json()["title"] == "Oldname"
+    assert [item["version"] for item in client.get(f"{url}/versions").json()] == [2, 1]
+
+
+def test_sections_come_from_the_chosen_version_in_document_order(client: TestClient) -> None:
+    url = f"/api/v1/labels/{FIRST}/sections"
+
+    for params, number in (({}, 2), ({"version": 1}, 1)):
+        body = client.get(url, params=params).json()
+        assert body["version"] == number
+        assert [item["position"] for item in body["items"]] == [1, 2]
+        assert body["items"][1]["text"] == f"v{number}"
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "medications/999",
+        "medications/abc%00",
+        f"labels/{UNKNOWN}",
+        f"labels/{FIRST}?version=7",
+        f"labels/{UNKNOWN}/versions",
+        f"labels/{UNKNOWN}/sections",
+    ],
+)
+def test_missing_items_return_404(client: TestClient, path: str) -> None:
+    assert client.get(f"/api/v1/{path}").status_code == 404
+
+
+@pytest.mark.parametrize(
+    "path",
+    ["medications?limit=1000", "medications?offset=-1", "labels/nope", f"labels/{FIRST}?version=0"],
+)
+def test_invalid_input_returns_422(client: TestClient, path: str) -> None:
+    assert client.get(f"/api/v1/{path}").status_code == 422

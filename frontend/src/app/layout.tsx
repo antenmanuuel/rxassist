@@ -1,0 +1,71 @@
+import type { Metadata } from "next";
+import { Hanken_Grotesk, Source_Serif_4 } from "next/font/google";
+import Link from "next/link";
+import { Suspense } from "react";
+
+import { HeaderSearch } from "@/components/header-search";
+
+import "./globals.css";
+
+const hanken = Hanken_Grotesk({
+  variable: "--font-hanken",
+  subsets: ["latin"],
+});
+
+// Used only for text quoted from a label, so readers can tell a source from
+// something RxAssist wrote.
+const sourceSerif = Source_Serif_4({
+  variable: "--font-source-serif",
+  subsets: ["latin"],
+});
+
+export const metadata: Metadata = {
+  title: { default: "RxAssist", template: "%s | RxAssist" },
+  description:
+    "Search, compare and verify public medication documentation. For educational use only.",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="en" className={`${hanken.variable} ${sourceSerif.variable}`}>
+      <body className="flex min-h-dvh flex-col antialiased">
+        <header className="sticky top-0 z-30 border-b border-line/70 bg-page/80 backdrop-blur-xl">
+          <div className="mx-auto flex h-16 max-w-7xl items-center gap-5 px-5 sm:gap-8 sm:px-8">
+            <Link
+              href="/"
+              className="text-xl font-extrabold tracking-[-0.03em]"
+            >
+              RxAssist
+            </Link>
+            <div className="ml-auto hidden w-full max-w-md sm:block">
+              <Suspense>
+                <HeaderSearch />
+              </Suspense>
+            </div>
+            <Link
+              href="/medications"
+              className="ml-auto font-semibold hover:text-accent sm:ml-0"
+            >
+              Medications
+            </Link>
+          </div>
+        </header>
+        {children}
+        <footer className="mt-20 bg-soft">
+          <div className="mx-auto flex max-w-7xl flex-col gap-x-12 gap-y-3 px-5 py-10 text-sm text-muted sm:flex-row sm:justify-between sm:px-8">
+            <p className="max-w-prose">
+              For educational use only. RxAssist does not give medical advice.
+              Ask a pharmacist or doctor about your own medications.
+            </p>
+            <Link
+              href="/status"
+              className="shrink-0 font-semibold text-ink hover:text-accent"
+            >
+              System status
+            </Link>
+          </div>
+        </footer>
+      </body>
+    </html>
+  );
+}
