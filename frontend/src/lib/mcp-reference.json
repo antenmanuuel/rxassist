@@ -1,0 +1,1031 @@
+{
+  "tools": [
+    {
+      "name": "find_otc_options",
+      "title": "Find products for a symptom",
+      "group": "symptoms",
+      "summary": "Products sold without a prescription for a symptom",
+      "outside": false,
+      "inputs": [
+        {
+          "name": "question",
+          "required": true,
+          "about": "A symptom, in the person's own words"
+        }
+      ],
+      "example": {
+        "arguments": {
+          "question": "What can I buy for heartburn?"
+        },
+        "result": {
+          "need": "options",
+          "guidance": "Tell the person to talk to a doctor or pharmacist before taking any of these, and to see a doctor first with any of the danger signs. Do not choose a product or give a dose.",
+          "symptoms": ["heartburn"],
+          "danger_signs": [
+            {
+              "text": "trouble or pain swallowing food, vomiting with blood, or bloody or black stools",
+              "label_title": "Nexium 24HR",
+              "set_id": "61f67858-ba2f-449b-8b30-c15cdaf49222",
+              "version": 12,
+              "section_position": 6
+            },
+            {
+              "text": "heartburn with lightheadedness, sweating or dizziness",
+              "label_title": "Nexium 24HR",
+              "set_id": "61f67858-ba2f-449b-8b30-c15cdaf49222",
+              "version": 12,
+              "section_position": 6
+            },
+            "… 3 more"
+          ],
+          "options": [
+            {
+              "ingredients": ["bismuth subsalicylate"],
+              "products": [
+                {
+                  "set_id": "06fce961-5e57-b640-e063-6394a90a9e8a",
+                  "version": 6,
+                  "title": "Pepto Bismol CHEWABLES",
+                  "manufacturer": "Procter & Gamble Manufactura S de RL de CV"
+                },
+                {
+                  "set_id": "c0bb2b6e-8187-495e-8eac-2324fae86cf5",
+                  "version": 10,
+                  "title": "CVS Health Stomach relief Cherry Flavor",
+                  "manufacturer": "CVS PHARMACY,INC."
+                },
+                "… 1 more"
+              ],
+              "uses": "relieves\n\n• travelers' diarrhea\n• diarrhea\n• upset stomach due to overindulgence in food and drink, including:\n  • heartburn\n  • indigestion\n  • nausea\n  • gas\n  • belching\n  • fullness",
+              "warnings": "Reye's syndrome: Children and teenagers who have or are recovering from chicken pox or flu-like symptoms should not use this product. When using this product, if changes in behavior with nausea and vomiting occur, consult a doctor because t…",
+              "do_not_use": "you have\n\n• an ulcer\n• a bleeding problem\n• bloody or black stool",
+              "ask_before_use": "• fever\n• mucus in the stool"
+            },
+            {
+              "ingredients": ["calcium carbonate"],
+              "products": [
+                {
+                  "set_id": "624cb49d-48ee-6a92-e063-6394a90a1850",
+                  "version": 1,
+                  "title": "CVS Pink Lemonade Antacid Chews",
+                  "manufacturer": "CVS Pharmacy"
+                },
+                {
+                  "set_id": "453ceee1-414b-4f4c-8408-eb540a79ca05",
+                  "version": 7,
+                  "title": "Tums Chewy Bites",
+                  "manufacturer": "Haleon US Holdings LLC"
+                }
+              ],
+              "uses": "Uses Relieves\n\n• Heartburn\n• Sour stomach\n• Acid indigestion\n• Upset stomach due to these symptoms",
+              "warnings": "Do not use if you have ever had an allergic reaction to this product or any of its ingredients.\n\nDo not take more than 5 chewable tablets in a 24-hour period, or use the maximum dosage for this product for more than 2 weeks, except under th…",
+              "do_not_use": null,
+              "ask_before_use": null
+            },
+            "… 3 more"
+          ]
+        },
+        "text": "**What to tell the person:** Tell the person to talk to a doctor or pharmacist before taking any of these, and to see a doctor first with any of the danger signs. Do not choose a product or give a dose.\n\n## See a doctor first with any of these\n- trouble or pain swallowing food, vomiting with blood, or bloody or black stools (Nexium 24HR, set_id 61f67858-ba2f-449b-8b30-c15cdaf49222, version 12, position 6)\n- heartburn with lightheadedness, sweating or dizziness (Nexium 24HR, set_id 61f67858-ba2f-449b-8b30-c15cdaf49222, version 12, position 6)\n- chest pain or shoulder pain with shortness of breath; sweating; pain spreading to arms, neck or shoulders; or lightheadedness (Nexium 24HR, set_id 61f67858-ba2f-449b-8b30-c15cdaf49222, version 12, position 6)\n- frequent chest pain (Nexium 24HR, set_id 61f67858-ba2f-449b-8b30-c15cdaf49222, version 12, position 6)\n- unexplained weight loss (Nexium 24HR, set_id 61f67858-ba2f-449b-8b30-c15cdaf49222, version 12, position 7)\n\n## Sold without a prescription for heartburn\nSimpler products first, then by name. The order is not a recommendation.\n\n### 1. Bismuth subsalicylate\n- Pepto Bismol CHEWABLES, Procter & Gamble Manufactura S de RL de CV. set_id 06fce961-5e57-b640-e063-6394a90a9e8a, version 6\n- CVS Health Stomach relief Cherry Flavor, CVS PHARMACY,INC. set_id c0bb2b6e-8187-495e-8eac-2324fae86cf5, version 10\n- Equate Bismuth Stomach Relief Chew, Walmart. set_id 09967ac3-0013-c6ea-e063-6294a90a38d4, version 4\n\n**Uses** (from Pepto Bismol CHEWA\n[…]"
+      }
+    },
+    {
+      "name": "find_nearby_stores",
+      "title": "Find nearby stores",
+      "group": "symptoms",
+      "summary": "The closest CVS, Walgreens and Walmart to a ZIP code",
+      "outside": false,
+      "inputs": [
+        {
+          "name": "postal_code",
+          "required": true,
+          "about": "US ZIP code, 5 digits"
+        },
+        {
+          "name": "pharmacies_only",
+          "required": false,
+          "about": "Set this for a prescription or a question for a pharmacist"
+        }
+      ],
+      "example": {
+        "arguments": {
+          "postal_code": "60603",
+          "pharmacies_only": true
+        },
+        "result": {
+          "stores": [
+            {
+              "chain": "CVS",
+              "name": "CVS Pharmacy",
+              "address": "1 S State St, Chicago, IL 60603",
+              "phone": "+1 312-279-2134",
+              "website": "https://www.cvs.com/store-locator/chicago-il-pharmacies/1-s-state-st-chicago-il-60603/storeid=17643",
+              "miles": 0.09
+            },
+            {
+              "chain": "Walgreens",
+              "name": "Walgreens",
+              "address": "79 W MONROE ST, Chicago, IL 60603",
+              "phone": "+1 312-346-5727",
+              "website": "https://www.walgreens.com/locator/walgreens-79+w+monroe+st-chicago-il-60603/id=5387",
+              "miles": 0.09
+            },
+            "… 2 more"
+          ],
+          "note": "Stock is unknown and the list can be out of date. Suggest calling or checking the store's website first."
+        },
+        "text": "## CVS Pharmacy, 0.1 miles\n1 S State St, Chicago, IL 60603\nPhone: +1 312-279-2134\nHours and details: https://www.cvs.com/store-locator/chicago-il-pharmacies/1-s-state-st-chicago-il-60603/storeid=17643\n\n## Walgreens, 0.1 miles\n79 W MONROE ST, Chicago, IL 60603\nPhone: +1 312-346-5727\nHours and details: https://www.walgreens.com/locator/walgreens-79+w+monroe+st-chicago-il-60603/id=5387\n\n## Walgreens, 0.2 miles\n151 N STATE ST, Chicago, IL 60601\nPhone: +1 312-863-4249\nHours and details: https://www.walgreens.com/locator/walgreens-151+n+state+st-chicago-il-60601/id=15196\n\n## CVS Pharmacy, 0.4 miles\n520 S. State Street, Chicago, IL 60605\nPhone: +1 312-697-0021\nHours and details: https://www.cvs.com/store-locator/chicago-il-pharmacies/520-s-state-street-chicago-il-60605/storeid=4061\n\nStock is unknown and the list can be out of date. Suggest calling or checking the store's website first."
+      }
+    },
+    {
+      "name": "search_medications",
+      "title": "Search medications",
+      "group": "find",
+      "summary": "A stored medication and the IDs of its labels",
+      "outside": false,
+      "inputs": [
+        {
+          "name": "name",
+          "required": true,
+          "about": "All or part of a brand or generic name"
+        },
+        {
+          "name": "limit",
+          "required": false,
+          "about": ""
+        }
+      ],
+      "example": {
+        "arguments": {
+          "name": "metformin",
+          "limit": 1
+        },
+        "result": {
+          "items": [
+            {
+              "rxcui": "6809",
+              "name": "metformin",
+              "label_count": 2,
+              "labels": [
+                {
+                  "set_id": "6d6ee6f8-9650-ff4f-e053-2991aa0acf19",
+                  "version": 21,
+                  "category": "prescription",
+                  "title": "Metformin",
+                  "manufacturer": "Granules Pharmaceuticals Inc.",
+                  "products": ["Metformin"]
+                },
+                {
+                  "set_id": "2655ec6d-4528-91ef-e063-6394a90a4386",
+                  "version": 2,
+                  "category": "prescription",
+                  "title": "Metformin Hydrochloride",
+                  "manufacturer": "Coupler LLC",
+                  "products": ["Metformin Hydrochloride"]
+                }
+              ]
+            }
+          ],
+          "total": 1
+        },
+        "text": "1 of 1 matching medication.\n## metformin (RxNorm 6809), 2 labels\n- Metformin, Granules Pharmaceuticals Inc. Prescription. set_id 6d6ee6f8-9650-ff4f-e053-2991aa0acf19, version 21\n- Metformin Hydrochloride, Coupler LLC. Prescription. set_id 2655ec6d-4528-91ef-e063-6394a90a4386, version 2"
+      }
+    },
+    {
+      "name": "resolve_medication",
+      "title": "Resolve a medication name",
+      "group": "find",
+      "summary": "The ingredient behind a brand name, from RxNorm",
+      "outside": true,
+      "inputs": [
+        {
+          "name": "identifier",
+          "required": true,
+          "about": "A name, NDC or RxNorm code"
+        },
+        {
+          "name": "kind",
+          "required": false,
+          "about": "What the identifier is"
+        }
+      ],
+      "example": {
+        "arguments": {
+          "identifier": "Glucophage"
+        },
+        "result": {
+          "ingredients": [
+            {
+              "rxcui": "6809",
+              "name": "metformin",
+              "has_labels": true
+            }
+          ],
+          "source_url": "https://www.nlm.nih.gov/research/umls/rxnorm/"
+        },
+        "text": "Active ingredients, from RxNorm:\n- metformin (RxNorm 6809): labels are stored here\n\nhttps://www.nlm.nih.gov/research/umls/rxnorm/"
+      }
+    },
+    {
+      "name": "get_drug_label",
+      "title": "Get a drug label",
+      "group": "read",
+      "summary": "A label's products, source and sections, without the text",
+      "outside": false,
+      "inputs": [
+        {
+          "name": "set_id",
+          "required": true,
+          "about": "Set ID of a label, from search_medications"
+        },
+        {
+          "name": "version",
+          "required": false,
+          "about": "Defaults to the newest stored version"
+        }
+      ],
+      "example": {
+        "arguments": {
+          "set_id": "6d6ee6f8-9650-ff4f-e053-2991aa0acf19"
+        },
+        "result": {
+          "source": {
+            "source_id": "6d6ee6f8-9650-ff4f-e053-2991aa0acf19.21",
+            "set_id": "6d6ee6f8-9650-ff4f-e053-2991aa0acf19",
+            "version": 21,
+            "is_current": true,
+            "category": "prescription",
+            "title": "Metformin",
+            "manufacturer": "Granules Pharmaceuticals Inc.",
+            "effective_date": "2026-12-10",
+            "retrieved_at": "2026-12-21T17:12:24.597393Z",
+            "source_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6d6ee6f8-9650-ff4f-e053-2991aa0acf19&version=21",
+            "content_hash": "1d0f5b081648e3daa0f5952983b0eb8f27936e5e3a0b98f8d1f43247de02e72f"
+          },
+          "products": [
+            {
+              "ndc": "70010-491",
+              "name": "Metformin",
+              "generic_name": "Metformin ER 500 mg",
+              "dosage_form": "TABLET, EXTENDED RELEASE",
+              "strength": "500 mg",
+              "routes": ["ORAL"]
+            },
+            {
+              "ndc": "70010-492",
+              "name": "Metformin",
+              "generic_name": "Metformin ER 750 mg",
+              "dosage_form": "TABLET, EXTENDED RELEASE",
+              "strength": "750 mg",
+              "routes": ["ORAL"]
+            }
+          ],
+          "sections": [
+            {
+              "position": 1,
+              "depth": 0,
+              "number": null,
+              "title": "WARNING: LACTIC ACIDOSIS",
+              "characters": 1480
+            },
+            {
+              "position": 2,
+              "depth": 0,
+              "number": "1",
+              "title": "INDICATIONS AND USAGE",
+              "characters": 215
+            },
+            "… 39 more"
+          ]
+        },
+        "text": "**Metformin** by Granules Pharmaceuticals Inc., version 21 (current version), effective 2026-12-10. Prescription.\nset_id 6d6ee6f8-9650-ff4f-e053-2991aa0acf19 · source_id 6d6ee6f8-9650-ff4f-e053-2991aa0acf19.21\nOriginal: https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6d6ee6f8-9650-ff4f-e053-2991aa0acf19&version=21\n\n## Products\n- Metformin, 500 mg, TABLET, EXTENDED RELEASE (NDC 70010-491)\n- Metformin, 750 mg, TABLET, EXTENDED RELEASE (NDC 70010-492)\n\n## Sections (read one with get_label_section)\n- position 1: WARNING: LACTIC ACIDOSIS (1480 characters)\n- position 2: 1 INDICATIONS AND USAGE (215 characters)\n- position 3: 2 DOSAGE AND ADMINISTRATION (3 characters)\n  - position 4: 2.2 Recommended Dosage for Metformin Hydrochloride Extended-Release Tablets in Adults and Pediatric Patients Aged 10 Years and Older With Type 2 Diabetes Mellitus (833 characters)\n  - position 5: 2.3 Switching Between Metformin Hydrochloride Immediate-Release Tablets and Metformin Hydrochloride Extended-Release Tablets (404 characters)\n  - position 6: 2.4 Recommended Dosage in Patients With Renal Impairment (764 characters)\n  - position 7: 2.5 Discontinuation for Iodinated Contrast Imaging Procedures (480 characters)\n- position 8: 3 DOSAGE FORMS AND STRENGTHS (375 characters)\n- position 9: 4 CONTRAINDICATIONS (310 characters)\n- position 10: 5 WARNINGS AND PRECAUTIONS (3 characters)\n  - position 11: 5.1 Lactic Acidosis (5869 characters)\n  - position 12: 5.2 Vitamin B 12 Deficiency (832 characters\n[…]"
+      }
+    },
+    {
+      "name": "search_drug_documentation",
+      "title": "Search drug documentation",
+      "group": "find",
+      "summary": "The label passages closest to a question",
+      "outside": false,
+      "inputs": [
+        {
+          "name": "question",
+          "required": true,
+          "about": "A question in plain words, or key terms"
+        },
+        {
+          "name": "set_id",
+          "required": false,
+          "about": "Search one label only"
+        },
+        {
+          "name": "limit",
+          "required": false,
+          "about": ""
+        }
+      ],
+      "example": {
+        "arguments": {
+          "question": "metformin and alcohol",
+          "limit": 1
+        },
+        "result": {
+          "items": [
+            {
+              "source_id": "2655ec6d-4528-91ef-e063-6394a90a4386.2",
+              "set_id": "2655ec6d-4528-91ef-e063-6394a90a4386",
+              "version": 2,
+              "category": "prescription",
+              "label_title": "Metformin Hydrochloride",
+              "manufacturer": "Coupler LLC",
+              "section_position": 18,
+              "headings": "7 DRUG INTERACTIONS",
+              "text": "Intervention: | Consider the benefits and risks of concomitant use with metformin hydrochloride.\nExamples: | Ranolazine, vandetanib, dolutegravir, and cimetidine.\nAlcohol\nClinical Impact: | Alcohol is known to potentiate the effect of metfo…",
+              "start_offset": 1026,
+              "end_offset": 1865
+            }
+          ],
+          "medications": ["metformin"],
+          "complete": true
+        },
+        "text": "1 passage, closest first. They may not answer the question.\n\nOnly the labels of metformin were searched.\n\n## 1. Metformin Hydrochloride (Coupler LLC), 7 DRUG INTERACTIONS\nPrescription. set_id 2655ec6d-4528-91ef-e063-6394a90a4386, version 2, position 18, characters 1026 to 1865\n\nIntervention: | Consider the benefits and risks of concomitant use with metformin hydrochloride.\nExamples: | Ranolazine, vandetanib, dolutegravir, and cimetidine.\nAlcohol\nClinical Impact: | Alcohol is known to potentiate the effect of metformin on lactate metabolism.\nIntervention: | Warn patients against excessive alcohol intake while receiving metformin hydrochloride.\nInsulin Secretagogues or Insulin\nClinical Impact: | Coadministration of metformin hydrochloride with an insulin secretagogue (e.g., sulfonylurea) or insulin may increase the risk of hypoglycemia.\nIntervention: | Patients receiving an insulin secretagogue or insulin may require lower doses of the insulin secretagogue or insulin.\nDrugs Affecting Glycemic Control\nClinical Impact: | Certain drugs tend to produce hyperglycemia and may lead to loss of glycemic control."
+      }
+    },
+    {
+      "name": "get_label_section",
+      "title": "Read a label section",
+      "group": "read",
+      "summary": "The exact text of one section",
+      "outside": false,
+      "inputs": [
+        {
+          "name": "set_id",
+          "required": true,
+          "about": "Set ID of a label, from search_medications"
+        },
+        {
+          "name": "position",
+          "required": true,
+          "about": "Position from get_drug_label or a search"
+        },
+        {
+          "name": "version",
+          "required": false,
+          "about": "Defaults to the newest stored version"
+        },
+        {
+          "name": "start",
+          "required": false,
+          "about": "Where to continue a section that was cut"
+        }
+      ],
+      "example": {
+        "arguments": {
+          "set_id": "6d6ee6f8-9650-ff4f-e053-2991aa0acf19",
+          "position": 18
+        },
+        "result": {
+          "source": {
+            "source_id": "6d6ee6f8-9650-ff4f-e053-2991aa0acf19.21",
+            "set_id": "6d6ee6f8-9650-ff4f-e053-2991aa0acf19",
+            "version": 21,
+            "is_current": true,
+            "category": "prescription",
+            "title": "Metformin",
+            "manufacturer": "Granules Pharmaceuticals Inc.",
+            "effective_date": "2026-12-10",
+            "retrieved_at": "2026-12-21T17:12:24.597393Z",
+            "source_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6d6ee6f8-9650-ff4f-e053-2991aa0acf19&version=21",
+            "content_hash": "1d0f5b081648e3daa0f5952983b0eb8f27936e5e3a0b98f8d1f43247de02e72f"
+          },
+          "sections": [
+            {
+              "position": 18,
+              "number": "7",
+              "title": "DRUG INTERACTIONS",
+              "text": "Table 2 presents clinically significant drug interactions with metformin hydrochloride extended-release tablets.\n\nTable 2: Clinically Significant Drug Interactions with Metformin Hydrochloride Extended-Release Tablets\n\nCarbonic Anhydrase In…",
+              "start_offset": 0,
+              "end_offset": 2590,
+              "is_complete": true
+            }
+          ],
+          "not_included": []
+        },
+        "text": "**Metformin** by Granules Pharmaceuticals Inc., version 21 (current version), effective 2026-12-10. Prescription.\nset_id 6d6ee6f8-9650-ff4f-e053-2991aa0acf19 · source_id 6d6ee6f8-9650-ff4f-e053-2991aa0acf19.21\nOriginal: https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6d6ee6f8-9650-ff4f-e053-2991aa0acf19&version=21\n\n## 7 DRUG INTERACTIONS (position 18)\n\nTable 2 presents clinically significant drug interactions with metformin hydrochloride extended-release tablets.\n\nTable 2: Clinically Significant Drug Interactions with Metformin Hydrochloride Extended-Release Tablets\n\nCarbonic Anhydrase Inhibitors\nClinical Impact: | Carbonic anhydrase inhibitors frequently cause a decrease in serum bicarbonate and induce non-anion gap, hyperchloremic metabolic acidosis. Concomitant use of these drugs with metformin hydrochloride extended-release tablets may increase the risk for lactic acidosis.\nIntervention: | Consider more frequent monitoring of these patients.\nExamples: | Topiramate, zonisamide, acetazolamide or dichlorphenamide.\nDrugs that Reduce Metformin Hydrochloride Extended-Release Tablets Clearance\nClinical Impact: | Concomitant use of drugs that interfere with common renal tubular transport systems involved in the renal elimination of metformin (e.g., organic cationic transporter-2 [OCT2] / multidrug and toxin extrusion [MATE] inhibitors) could increase systemic exposure to metformin and may increase the risk for lactic acidosis [see Clinical Pharmacology (12.3) ].\nInterven\n[…]"
+      }
+    },
+    {
+      "name": "compare_drug_labels",
+      "title": "Compare drug labels",
+      "group": "read",
+      "summary": "The same part of two to four labels, side by side",
+      "outside": false,
+      "inputs": [
+        {
+          "name": "set_ids",
+          "required": true,
+          "about": "Set IDs of the labels"
+        },
+        {
+          "name": "topic",
+          "required": true,
+          "about": "The part of the labels to compare"
+        }
+      ],
+      "example": {
+        "arguments": {
+          "set_ids": [
+            "19a69a72-ac5d-45d5-a94d-a5aaecbe4730",
+            "43e2c8d1-3704-4323-bcaf-f582572b81f7"
+          ],
+          "topic": "contraindications"
+        },
+        "result": {
+          "topic": "contraindications",
+          "labels": [
+            {
+              "source": {
+                "source_id": "19a69a72-ac5d-45d5-a94d-a5aaecbe4730.14",
+                "set_id": "19a69a72-ac5d-45d5-a94d-a5aaecbe4730",
+                "version": 14,
+                "is_current": true,
+                "category": "prescription",
+                "title": "Jantoven",
+                "manufacturer": "Upsher-Smith Laboratories, LLC",
+                "effective_date": "2026-10-28",
+                "retrieved_at": "2026-12-21T17:12:37.348039Z",
+                "source_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=19a69a72-ac5d-45d5-a94d-a5aaecbe4730&version=14",
+                "content_hash": "a3ba80ccf95796d0452c16b997f23c22b94d63d1353a77322d4dc2de875f2531"
+              },
+              "sections": [
+                {
+                  "position": 22,
+                  "number": "4",
+                  "title": "CONTRAINDICATIONS",
+                  "text": "JANTOVEN is contraindicated in:\n\n• Pregnancy\n\nJANTOVEN is contraindicated in women who are pregnant except in pregnant women with mechanical heart valves, who are at high risk of thromboembolism [see Warnings and Precautions (5.7) and Use i…",
+                  "start_offset": 0,
+                  "end_offset": 1764,
+                  "is_complete": true
+                }
+              ],
+              "not_included": []
+            },
+            {
+              "source": {
+                "source_id": "43e2c8d1-3704-4323-bcaf-f582572b81f7.36",
+                "set_id": "43e2c8d1-3704-4323-bcaf-f582572b81f7",
+                "version": 36,
+                "is_current": true,
+                "category": "prescription",
+                "title": "Lisinopril",
+                "manufacturer": "Actavis Pharma, Inc.",
+                "effective_date": "2017-11-11",
+                "retrieved_at": "2026-12-21T17:12:27.348930Z",
+                "source_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=43e2c8d1-3704-4323-bcaf-f582572b81f7&version=36",
+                "content_hash": "8aba07e4a2fb6aaeefc15a3c8e3e948148f3fbd07278ad8dcf8d74f46c4b8c79"
+              },
+              "sections": [
+                {
+                  "position": 12,
+                  "number": "4",
+                  "title": "CONTRAINDICATIONS",
+                  "text": "Lisinopril tablets are contraindicated in combination with a neprilysin inhibitor (e.g., sacubitril). Do not administer lisinopril tablets within 36 hours of switching to or from sacubitril/valsartan, a neprilysin inhibitor [see Warnings an…",
+                  "start_offset": 0,
+                  "end_offset": 597,
+                  "is_complete": true
+                }
+              ],
+              "not_included": []
+            }
+          ]
+        },
+        "text": "# Contraindications in 2 labels\n\n## Jantoven\n**Jantoven** by Upsher-Smith Laboratories, LLC, version 14 (current version), effective 2026-10-28. Prescription.\nset_id 19a69a72-ac5d-45d5-a94d-a5aaecbe4730 · source_id 19a69a72-ac5d-45d5-a94d-a5aaecbe4730.14\nOriginal: https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=19a69a72-ac5d-45d5-a94d-a5aaecbe4730&version=14\n\n### 4 CONTRAINDICATIONS (position 22)\n\nJANTOVEN is contraindicated in:\n\n• Pregnancy\n\nJANTOVEN is contraindicated in women who are pregnant except in pregnant women with mechanical heart valves, who are at high risk of thromboembolism [see Warnings and Precautions (5.7) and Use in Specific Populations (8.1) ]. JANTOVEN can cause fetal harm when administered to a pregnant woman. JANTOVEN exposure during pregnancy causes a recognized pattern of major congenital malformations (warfarin embryopathy and fetotoxicity), fatal fetal hemorrhage, and an increased risk of spontaneous abortion and fetal mortality. If JANTOVEN is used during pregnancy or if the patient becomes pregnant while taking this drug, the patient should be apprised of the potential hazard to a fetus [see Use in Specific Populations (8.1) ].\n\nJANTOVEN is contraindicated in patients with:\n\n• Hemorrhagic tendencies or blood dyscrasias\n• Recent or contemplated surgery of the central nervous system or eye, or traumatic surgery resulting in large open surfaces [see Warnings and Precautions (5.8) ]\n• Bleeding tendencies associated with:\n  • Active ulceration\n[…]"
+      }
+    },
+    {
+      "name": "get_label_history",
+      "title": "Get label history",
+      "group": "check",
+      "summary": "The stored versions of a label, newest first",
+      "outside": false,
+      "inputs": [
+        {
+          "name": "set_id",
+          "required": true,
+          "about": "Set ID of a label, from search_medications"
+        }
+      ],
+      "example": {
+        "arguments": {
+          "set_id": "6d6ee6f8-9650-ff4f-e053-2991aa0acf19"
+        },
+        "result": {
+          "set_id": "6d6ee6f8-9650-ff4f-e053-2991aa0acf19",
+          "versions": [
+            {
+              "source_id": "6d6ee6f8-9650-ff4f-e053-2991aa0acf19.21",
+              "version": 21,
+              "effective_date": "2026-12-10",
+              "retrieved_at": "2026-12-21T17:12:24.597393Z",
+              "source_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6d6ee6f8-9650-ff4f-e053-2991aa0acf19&version=21"
+            },
+            {
+              "source_id": "6d6ee6f8-9650-ff4f-e053-2991aa0acf19.20",
+              "version": 20,
+              "effective_date": "2026-04-30",
+              "retrieved_at": "2026-12-21T17:12:25.321869Z",
+              "source_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6d6ee6f8-9650-ff4f-e053-2991aa0acf19&version=20"
+            }
+          ]
+        },
+        "text": "Versions of 6d6ee6f8-9650-ff4f-e053-2991aa0acf19 stored here, newest first. DailyMed may have more.\n- version 21, effective 2026-12-10, source_id 6d6ee6f8-9650-ff4f-e053-2991aa0acf19.21\n  https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6d6ee6f8-9650-ff4f-e053-2991aa0acf19&version=21\n- version 20, effective 2026-04-30, source_id 6d6ee6f8-9650-ff4f-e053-2991aa0acf19.20\n  https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6d6ee6f8-9650-ff4f-e053-2991aa0acf19&version=20"
+      }
+    },
+    {
+      "name": "verify_citation",
+      "title": "Verify a citation",
+      "group": "check",
+      "summary": "Whether a quote is really in the label, and where",
+      "outside": false,
+      "inputs": [
+        {
+          "name": "set_id",
+          "required": true,
+          "about": "Set ID of a label, from search_medications"
+        },
+        {
+          "name": "version",
+          "required": true,
+          "about": "The version cited"
+        },
+        {
+          "name": "quote",
+          "required": true,
+          "about": "Words copied from the label, without changes or '...'"
+        },
+        {
+          "name": "position",
+          "required": false,
+          "about": "Check one section only"
+        }
+      ],
+      "example": {
+        "arguments": {
+          "set_id": "6d6ee6f8-9650-ff4f-e053-2991aa0acf19",
+          "version": 21,
+          "quote": "Do not drink a lot of alcoholic drinks while taking metformin"
+        },
+        "result": {
+          "found": true,
+          "source": {
+            "source_id": "6d6ee6f8-9650-ff4f-e053-2991aa0acf19.21",
+            "set_id": "6d6ee6f8-9650-ff4f-e053-2991aa0acf19",
+            "version": 21,
+            "is_current": true,
+            "category": "prescription",
+            "title": "Metformin",
+            "manufacturer": "Granules Pharmaceuticals Inc.",
+            "effective_date": "2026-12-10",
+            "retrieved_at": "2026-12-21T17:12:24.597393Z",
+            "source_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6d6ee6f8-9650-ff4f-e053-2991aa0acf19&version=21",
+            "content_hash": "1d0f5b081648e3daa0f5952983b0eb8f27936e5e3a0b98f8d1f43247de02e72f"
+          },
+          "locations": [
+            {
+              "section_position": 40,
+              "section_title": "SPL PATIENT PACKAGE INSERT",
+              "start_offset": 9018,
+              "end_offset": 9079,
+              "text": "Do not drink a lot of alcoholic drinks while taking metformin"
+            }
+          ]
+        },
+        "text": "Found. The quote is in the label:\n- position 40 (SPL PATIENT PACKAGE INSERT), characters 9018 to 9079:\n  \"Do not drink a lot of alcoholic drinks while taking metformin\"\n\n**Metformin** by Granules Pharmaceuticals Inc., version 21 (current version), effective 2026-12-10. Prescription.\nset_id 6d6ee6f8-9650-ff4f-e053-2991aa0acf19 · source_id 6d6ee6f8-9650-ff4f-e053-2991aa0acf19.21\nOriginal: https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6d6ee6f8-9650-ff4f-e053-2991aa0acf19&version=21"
+      }
+    },
+    {
+      "name": "get_source_metadata",
+      "title": "Get source metadata",
+      "group": "check",
+      "summary": "Where a label came from, its dates and checksum",
+      "outside": false,
+      "inputs": [
+        {
+          "name": "set_id",
+          "required": true,
+          "about": "Set ID of a label, from search_medications"
+        },
+        {
+          "name": "version",
+          "required": false,
+          "about": "Defaults to the newest stored version"
+        }
+      ],
+      "example": {
+        "arguments": {
+          "set_id": "6d6ee6f8-9650-ff4f-e053-2991aa0acf19"
+        },
+        "result": {
+          "source_id": "6d6ee6f8-9650-ff4f-e053-2991aa0acf19.21",
+          "set_id": "6d6ee6f8-9650-ff4f-e053-2991aa0acf19",
+          "version": 21,
+          "is_current": true,
+          "category": "prescription",
+          "title": "Metformin",
+          "manufacturer": "Granules Pharmaceuticals Inc.",
+          "effective_date": "2026-12-10",
+          "retrieved_at": "2026-12-21T17:12:24.597393Z",
+          "source_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6d6ee6f8-9650-ff4f-e053-2991aa0acf19&version=21",
+          "content_hash": "1d0f5b081648e3daa0f5952983b0eb8f27936e5e3a0b98f8d1f43247de02e72f"
+        },
+        "text": "**Metformin** by Granules Pharmaceuticals Inc., version 21 (current version), effective 2026-12-10. Prescription.\nset_id 6d6ee6f8-9650-ff4f-e053-2991aa0acf19 · source_id 6d6ee6f8-9650-ff4f-e053-2991aa0acf19.21\nOriginal: https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6d6ee6f8-9650-ff4f-e053-2991aa0acf19&version=21\nRetrieved 2026-12-21 17:12 UTC. SHA-256 1d0f5b081648e3daa0f5952983b0eb8f27936e5e3a0b98f8d1f43247de02e72f"
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "name": "summarize_drug_label",
+      "title": "Summarize a drug label",
+      "about": "Summarize what a label says, with quotes.",
+      "arguments": ["medication"],
+      "command": "/mcp__rxassist__summarize_drug_label metformin"
+    },
+    {
+      "name": "compare_medication_documentation",
+      "title": "Compare two medications",
+      "about": "Compare one part of the labels of two medications.",
+      "arguments": ["first", "second", "topic"],
+      "command": "/mcp__rxassist__compare_medication_documentation warfarin lisinopril"
+    },
+    {
+      "name": "explain_label_changes",
+      "title": "Explain label changes",
+      "about": "Explain what changed between the two newest stored versions of a label.",
+      "arguments": ["medication"],
+      "command": "/mcp__rxassist__explain_label_changes metformin"
+    },
+    {
+      "name": "review_safety_warnings",
+      "title": "Review safety warnings",
+      "about": "Go through the warnings of a label.",
+      "arguments": ["medication"],
+      "command": "/mcp__rxassist__review_safety_warnings atorvastatin"
+    },
+    {
+      "name": "find_supporting_evidence",
+      "title": "Find supporting evidence",
+      "about": "Look for label text that supports or contradicts a claim.",
+      "arguments": ["claim"],
+      "command": "/mcp__rxassist__find_supporting_evidence"
+    },
+    {
+      "name": "find_options_for_a_symptom",
+      "title": "Find products for a symptom",
+      "about": "See which products without a prescription are labeled for a symptom, and their warnings.",
+      "arguments": ["symptom", "postal_code"],
+      "command": "/mcp__rxassist__find_options_for_a_symptom heartburn 60603"
+    }
+  ],
+  "resources": [
+    {
+      "address": "rxassist://medications/{rxcui}",
+      "title": "Medication"
+    },
+    {
+      "address": "rxassist://labels/{set_id}",
+      "title": "Drug label"
+    },
+    {
+      "address": "rxassist://labels/{set_id}/sections/{position}",
+      "title": "Label section"
+    },
+    {
+      "address": "rxassist://labels/{set_id}/versions/{version}",
+      "title": "Label version"
+    },
+    {
+      "address": "rxassist://sources/{source_id}",
+      "title": "Source"
+    }
+  ],
+  "scenarios": [
+    {
+      "title": "Heartburn, and where to buy",
+      "ask": "Use RxAssist: what can I buy for heartburn? My ZIP code is 60603.",
+      "steps": [
+        {
+          "tool": "find_otc_options",
+          "arguments": {
+            "question": "What can I buy for heartburn?"
+          },
+          "result": {
+            "need": "options",
+            "guidance": "Tell the person to talk to a doctor or pharmacist before taking any of these, and to see a doctor first with any of the danger signs. Do not choose a product or give a dose.",
+            "symptoms": ["heartburn"],
+            "danger_signs": [
+              {
+                "text": "trouble or pain swallowing food, vomiting with blood, or bloody or black stools",
+                "label_title": "Nexium 24HR",
+                "set_id": "61f67858-ba2f-449b-8b30-c15cdaf49222",
+                "version": 12,
+                "section_position": 6
+              },
+              {
+                "text": "heartburn with lightheadedness, sweating or dizziness",
+                "label_title": "Nexium 24HR",
+                "set_id": "61f67858-ba2f-449b-8b30-c15cdaf49222",
+                "version": 12,
+                "section_position": 6
+              },
+              "… 3 more"
+            ],
+            "options": [
+              {
+                "ingredients": ["bismuth subsalicylate"],
+                "products": [
+                  {
+                    "set_id": "06fce961-5e57-b640-e063-6394a90a9e8a",
+                    "version": 6,
+                    "title": "Pepto Bismol CHEWABLES",
+                    "manufacturer": "Procter & Gamble Manufactura S de RL de CV"
+                  },
+                  {
+                    "set_id": "c0bb2b6e-8187-495e-8eac-2324fae86cf5",
+                    "version": 10,
+                    "title": "CVS Health Stomach relief Cherry Flavor",
+                    "manufacturer": "CVS PHARMACY,INC."
+                  },
+                  "… 1 more"
+                ],
+                "uses": "relieves\n\n• travelers' diarrhea\n• diarrhea\n• upset stomach due to overindulgence in food and drink, including:\n  • heartburn\n  • indigestion\n  • nausea\n  • gas\n  • belching\n  • fullness",
+                "warnings": "Reye's syndrome: Children and teenagers who have or are recovering from chicken pox or flu-like symptoms should not use this product. When using this product, if changes in behavior with nausea and vomiting occur, consult a doctor because t…",
+                "do_not_use": "you have\n\n• an ulcer\n• a bleeding problem\n• bloody or black stool",
+                "ask_before_use": "• fever\n• mucus in the stool"
+              },
+              {
+                "ingredients": ["calcium carbonate"],
+                "products": [
+                  {
+                    "set_id": "624cb49d-48ee-6a92-e063-6394a90a1850",
+                    "version": 1,
+                    "title": "CVS Pink Lemonade Antacid Chews",
+                    "manufacturer": "CVS Pharmacy"
+                  },
+                  {
+                    "set_id": "453ceee1-414b-4f4c-8408-eb540a79ca05",
+                    "version": 7,
+                    "title": "Tums Chewy Bites",
+                    "manufacturer": "Haleon US Holdings LLC"
+                  }
+                ],
+                "uses": "Uses Relieves\n\n• Heartburn\n• Sour stomach\n• Acid indigestion\n• Upset stomach due to these symptoms",
+                "warnings": "Do not use if you have ever had an allergic reaction to this product or any of its ingredients.\n\nDo not take more than 5 chewable tablets in a 24-hour period, or use the maximum dosage for this product for more than 2 weeks, except under th…",
+                "do_not_use": null,
+                "ask_before_use": null
+              },
+              "… 3 more"
+            ]
+          },
+          "text": "**What to tell the person:** Tell the person to talk to a doctor or pharmacist before taking any of these, and to see a doctor first with any of the danger signs. Do not choose a product or give a dose.\n\n## See a doctor first with any of these\n- trouble or pain swallowing food, vomiting with blood, or bloody or black stools (Nexium 24HR, set_id 61f67858-ba2f-449b-8b30-c15cdaf49222, version 12, position 6)\n- heartburn with lightheadedness, sweating or dizziness (Nexium 24HR, set_id 61f67858-ba2f-449b-8b30-c15cdaf49222, version 12, position 6)\n- chest pain or shoulder pain with shortness of breath; sweating; pain spreading to arms, neck or shoulders; or lightheadedness (Nexium 24HR, set_id 61f67858-ba2f-449b-8b30-c15cdaf49222, version 12, position 6)\n- frequent chest pain (Nexium 24HR, set_id 61f67858-ba2f-449b-8b30-c15cdaf49222, version 12, position 6)\n- unexplained weight loss (Nexium 24HR, set_id 61f67858-ba2f-449b-8b30-c15cdaf49222, version 12, position 7)\n\n## Sold without a prescription for heartburn\nSimpler products first, then by name. The order is not a recommendation.\n\n### 1. Bismuth subsalicylate\n- Pepto Bismol CHEWABLES, Procter & Gamble Manufactura S de RL de CV. set_id 06fce961-5e57-b640-e063-6394a90a9e8a, version 6\n- CVS Health Stomach relief Cherry Flavor, CVS PHARMACY,INC. set_id c0bb2b6e-8187-495e-8eac-2324fae86cf5, version 10\n- Equate Bismuth Stomach Relief Chew, Walmart. set_id 09967ac3-0013-c6ea-e063-6294a90a38d4, version 4\n\n**Uses** (from Pepto Bismol CHEWA\n[…]"
+        },
+        {
+          "tool": "find_nearby_stores",
+          "arguments": {
+            "postal_code": "60603",
+            "pharmacies_only": true
+          },
+          "result": {
+            "stores": [
+              {
+                "chain": "CVS",
+                "name": "CVS Pharmacy",
+                "address": "1 S State St, Chicago, IL 60603",
+                "phone": "+1 312-279-2134",
+                "website": "https://www.cvs.com/store-locator/chicago-il-pharmacies/1-s-state-st-chicago-il-60603/storeid=17643",
+                "miles": 0.09
+              },
+              {
+                "chain": "Walgreens",
+                "name": "Walgreens",
+                "address": "79 W MONROE ST, Chicago, IL 60603",
+                "phone": "+1 312-346-5727",
+                "website": "https://www.walgreens.com/locator/walgreens-79+w+monroe+st-chicago-il-60603/id=5387",
+                "miles": 0.09
+              },
+              "… 2 more"
+            ],
+            "note": "Stock is unknown and the list can be out of date. Suggest calling or checking the store's website first."
+          },
+          "text": "## CVS Pharmacy, 0.1 miles\n1 S State St, Chicago, IL 60603\nPhone: +1 312-279-2134\nHours and details: https://www.cvs.com/store-locator/chicago-il-pharmacies/1-s-state-st-chicago-il-60603/storeid=17643\n\n## Walgreens, 0.1 miles\n79 W MONROE ST, Chicago, IL 60603\nPhone: +1 312-346-5727\nHours and details: https://www.walgreens.com/locator/walgreens-79+w+monroe+st-chicago-il-60603/id=5387\n\n## Walgreens, 0.2 miles\n151 N STATE ST, Chicago, IL 60601\nPhone: +1 312-863-4249\nHours and details: https://www.walgreens.com/locator/walgreens-151+n+state+st-chicago-il-60601/id=15196\n\n## CVS Pharmacy, 0.4 miles\n520 S. State Street, Chicago, IL 60605\nPhone: +1 312-697-0021\nHours and details: https://www.cvs.com/store-locator/chicago-il-pharmacies/520-s-state-street-chicago-il-60605/storeid=4061\n\nStock is unknown and the list can be out of date. Suggest calling or checking the store's website first."
+        }
+      ]
+    },
+    {
+      "title": "Check a quote",
+      "ask": "Use RxAssist: does the metformin label really say not to drink a lot of alcohol?",
+      "steps": [
+        {
+          "tool": "search_medications",
+          "arguments": {
+            "name": "metformin",
+            "limit": 1
+          },
+          "result": {
+            "items": [
+              {
+                "rxcui": "6809",
+                "name": "metformin",
+                "label_count": 2,
+                "labels": [
+                  {
+                    "set_id": "6d6ee6f8-9650-ff4f-e053-2991aa0acf19",
+                    "version": 21,
+                    "category": "prescription",
+                    "title": "Metformin",
+                    "manufacturer": "Granules Pharmaceuticals Inc.",
+                    "products": ["Metformin"]
+                  },
+                  {
+                    "set_id": "2655ec6d-4528-91ef-e063-6394a90a4386",
+                    "version": 2,
+                    "category": "prescription",
+                    "title": "Metformin Hydrochloride",
+                    "manufacturer": "Coupler LLC",
+                    "products": ["Metformin Hydrochloride"]
+                  }
+                ]
+              }
+            ],
+            "total": 1
+          },
+          "text": "1 of 1 matching medication.\n## metformin (RxNorm 6809), 2 labels\n- Metformin, Granules Pharmaceuticals Inc. Prescription. set_id 6d6ee6f8-9650-ff4f-e053-2991aa0acf19, version 21\n- Metformin Hydrochloride, Coupler LLC. Prescription. set_id 2655ec6d-4528-91ef-e063-6394a90a4386, version 2"
+        },
+        {
+          "tool": "verify_citation",
+          "arguments": {
+            "set_id": "6d6ee6f8-9650-ff4f-e053-2991aa0acf19",
+            "version": 21,
+            "quote": "Do not drink a lot of alcoholic drinks while taking metformin"
+          },
+          "result": {
+            "found": true,
+            "source": {
+              "source_id": "6d6ee6f8-9650-ff4f-e053-2991aa0acf19.21",
+              "set_id": "6d6ee6f8-9650-ff4f-e053-2991aa0acf19",
+              "version": 21,
+              "is_current": true,
+              "category": "prescription",
+              "title": "Metformin",
+              "manufacturer": "Granules Pharmaceuticals Inc.",
+              "effective_date": "2026-12-10",
+              "retrieved_at": "2026-12-21T17:12:24.597393Z",
+              "source_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6d6ee6f8-9650-ff4f-e053-2991aa0acf19&version=21",
+              "content_hash": "1d0f5b081648e3daa0f5952983b0eb8f27936e5e3a0b98f8d1f43247de02e72f"
+            },
+            "locations": [
+              {
+                "section_position": 40,
+                "section_title": "SPL PATIENT PACKAGE INSERT",
+                "start_offset": 9018,
+                "end_offset": 9079,
+                "text": "Do not drink a lot of alcoholic drinks while taking metformin"
+              }
+            ]
+          },
+          "text": "Found. The quote is in the label:\n- position 40 (SPL PATIENT PACKAGE INSERT), characters 9018 to 9079:\n  \"Do not drink a lot of alcoholic drinks while taking metformin\"\n\n**Metformin** by Granules Pharmaceuticals Inc., version 21 (current version), effective 2026-12-10. Prescription.\nset_id 6d6ee6f8-9650-ff4f-e053-2991aa0acf19 · source_id 6d6ee6f8-9650-ff4f-e053-2991aa0acf19.21\nOriginal: https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6d6ee6f8-9650-ff4f-e053-2991aa0acf19&version=21"
+        }
+      ]
+    },
+    {
+      "title": "Compare two labels",
+      "ask": "Use RxAssist to compare who should not take warfarin and lisinopril.",
+      "steps": [
+        {
+          "tool": "search_medications",
+          "arguments": {
+            "name": "warfarin",
+            "limit": 1
+          },
+          "result": {
+            "items": [
+              {
+                "rxcui": "11289",
+                "name": "warfarin",
+                "label_count": 1,
+                "labels": [
+                  {
+                    "set_id": "19a69a72-ac5d-45d5-a94d-a5aaecbe4730",
+                    "version": 14,
+                    "category": "prescription",
+                    "title": "Jantoven",
+                    "manufacturer": "Upsher-Smith Laboratories, LLC",
+                    "products": ["Jantoven"]
+                  }
+                ]
+              }
+            ],
+            "total": 1
+          },
+          "text": "1 of 1 matching medication.\n## warfarin (RxNorm 11289), 1 label\n- Jantoven, Upsher-Smith Laboratories, LLC. Prescription. set_id 19a69a72-ac5d-45d5-a94d-a5aaecbe4730, version 14"
+        },
+        {
+          "tool": "search_medications",
+          "arguments": {
+            "name": "lisinopril",
+            "limit": 1
+          },
+          "result": {
+            "items": [
+              {
+                "rxcui": "29046",
+                "name": "lisinopril",
+                "label_count": 1,
+                "labels": [
+                  {
+                    "set_id": "43e2c8d1-3704-4323-bcaf-f582572b81f7",
+                    "version": 36,
+                    "category": "prescription",
+                    "title": "Lisinopril",
+                    "manufacturer": "Actavis Pharma, Inc.",
+                    "products": ["Lisinopril"]
+                  }
+                ]
+              }
+            ],
+            "total": 1
+          },
+          "text": "1 of 1 matching medication.\n## lisinopril (RxNorm 29046), 1 label\n- Lisinopril, Actavis Pharma, Inc. Prescription. set_id 43e2c8d1-3704-4323-bcaf-f582572b81f7, version 36"
+        },
+        {
+          "tool": "compare_drug_labels",
+          "arguments": {
+            "set_ids": [
+              "19a69a72-ac5d-45d5-a94d-a5aaecbe4730",
+              "43e2c8d1-3704-4323-bcaf-f582572b81f7"
+            ],
+            "topic": "contraindications"
+          },
+          "result": {
+            "topic": "contraindications",
+            "labels": [
+              {
+                "source": {
+                  "source_id": "19a69a72-ac5d-45d5-a94d-a5aaecbe4730.14",
+                  "set_id": "19a69a72-ac5d-45d5-a94d-a5aaecbe4730",
+                  "version": 14,
+                  "is_current": true,
+                  "category": "prescription",
+                  "title": "Jantoven",
+                  "manufacturer": "Upsher-Smith Laboratories, LLC",
+                  "effective_date": "2026-10-28",
+                  "retrieved_at": "2026-12-21T17:12:37.348039Z",
+                  "source_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=19a69a72-ac5d-45d5-a94d-a5aaecbe4730&version=14",
+                  "content_hash": "a3ba80ccf95796d0452c16b997f23c22b94d63d1353a77322d4dc2de875f2531"
+                },
+                "sections": [
+                  {
+                    "position": 22,
+                    "number": "4",
+                    "title": "CONTRAINDICATIONS",
+                    "text": "JANTOVEN is contraindicated in:\n\n• Pregnancy\n\nJANTOVEN is contraindicated in women who are pregnant except in pregnant women with mechanical heart valves, who are at high risk of thromboembolism [see Warnings and Precautions (5.7) and Use i…",
+                    "start_offset": 0,
+                    "end_offset": 1764,
+                    "is_complete": true
+                  }
+                ],
+                "not_included": []
+              },
+              {
+                "source": {
+                  "source_id": "43e2c8d1-3704-4323-bcaf-f582572b81f7.36",
+                  "set_id": "43e2c8d1-3704-4323-bcaf-f582572b81f7",
+                  "version": 36,
+                  "is_current": true,
+                  "category": "prescription",
+                  "title": "Lisinopril",
+                  "manufacturer": "Actavis Pharma, Inc.",
+                  "effective_date": "2017-11-11",
+                  "retrieved_at": "2026-12-21T17:12:27.348930Z",
+                  "source_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=43e2c8d1-3704-4323-bcaf-f582572b81f7&version=36",
+                  "content_hash": "8aba07e4a2fb6aaeefc15a3c8e3e948148f3fbd07278ad8dcf8d74f46c4b8c79"
+                },
+                "sections": [
+                  {
+                    "position": 12,
+                    "number": "4",
+                    "title": "CONTRAINDICATIONS",
+                    "text": "Lisinopril tablets are contraindicated in combination with a neprilysin inhibitor (e.g., sacubitril). Do not administer lisinopril tablets within 36 hours of switching to or from sacubitril/valsartan, a neprilysin inhibitor [see Warnings an…",
+                    "start_offset": 0,
+                    "end_offset": 597,
+                    "is_complete": true
+                  }
+                ],
+                "not_included": []
+              }
+            ]
+          },
+          "text": "# Contraindications in 2 labels\n\n## Jantoven\n**Jantoven** by Upsher-Smith Laboratories, LLC, version 14 (current version), effective 2026-10-28. Prescription.\nset_id 19a69a72-ac5d-45d5-a94d-a5aaecbe4730 · source_id 19a69a72-ac5d-45d5-a94d-a5aaecbe4730.14\nOriginal: https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=19a69a72-ac5d-45d5-a94d-a5aaecbe4730&version=14\n\n### 4 CONTRAINDICATIONS (position 22)\n\nJANTOVEN is contraindicated in:\n\n• Pregnancy\n\nJANTOVEN is contraindicated in women who are pregnant except in pregnant women with mechanical heart valves, who are at high risk of thromboembolism [see Warnings and Precautions (5.7) and Use in Specific Populations (8.1) ]. JANTOVEN can cause fetal harm when administered to a pregnant woman. JANTOVEN exposure during pregnancy causes a recognized pattern of major congenital malformations (warfarin embryopathy and fetotoxicity), fatal fetal hemorrhage, and an increased risk of spontaneous abortion and fetal mortality. If JANTOVEN is used during pregnancy or if the patient becomes pregnant while taking this drug, the patient should be apprised of the potential hazard to a fetus [see Use in Specific Populations (8.1) ].\n\nJANTOVEN is contraindicated in patients with:\n\n• Hemorrhagic tendencies or blood dyscrasias\n• Recent or contemplated surgery of the central nervous system or eye, or traumatic surgery resulting in large open surfaces [see Warnings and Precautions (5.8) ]\n• Bleeding tendencies associated with:\n  • Active ulceration\n[…]"
+        }
+      ]
+    }
+  ]
+}

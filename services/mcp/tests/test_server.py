@@ -59,7 +59,7 @@ def test_other_addresses_are_refused(uri: str) -> None:
 
 
 def test_prompts_include_the_request_and_the_rules() -> None:
-    assert len(use(lambda client: client.list_prompts()).prompts) == 5
+    assert len(use(lambda client: client.list_prompts()).prompts) == 6
 
     arguments = {"first": "warfarin", "second": "apixaban", "topic": "interactions"}
     prompt = use(lambda c: c.get_prompt("compare_medication_documentation", arguments))

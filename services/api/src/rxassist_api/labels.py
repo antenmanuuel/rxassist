@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from rxassist_api.dependencies import SessionDependency
 from rxassist_core import catalog
-from rxassist_core.models import LabelVersion
+from rxassist_core.models import LabelCategory, LabelVersion
 
 # Largest value PostgreSQL accepts for these columns and offsets.
 MAX_INTEGER = 2**31 - 1
@@ -34,6 +34,8 @@ class MedicationItem(Response):
     rxcui: str
     name: str
     label_count: int
+    categories: list[LabelCategory]
+    brands: list[str] = Field(description="A few well-known names for this ingredient")
 
 
 class MedicationList(Response):
@@ -43,6 +45,7 @@ class MedicationList(Response):
 
 class MedicationSearchRequest(BaseModel):
     search: str = Field(max_length=100, description="Part of an ingredient or product name")
+    category: LabelCategory | None = None
     limit: int = Field(default=25, ge=1, le=100)
 
 
@@ -64,6 +67,7 @@ class VersionItem(Response):
 
 class LabelDetail(VersionItem):
     set_id: UUID
+    category: LabelCategory
     title: str
     manufacturer: str
     products: list[ProductItem]
@@ -72,6 +76,7 @@ class LabelDetail(VersionItem):
 class MedicationDetail(Response):
     rxcui: str
     name: str
+    brand_names: list[str]
     labels: list[LabelDetail]
 
 
@@ -94,6 +99,7 @@ def _label_detail(version: LabelVersion) -> LabelDetail:
     return LabelDetail(
         set_id=version.label.set_id,
         version=version.version,
+        category=version.category,
         title=version.title,
         manufacturer=version.manufacturer,
         effective_date=version.effective_date,
@@ -118,12 +124,15 @@ async def list_medications(
     search: Annotated[
         str | None, Query(max_length=100, description="Part of an ingredient or product name")
     ] = None,
+    category: LabelCategory | None = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 25,
     offset: Annotated[int, Query(ge=0, le=MAX_INTEGER)] = 0,
 ) -> MedicationList:
     # PostgreSQL text cannot hold null characters.
     term = search.replace("\x00", "").strip() if search else None
-    page = await catalog.search_medications(session, term, limit=limit, offset=offset)
+    page = await catalog.search_medications(
+        session, term, category=category, limit=limit, offset=offset
+    )
     return MedicationList.model_validate(page)
 
 
@@ -132,7 +141,9 @@ async def list_medications(
 async def search_medications(
     request: MedicationSearchRequest, session: SessionDependency
 ) -> MedicationList:
-    return await list_medications(session, search=request.search, limit=request.limit)
+    return await list_medications(
+        session, search=request.search, category=request.category, limit=request.limit
+    )
 
 
 @router.get(
@@ -147,6 +158,7 @@ async def get_medication(rxcui: str, session: SessionDependency) -> MedicationDe
     return MedicationDetail(
         rxcui=medication.rxcui,
         name=medication.name,
+        brand_names=medication.brand_names,
         labels=[_label_detail(label) for label in labels],
     )
 

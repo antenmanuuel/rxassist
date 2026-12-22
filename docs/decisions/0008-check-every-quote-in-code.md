@@ -23,7 +23,8 @@ and we need both.
   the page is still useful without Claude.
 - Before each call, its highest possible cost is reserved in the database. A call that could
   pass the monthly limit is never sent. Questions and answers are not stored.
-- The default model is Claude Opus 5.6 at low effort.
+- The default model is Claude Sonnet 5.6 at low effort. It was Opus 5.6 until 2026-12-21, when
+  the user chose Sonnet: the same measured quality at half the price.
 
 ## Consequences
 

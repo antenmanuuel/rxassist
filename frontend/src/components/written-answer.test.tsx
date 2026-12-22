@@ -12,6 +12,8 @@ const answer: Answer = {
   statements: [
     {
       text: "It can cause a rash.",
+      ingredients: [] as string[],
+      brand: null as string | null,
       citations: [
         {
           source: 1,
@@ -138,4 +140,22 @@ test("stopping cancels the request", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Stop" }));
   expect(signal?.aborted).toBe(true);
   expect(screen.getByRole("button", { name: "Write an answer" })).toBeVisible();
+});
+
+test("a statement about one product shows which one, and that more warnings exist", async () => {
+  await write({
+    ...answer,
+    statements: [
+      {
+        ...answer.statements[0]!,
+        ingredients: ["aspirin", "caffeine"],
+        brand: "Excedrin",
+      },
+    ],
+  });
+  expect(
+    await screen.findByRole("heading", { name: /^Aspirin and caffeine/ }),
+  ).toBeVisible();
+  expect(screen.getByText(/such as Excedrin/)).toBeVisible();
+  expect(screen.getByText(/not all the warnings/)).toBeVisible();
 });

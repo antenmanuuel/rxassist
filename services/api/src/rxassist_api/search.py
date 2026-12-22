@@ -6,6 +6,7 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstra
 
 from rxassist_api.dependencies import SearcherDependency, SessionDependency
 from rxassist_api.labels import ErrorResponse
+from rxassist_core.models import LabelCategory
 from rxassist_core.retrieval.local_model import ModelNotAvailableError
 from rxassist_core.retrieval.search import IndexNotReadyError, SearchMethod
 from rxassist_core.retrieval.word_index import WordSearchUnavailableError
@@ -44,6 +45,7 @@ class PassageItem(BaseModel):
 
     set_id: UUID
     version: int
+    category: LabelCategory
     label_title: str
     manufacturer: str
     section_position: int

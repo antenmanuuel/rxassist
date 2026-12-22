@@ -7,6 +7,8 @@ from rxassist_api.answers import router as answers_router
 from rxassist_api.health import router as health_router
 from rxassist_api.labels import router as labels_router
 from rxassist_api.search import router as search_router
+from rxassist_api.stores import router as stores_router
+from rxassist_api.suggestions import router as suggestions_router
 from rxassist_api.version import VERSION
 from rxassist_core.config import get_settings
 from rxassist_core.generation.answers import Answerer
@@ -49,4 +51,6 @@ def create_app() -> FastAPI:
     app.include_router(labels_router)
     app.include_router(search_router)
     app.include_router(answers_router)
+    app.include_router(suggestions_router)
+    app.include_router(stores_router)
     return app

@@ -22,7 +22,7 @@ const sourceSerif = Source_Serif_4({
 export const metadata: Metadata = {
   title: { default: "RxAssist", template: "%s | RxAssist" },
   description:
-    "Search, compare and verify public medication documentation. For educational use only.",
+    "Look up a medicine or a symptom, read what the official label says, and find it nearby. For educational use only.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

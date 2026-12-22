@@ -32,7 +32,7 @@ export function CopyBlock({
       {spoken ? (
         <p className="min-w-0 flex-1 py-0.5 text-lg leading-relaxed">{text}</p>
       ) : (
-        <pre className="min-w-0 flex-1 py-1 font-mono text-[0.95rem] leading-relaxed break-words whitespace-pre-wrap">
+        <pre className="min-w-0 flex-1 py-1 font-mono text-[0.95rem] leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap">
           {text}
         </pre>
       )}

@@ -73,12 +73,31 @@ def find_supporting_evidence(
     )
 
 
+def find_options_for_a_symptom(
+    symptom: Annotated[str, Field(max_length=300, description="In your own words")],
+    postal_code: Annotated[str, Field(max_length=10, description="ZIP code, to find stores")] = "",
+) -> str:
+    """See which products without a prescription are labeled for a symptom, and their warnings."""
+    stores = (
+        f" Then use find_nearby_stores for ZIP code {postal_code} and list the closest stores."
+        if postal_code
+        else ""
+    )
+    return (
+        "Use find_otc_options for the symptom below and follow its guidance. If it lists products, "
+        "show the danger signs first, then for each product who should not use it and who should "
+        f"ask a doctor first. Do not recommend one or give a dose.{stores}"
+        f"\n\nSymptom: {symptom}" + RULES
+    )
+
+
 PROMPTS: dict[str, Callable[..., str]] = {
     "Summarize a drug label": summarize_drug_label,
     "Compare two medications": compare_medication_documentation,
     "Explain label changes": explain_label_changes,
     "Review safety warnings": review_safety_warnings,
     "Find supporting evidence": find_supporting_evidence,
+    "Find products for a symptom": find_options_for_a_symptom,
 }
 
 

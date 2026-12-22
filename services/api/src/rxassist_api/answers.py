@@ -47,6 +47,10 @@ class CitationItem(BaseModel):
 
 class StatementItem(BaseModel):
     text: str
+    ingredients: list[str] = Field(
+        description="Set if this is about one of several products for a symptom"
+    )
+    brand: str | None = Field(description="A well-known product with the same ingredients")
     citations: list[CitationItem]
 
 
@@ -121,6 +125,8 @@ def _present(answer: Answer) -> AnswerEvent:
         statements=[
             StatementItem(
                 text=statement.text,
+                ingredients=statement.ingredients,
+                brand=statement.brand,
                 citations=[
                     CitationItem(
                         source=numbers[citation.passage],

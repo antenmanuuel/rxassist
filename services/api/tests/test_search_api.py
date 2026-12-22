@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 
 from rxassist_api.main import create_app
 from rxassist_core.config import get_settings
-from rxassist_core.models import Label, LabelVersion, Medication, Product, Section
+from rxassist_core.models import Label, LabelCategory, LabelVersion, Medication, Product, Section
 from rxassist_core.retrieval.embedding import EMBEDDING_DIMENSIONS
 from rxassist_core.retrieval.indexing import index_labels, index_version
 from rxassist_core.retrieval.local_model import ModelNotAvailableError
@@ -52,6 +52,7 @@ def app(database: str) -> Iterator[TestClient]:
                 LabelVersion(
                     label=Label(set_id=UUID(int=1)),
                     version=3,
+                    category=LabelCategory.PRESCRIPTION,
                     title="Alpha",
                     manufacturer="Example Labs",
                     effective_date=date(2026, 1, 1),
@@ -105,6 +106,7 @@ def test_a_result_says_exactly_where_it_comes_from(app: TestClient, method: str)
     assert item == {
         "set_id": str(UUID(int=1)),
         "version": 3,
+        "category": "prescription",
         "label_title": "Alpha",
         "manufacturer": "Example Labs",
         "section_position": 2,

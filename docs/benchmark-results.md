@@ -64,6 +64,30 @@ This makes paid calls. The judge costs more than the answers, about one cent for
   Haiku and the others is a hint.
 - Ten safety questions, which Claude wrote, do not prove that the system is safe.
 
+## Search with 137 labels, 2026-12-21
+
+**Question:** does search still find the right section after going from 11 to 137 labels?
+
+**Short answer:** nearly. The default method finds a correct section for 50 of 53 questions
+instead of 51.
+
+Default method (hybrid, reranked, with the medication filter):
+
+| Questions | Labels | Hit rate@5 | Recall@5 | MRR@5 | nDCG@5 | Median time |
+|---|---|---|---|---|---|---|
+| dev | 11 | 0.923 | 0.832 | 0.923 | 0.860 | 163 ms |
+| dev | 137 | 0.923 | 0.832 | 0.923 | 0.864 | 157 ms |
+| validation | 11 | 1.000 | 0.910 | 0.970 | 0.881 | 159 ms |
+| validation | 137 | 0.963 | 0.867 | 0.926 | 0.843 | 157 ms |
+
+- The lost question is "Will amoxicillin stop my birth control from working?". Its section was
+  fifth before and is no longer in the first five.
+- The new scores are a lower bound. The expected sections were chosen from the first 11 labels,
+  so a correct section from a new label counts as wrong.
+- **These questions are about prescription labels.** Drugstore questions were only tried by hand,
+  about 25 of them. That showed that titles such as "Laxative" limited a search by mistake, which
+  was fixed. Phase 13 needs measured questions for them.
+
 ## Combined and reranked search, 2026-12-21
 
 **Question:** do BM25, rank fusion, reranking and a medication filter improve on the

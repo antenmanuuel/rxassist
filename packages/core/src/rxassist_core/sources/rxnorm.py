@@ -1,6 +1,7 @@
 """RxNorm API: https://lhncbc.nlm.nih.gov/RxNav/APIs/RxNormAPIs.html"""
 
-from dataclasses import dataclass
+import re
+from dataclasses import dataclass, replace
 from typing import Literal
 
 from pydantic import BaseModel, Field, ValidationError
@@ -43,6 +44,8 @@ class _RelatedResponse(BaseModel):
 class Ingredient:
     rxcui: str
     name: str
+    # Set only by ingredient_for_unii.
+    brand_names: tuple[str, ...] = ()
 
 
 class RxNorm:
@@ -89,15 +92,36 @@ class RxNorm:
         try:
             ids = await self._ids({"idtype": "UNII_CODE", "id": unii})
             ingredients = await self._ingredients(ids[0]) if ids else []
+            if len(ingredients) != 1:
+                return None
+            brand_names = await self._brand_names(ingredients[0].rxcui)
         except ValidationError as error:
             raise SourceError(f"Unexpected RxNorm response for {unii}") from error
-        return ingredients[0] if len(ingredients) == 1 else None
+        return replace(ingredients[0], brand_names=brand_names)
+
+    async def _brand_names(self, rxcui: str) -> tuple[str, ...]:
+        """Brands that contain this ingredient alone.
+
+        Percocet also contains oxycodone. Someone who asks about it must not be shown a
+        label for acetaminophen only.
+        """
+        drugs = await self._related(rxcui, "SBD")
+        # Such as "sertraline 50 MG Oral Tablet [Zoloft]", with " / " between ingredients.
+        found = {
+            match[1]
+            for drug in drugs
+            if " / " not in drug.name and (match := re.search(r"\[([^\]]+)\]$", drug.name))
+        }
+        return tuple(sorted(found))
 
     async def _ids(self, params: dict[str, str]) -> list[str]:
         body = await self._http.get(f"{API}/rxcui.json", params)
         return _IdResponse.model_validate_json(body).id_group.rxnorm_ids
 
     async def _ingredients(self, rxcui: str) -> list[Ingredient]:
-        body = await self._http.get(f"{API}/rxcui/{rxcui}/related.json", {"tty": "IN"})
+        return [Ingredient(item.rxcui, item.name) for item in await self._related(rxcui, "IN")]
+
+    async def _related(self, rxcui: str, kind: str) -> list[_Concept]:
+        body = await self._http.get(f"{API}/rxcui/{rxcui}/related.json", {"tty": kind})
         groups = _RelatedResponse.model_validate_json(body).related.groups
-        return [Ingredient(item.rxcui, item.name) for group in groups for item in group.concepts]
+        return [item for group in groups for item in group.concepts]

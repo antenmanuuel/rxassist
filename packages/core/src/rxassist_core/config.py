@@ -32,7 +32,8 @@ class Settings(BaseSettings):
 
     # Without a key, everything works except written answers.
     anthropic_api_key: SecretStr | None = None
-    answer_model: str = "claude-opus-5-6"
+    # Same measured quality as Opus 5.6 on our questions, at half the price (decision 8).
+    answer_model: str = "claude-sonnet-5-6"
     answer_effort: Literal["low", "medium", "high"] = "low"
     # Includes thinking. Also the most that one answer can cost.
     answer_max_tokens: int = Field(default=8000, ge=1024, le=32000)

@@ -137,3 +137,98 @@ Built on Monday, December 21, from 13:53. Commits are dated January 7 and 8. No 
 - Checked the new pages in Chrome at 1440 and 390 pixels wide: no console errors or sideways
   scrolling
 - Checks: 188 Python and 49 frontend tests passed; lint, types and production build clean
+
+### Over-the-counter medicines, symptoms and stores
+
+Built on Monday, December 21, in the afternoon, at the user's request. Commits are dated January 8
+and 11. No paid calls.
+
+- Added 126 labels: name brands, store brands and low-cost generics. Loading all 137 current labels
+  again took 70 seconds, most of it deliberate waiting
+- Found while checking the loaded data: ingredients named "calcium ion", a trazodone file with no
+  text except its package, and product names without a space ("ImodiumA-D"). All were fixed
+- Found with typical drugstore questions: titles such as "Laxative" and "Equate" limited the search
+  by mistake, and a question about Robitussin and sertraline left out Robitussin
+- Search finds a correct section for 50 of 53 questions, 51 before
+- Added products for a symptom, emergency messages and links to stores
+- Walgreens and Google Maps links opened correctly in Chrome. CVS and Walmart blocked the automated
+  browser, so those two are not verified
+- Checks: 222 Python and 55 frontend tests passed; lint, types and production build clean
+
+### Assistant for symptoms, nearby stores and landing page
+
+- The AI assistant was hidden for symptom questions. It is back, and explains the listed labels. One
+  real answer to "I have a headache what to do?" had 5 statements, none removed, and named no
+  product as better. It took 10 seconds and cost $0.061
+- An automated security review found that this prompt had no size limit. It is now limited to
+  20,000 characters of label text, and an answer that hits the limit is marked as partial. The six
+  symptoms on the landing page need at most 8,841
+- `rxassist-stores` loaded 19,750 stores in 6 seconds. Finding the closest took 0.08 seconds
+- In Chrome with a location in central Chicago, the page showed the three closest stores. With the
+  location refused, it explained what to do
+- The landing page now starts with symptoms and shows the features added since it was built
+- Checks: 230 Python and 57 frontend tests passed; lint, types and production build clean
+
+### Clearer answers for a symptom
+
+- The user reported that the headache answer was hard to use. It named 3 of the 6 products in five
+  long paragraphs
+- Now it has one opening sentence, one entry for each product and one line about when to stop. The
+  final version covered 6 of 6, with no statement removed, in 15 seconds for $0.078 (one run)
+- Checks: 231 Python and 58 frontend tests passed; lint, types and production build clean
+
+### Missing warnings, and symptoms over MCP
+
+- The user asked about a heartburn answer. Its statements were right, but allergy alerts and the
+  Reye's syndrome warning were never sent to Claude or shown in the product list, and Claude had left
+  out chest pain. All are shown now
+- One real answer each for headache, heartburn and allergies: 27 statements, none removed, every
+  product covered. 18, 26 and 30 seconds; $0.076, $0.107 and $0.137, run at the same time
+- New MCP tools for symptoms and stores, and a prompt. Tried with a real client over STDIO; no
+  assistant conversation was tested
+- Checks: 244 Python and 58 frontend tests passed; lint, types and production build clean
+
+### Connect page with examples
+
+- The user asked for examples, all commands and something visual on `/connect`
+- It now shows three requests step by step, all 11 tools with inputs and a real call, the six
+  prompts as Claude Code commands, the five resources and the commands to manage the connection
+- The calls were recorded from the server with `scripts/capture_mcp_examples.py`. A test keeps the
+  file in step with the server. The prompt and resource forms come from the Claude Code docs and
+  were not tried in a conversation
+- Checks: 245 Python and 59 frontend tests passed; lint, types and production build clean
+
+### Readable MCP results
+
+- The user asked for readable output when a tool runs. Results were JSON. Now every tool returns
+  text with headings and lists, and the same data as structured content for programs
+- The connect page shows that text first, and the JSON behind a click
+- Checks: 247 Python and 59 frontend tests passed; lint, types and production build clean
+
+### Sonnet as the default model
+
+- The user chose Sonnet 5.6 for written answers. In the earlier comparison of 70 questions it had
+  the same measured quality as Opus 5.6 at half the price ($0.012 against $0.025 an answer)
+- One real answer to "What can I buy for heartburn?": all 5 products, the danger signs and the
+  Reye's syndrome warning, nothing removed, in 16 seconds for $0.040. Opus took 26 seconds and
+  cost $0.107 for the same question
+- The judge in `rxassist-evaluate` stays Opus 5.6, so that earlier results stay comparable
+
+### Phase 8 design
+
+- Wrote decision 13, proposed: a LangGraph workflow, mostly plain code, with parallel searches,
+  one refinement, one rewrite and hard limits. It replaces the fixed steps only if it measures
+  better on the development and validation questions
+- Checked LangGraph 1.3.5 on PyPI and its docs for `Send`, custom streaming and recursion limits.
+  Not installed yet
+
+### Fixes after the Phase 8 design (evening of 2026-12-21, at the user's request)
+
+- "What can I buy for gas?" found nothing: "gas" was only recognized as "gas pain" or "gassy".
+  It now is on its own, but not in "gas station" or "gas leak"
+- Readers who do not share their location can enter a ZIP code. The API takes either; an unknown
+  ZIP code gets a clear message. The controls stay above the results, so another place can be
+  tried
+- Gas-X showed as dimethicone. Its own label codes the ingredient that way; left as it is
+- Checks: symptom and store tests, 61 frontend tests, types and lint passed; ZIP search tried in
+  a browser at 1440 and 390 pixels with no sideways scroll and no console errors

@@ -1,21 +1,26 @@
 """The tools an assistant can call. All of them only read."""
 
+import inspect
 from collections.abc import Awaitable, Callable
+from functools import wraps
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from mcp.server.mcpserver import Context, MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
-from mcp.types import ToolAnnotations
-from pydantic import AfterValidator, Field, StringConstraints
+from mcp.types import CallToolResult, TextContent, ToolAnnotations
+from pydantic import AfterValidator, BaseModel, Field, StringConstraints
 
 from rxassist_core import catalog
 from rxassist_core.quotes import MIN_QUOTE_CHARACTERS
 from rxassist_core.retrieval.search import SearchMethod
+from rxassist_core.stores import find_postal_code, nearest_stores
+from rxassist_core.symptoms import Need, suggest
 from rxassist_mcp import labels
 from rxassist_mcp.context import App, app_from
 from rxassist_mcp.guard import Guard
 from rxassist_mcp.labels import Topic
+from rxassist_mcp.render import render
 from rxassist_mcp.results import (
     CitationCheck,
     LabelComparison,
@@ -23,12 +28,38 @@ from rxassist_mcp.results import (
     LabelOutline,
     LabelSection,
     MedicationMatches,
+    NearbyStores,
+    OtcOptions,
     PassageItem,
     ResolvedIngredient,
     ResolvedMedication,
     SearchResults,
     SourceMetadata,
+    StoreItem,
 )
+
+GUIDANCE = {
+    Need.EMERGENCY: (
+        "This may be an emergency. Tell the person to call 911 now, or Poison Control at "
+        "1-800-222-1222 if someone took too much of something. Do not discuss products."
+    ),
+    Need.CRISIS: (
+        "Tell the person that they can call or text 988 now, day and night, or 911 if they are in "
+        "danger. Do not discuss products."
+    ),
+    Need.ASK_FIRST: (
+        "Common products may not be safe for a child, during pregnancy or with some health "
+        "conditions, so none are listed. Tell the person to ask a pharmacist or doctor first."
+    ),
+    Need.OPTIONS: (
+        "Tell the person to talk to a doctor or pharmacist before taking any of these, and to see "
+        "a doctor first with any of the danger signs. Do not choose a product or give a dose."
+    ),
+    Need.NOTHING: (
+        "No known symptom, no product for it, or the question names a medication. Use "
+        "search_drug_documentation instead."
+    ),
+}
 
 # Largest value PostgreSQL accepts for these columns.
 MAX_INTEGER = 2**31 - 1
@@ -132,6 +163,7 @@ async def search_drug_documentation(
                 source_id=labels.source_id(passage.set_id, passage.version),
                 set_id=passage.set_id,
                 version=passage.version,
+                category=passage.category,
                 label_title=passage.label_title,
                 manufacturer=passage.manufacturer,
                 section_position=passage.section_position,
@@ -216,7 +248,64 @@ async def get_source_metadata(
         return await labels.describe_source(session, found)
 
 
+async def find_otc_options(
+    context: Context[App],
+    question: Annotated[
+        str, _text(1, 300), CLEAN, Field(description="A symptom, in the person's own words")
+    ],
+) -> OtcOptions:
+    """List products sold without a prescription whose own label names a symptom.
+
+    Use this first when someone describes a symptom or asks what to buy for it. Pass on their own
+    words, including age, pregnancy, conditions and how bad it is, because fixed rules look for
+    signs that they need help instead of a product. Follow the guidance in the result.
+    """
+    async with app_from(context).session() as session:
+        found = await suggest(session, question)
+    return OtcOptions.model_validate(
+        {
+            "need": found.need,
+            "guidance": GUIDANCE[found.need],
+            "symptoms": found.symptoms,
+            "danger_signs": found.danger_signs,
+            "options": found.options,
+        }
+    )
+
+
+async def find_nearby_stores(
+    context: Context[App],
+    postal_code: Annotated[
+        str, StringConstraints(pattern=r"^[0-9]{5}$"), Field(description="US ZIP code, 5 digits")
+    ],
+    pharmacies_only: Annotated[
+        bool, Field(description="Set this for a prescription or a question for a pharmacist")
+    ] = False,
+) -> NearbyStores:
+    """Find the closest CVS, Walgreens and Walmart stores to a ZIP code.
+
+    Ask the person for their ZIP code, and do not guess it. Does not know what is in stock.
+    """
+    async with app_from(context).session() as session:
+        place = await find_postal_code(session, postal_code)
+        if place is None:
+            raise labels.NotStoredError(f"No stores are known near ZIP code {postal_code}")
+        stores = await nearest_stores(session, *place, per_chain=2, within=50)
+    return NearbyStores(
+        stores=[
+            StoreItem.model_validate(store)
+            for store in stores
+            # The source does not say which Walmart stores have a pharmacy.
+            if not (pharmacies_only and store.chain == "Walmart")
+        ],
+        note="Stock is unknown and the list can be out of date. Suggest calling or checking the "
+        "store's website first.",
+    )
+
+
 TOOLS: dict[str, Callable[..., Awaitable[Any]]] = {
+    "Find products for a symptom": find_otc_options,
+    "Find nearby stores": find_nearby_stores,
     "Search medications": search_medications,
     "Resolve a medication name": resolve_medication,
     "Get a drug label": get_drug_label,
@@ -229,6 +318,27 @@ TOOLS: dict[str, Callable[..., Awaitable[Any]]] = {
 }
 
 
+def readable[**P](
+    tool: Callable[P, Awaitable[BaseModel]],
+) -> Callable[P, Awaitable[CallToolResult]]:
+    """Send the result as readable text, and as structured data that follows the same schema."""
+    signature = inspect.signature(tool, eval_str=True)
+
+    @wraps(tool)
+    async def call(*args: P.args, **kwargs: P.kwargs) -> CallToolResult:
+        result = await tool(*args, **kwargs)
+        return CallToolResult(
+            content=[TextContent(type="text", text=render(result))],
+            structured_content=result.model_dump(mode="json"),
+        )
+
+    # The SDK reads the schema of the structured data from this annotation.
+    call.__signature__ = signature.replace(  # type: ignore[attr-defined]
+        return_annotation=Annotated[CallToolResult, signature.return_annotation]
+    )
+    return call
+
+
 def add_tools(server: MCPServer[App], guard: Guard) -> None:
     for title, tool in TOOLS.items():
         annotations = ToolAnnotations(
@@ -239,4 +349,4 @@ def add_tools(server: MCPServer[App], guard: Guard) -> None:
             # Only this one reaches beyond the stored labels.
             open_world_hint=tool is resolve_medication,
         )
-        server.tool(title=title, annotations=annotations)(guard.protect(tool, ToolError))
+        server.tool(title=title, annotations=annotations)(guard.protect(readable(tool), ToolError))

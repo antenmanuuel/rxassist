@@ -67,6 +67,8 @@ def test_progress_comes_first_and_only_checked_statements_are_sent(database: str
     assert answer["statements"] == [
         {
             "text": "It is rare.",
+            "ingredients": [],
+            "brand": None,
             "citations": [
                 {"source": 1, "quote": "A rash is rare.", "start_offset": 0, "end_offset": 15}
             ],

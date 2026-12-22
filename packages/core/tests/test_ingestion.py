@@ -35,6 +35,9 @@ class FakeSources:
 
     def __init__(self) -> None:
         self.versions = {3: VERSION_3}
+        self.brand = "Examplex"
+        # The salt is unknown to RxNorm at first, so its moiety is used.
+        self.ingredients = dict(INGREDIENTS)
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
         path, params = request.url.path, request.url.params
@@ -51,12 +54,13 @@ class FakeSources:
                 files.writestr("label.xml", self.versions[int(params["version"])])
             return httpx.Response(200, content=archive.getvalue())
         if path.endswith("/rxcui.json"):
-            return httpx.Response(
-                200, json={"idGroup": {"rxnormId": [INGREDIENTS[params["id"]][0]]}}
-            )
+            known = self.ingredients.get(params["id"])
+            return httpx.Response(200, json={"idGroup": {"rxnormId": [known[0]] if known else []}})
         rxcui = path.split("/")[-2]
-        name = dict(INGREDIENTS.values())[rxcui]
-        concept = {"rxcui": rxcui, "name": name, "tty": "IN"}
+        name = dict(self.ingredients.values())[rxcui]
+        concept = {"rxcui": rxcui, "name": name, "tty": params["tty"]}
+        if params["tty"] == "SBD":
+            concept["name"] = f"{name} 5 MG Oral Tablet [{self.brand}]"
         return httpx.Response(
             200, json={"relatedGroup": {"conceptGroup": [{"conceptProperties": [concept]}]}}
         )
@@ -197,3 +201,31 @@ def test_seed_file_allows_comments_and_repeats(tmp_path: Path) -> None:
     file = tmp_path / "labels.txt"
     file.write_text(f"# examples\n\n{SET_ID}  # one\n{SET_ID}\n{MISSING_SET_ID}\n")
     assert read_set_ids(file) == [SET_ID, MISSING_SET_ID]
+
+
+@pytest.mark.integration
+def test_brand_names_are_refreshed_without_a_new_label(database: str, sources: FakeSources) -> None:
+    async def use(ingestor: LabelIngestor, session: AsyncSession) -> set[str]:
+        await ingestor.ingest_version(SET_ID)
+        found = await session.scalars(select(Medication.brand_names))
+        return {brand for brands in found for brand in brands}
+
+    assert run(database, sources, use) == {"Examplex"}
+    sources.brand = "Newbrand"
+    assert run(database, sources, use) == {"Newbrand"}
+
+
+@pytest.mark.integration
+def test_the_listed_substance_wins_over_its_moiety_also_for_a_stored_label(
+    database: str, sources: FakeSources
+) -> None:
+    async def use(ingestor: LabelIngestor, session: AsyncSession) -> list[set[str]]:
+        await ingestor.ingest_version(SET_ID)
+        products = await session.scalars(
+            select(Product).order_by(Product.position).options(selectinload(Product.medications))
+        )
+        return [{medication.name for medication in product.medications} for product in products]
+
+    assert run(database, sources, use) == [{"examplamine", "testazide"}, {"examplamine"}]
+    sources.ingredients["SALT000001"] = ("103", "examplamine salt")
+    assert run(database, sources, use) == [{"examplamine salt", "testazide"}, {"examplamine"}]

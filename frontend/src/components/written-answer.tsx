@@ -13,6 +13,7 @@ import {
   type Statement,
   toPlainText,
 } from "@/lib/answers";
+import { nameIngredients } from "@/lib/format";
 
 const stages: { value: Stage; name: string }[] = [
   { value: "searching", name: "Finding the passages" },
@@ -89,11 +90,11 @@ export function WrittenAnswer({
         <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-5">
           <div>
             <h2 className="text-2xl font-extrabold tracking-[-0.02em] sm:text-3xl">
-              Get it in plain words
+              Ask the AI assistant
             </h2>
             <p className="mt-2 max-w-xl text-lg text-muted">
-              Claude writes a short answer from these labels, and every sentence
-              shows the label text behind it.
+              Claude explains what these labels say in plain words, and shows
+              the label text behind every sentence.
             </p>
           </div>
           <Button onClick={write}>Write an answer</Button>
@@ -233,9 +234,28 @@ function CitedStatement({
   const [open, setOpen] = useState<number | null>(null);
   const numbers = [...new Set(statement.citations.map(({ source }) => source))];
   const source = sources.find(({ number }) => number === open);
+  const about = statement.ingredients.length
+    ? sources.find(({ number }) => number === numbers[0])
+    : undefined;
   return (
     <>
-      <p className="text-xl leading-relaxed font-medium sm:text-2xl sm:leading-relaxed">
+      {about && (
+        <h3 className="mb-1 text-xl font-extrabold tracking-[-0.02em] sm:text-2xl">
+          {nameIngredients(statement.ingredients)}{" "}
+          <span className="text-lg font-normal tracking-normal text-muted">
+            {statement.brand
+              ? `such as ${statement.brand}. From the ${about.label_title} label`
+              : `${about.label_title} label`}
+          </span>
+        </h3>
+      )}
+      <p
+        className={
+          about
+            ? "text-lg leading-relaxed sm:text-xl sm:leading-relaxed"
+            : "text-xl leading-relaxed font-medium sm:text-2xl sm:leading-relaxed"
+        }
+      >
         {statement.text}{" "}
         {numbers.map((number) => (
           <button
@@ -244,7 +264,7 @@ function CitedStatement({
             aria-expanded={open === number}
             aria-label={`Source ${number}`}
             onClick={() => setOpen(open === number ? null : number)}
-            className="mr-1.5 inline-grid size-8 cursor-pointer place-items-center rounded-full bg-page align-middle text-base font-bold text-accent hover:bg-accent hover:text-on-accent aria-expanded:bg-accent aria-expanded:text-on-accent"
+            className="mr-1.5 inline-grid size-8 cursor-pointer place-items-center rounded-full bg-page align-middle text-base font-bold text-accent select-none hover:bg-accent hover:text-on-accent aria-expanded:bg-accent aria-expanded:text-on-accent"
           >
             {number}
           </button>
@@ -284,9 +304,16 @@ function CitedStatement({
 }
 
 function Notices({ answer }: { answer: Answer }) {
+  const byProduct = answer.statements.some(
+    ({ ingredients }) => ingredients.length > 0,
+  );
   const notices = [
     !answer.fully_answered &&
-      "The labels found here cover only part of the question.",
+      (byProduct
+        ? "This answer leaves out some of the products or a part of the question."
+        : "The labels found here cover only part of the question."),
+    byProduct &&
+      "These are not all the warnings. Read the whole label before you use a product.",
     answer.removed === 1 &&
       "One sentence was left out because it failed the check against the labels.",
     answer.removed > 1 &&

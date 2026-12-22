@@ -36,3 +36,9 @@ function listStrengths(strengths: Set<string>): string {
 function sentenceCase(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1).toLowerCase();
 }
+
+/** "Acetaminophen, aspirin, and caffeine" */
+export function nameIngredients(ingredients: string[]): string {
+  const text = new Intl.ListFormat("en").format(ingredients);
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}

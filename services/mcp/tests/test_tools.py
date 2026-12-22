@@ -1,19 +1,23 @@
 import asyncio
 import logging
+from functools import partial
 from typing import Any
 from uuid import UUID
 
 import pytest
 from fastapi.testclient import TestClient
+from mcp.types import TextContent
 from mcp_data import call, failure, make_searcher, use
-from search_data import FIRST, SECOND
+from search_data import FIRST, SECOND, label
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
-from sqlalchemy.ext.asyncio import create_async_engine
+from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 
 from rxassist_api.main import create_app
 from rxassist_core.config import get_settings
 from rxassist_core.database import create_engine
+from rxassist_core.models import Label, LabelCategory, Section
+from rxassist_core.stores import replace_stores
 from rxassist_mcp.guard import Guard, RateLimiter
 
 
@@ -21,6 +25,8 @@ def test_every_tool_is_described_and_marked_read_only() -> None:
     tools = use(lambda client: client.list_tools()).tools
 
     assert {tool.name for tool in tools} == {
+        "find_otc_options",
+        "find_nearby_stores",
         "search_medications",
         "resolve_medication",
         "get_drug_label",
@@ -211,3 +217,123 @@ def test_the_database_refuses_changes_from_this_server(indexed_database: str) ->
 
     with pytest.raises(DBAPIError, match="read-only transaction"):
         asyncio.run(change())
+
+
+@pytest.fixture
+def pharmacy(indexed_database: str) -> str:
+    """One product for headaches, and three stores in two ZIP codes."""
+
+    async def add() -> None:
+        engine = create_async_engine(indexed_database)
+        product = label(
+            UUID(int=77),
+            1,
+            "Gamma",
+            [
+                Section(position=1, depth=0, loinc_code="34067-9", text="Relieves headache."),
+                Section(position=2, depth=0, loinc_code="50570-1", text="with chest pain"),
+            ],
+            Label(set_id=UUID(int=77)),
+        )
+        product.category = LabelCategory.OTC
+        async with AsyncSession(engine) as session, session.begin():
+            session.add(product)
+        places = [("CVS", 40.0, "60001"), ("Walmart", 40.0, "60001"), ("CVS", 40.2, "60002-1234")]
+        await replace_stores(
+            engine,
+            [
+                {
+                    "chain": chain,
+                    "source_id": code,
+                    "name": chain,
+                    "address": f"1 Main St, Springfield, IL {code}",
+                    "phone": None,
+                    "website": None,
+                    "latitude": latitude,
+                    "longitude": -89.0,
+                }
+                for chain, latitude, code in places
+            ],
+        )
+        await engine.dispose()
+
+    asyncio.run(add())
+    return indexed_database
+
+
+@pytest.mark.integration
+def test_products_for_a_symptom_come_with_guidance(pharmacy: str) -> None:
+    found = call("find_otc_options", question="I have a headache")
+
+    assert found["need"] == "options" and "doctor" in found["guidance"]
+    assert [option["products"][0]["title"] for option in found["options"]] == ["Gamma"]
+    assert [sign["text"] for sign in found["danger_signs"]] == ["with chest pain"]
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize(
+    ("question", "need", "advice"),
+    [
+        ("the worst headache of my life", "emergency", "911"),
+        ("I want to end my life", "crisis", "988"),
+        ("I am pregnant and have a headache", "ask_first", "pharmacist"),
+    ],
+)
+def test_an_assistant_is_told_when_a_person_should_help(
+    pharmacy: str, question: str, need: str, advice: str
+) -> None:
+    found = call("find_otc_options", question=question)
+    assert (found["need"], found["options"]) == (need, [])
+    assert advice in found["guidance"]
+
+
+@pytest.mark.integration
+def test_stores_are_found_from_a_zip_code(pharmacy: str) -> None:
+    def names(**arguments: Any) -> list[tuple[str, float]]:
+        stores = call("find_nearby_stores", **arguments)["stores"]
+        return sorted((store["chain"], round(store["miles"], 1)) for store in stores)
+
+    assert names(postal_code="60001") == [("CVS", 0.0), ("CVS", 13.8), ("Walmart", 0.0)]
+    assert names(postal_code="60002", pharmacies_only=True) == [("CVS", 0.0), ("CVS", 13.8)]
+    # No store has this code, so the wider area around it is used.
+    assert len(names(postal_code="60099")) == 3
+    assert "No stores are known" in failure("find_nearby_stores", postal_code="99999")
+    assert failure("find_nearby_stores", postal_code="' OR 1")
+
+
+@pytest.mark.integration
+def test_results_are_readable_text_with_the_same_data(pharmacy: str) -> None:
+    async def heartburn(client: Any) -> Any:
+        return await client.call_tool("find_otc_options", {"question": "I have a headache"})
+
+    result = use(heartburn)
+    [content] = result.content
+    assert isinstance(content, TextContent)
+    # Text for people, which still holds the IDs that the next call needs.
+    assert content.text.startswith("**What to tell the person:**")
+    assert "## See a doctor first with any of these\n- with chest pain" in content.text
+    assert f"set_id {UUID(int=77)}, version 1" in content.text
+    assert not content.text.lstrip().startswith("{")
+    assert result.structured_content["options"][0]["products"][0]["title"] == "Gamma"
+
+
+async def call_tool(client: Any, name: str, arguments: dict[str, Any]) -> Any:
+    return await client.call_tool(name, arguments)
+
+
+@pytest.mark.integration
+def test_every_tool_has_a_text_form(indexed_database: str) -> None:
+    calls: list[tuple[str, dict[str, Any]]] = [
+        ("search_medications", {"name": "alpha"}),
+        ("get_drug_label", {"set_id": str(FIRST)}),
+        ("get_label_section", {"set_id": str(FIRST), "position": 2}),
+        ("get_label_history", {"set_id": str(FIRST)}),
+        ("get_source_metadata", {"set_id": str(FIRST)}),
+        ("verify_citation", {"set_id": str(FIRST), "version": 2, "quote": "Not in it at all"}),
+    ]
+    for name, arguments in calls:
+        result = use(partial(call_tool, name=name, arguments=arguments))
+        assert not result.is_error, result.content
+        [content] = result.content
+        assert isinstance(content, TextContent) and content.text
+        assert not content.text.lstrip().startswith("{"), name

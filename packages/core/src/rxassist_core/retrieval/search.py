@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.types import Text
 
 from rxassist_core.catalog import NamedLabel, current_version, named_labels
-from rxassist_core.models import Chunk, Label, LabelVersion, Section
+from rxassist_core.models import Chunk, Label, LabelCategory, LabelVersion, Section
 from rxassist_core.retrieval.embedding import Embedder
 from rxassist_core.retrieval.reranking import Reranker
 from rxassist_core.retrieval.word_index import Candidate, WordIndex, WordSearchUnavailableError
@@ -46,6 +46,7 @@ class IndexNotReadyError(Exception):
 class Passage:
     set_id: UUID
     version: int
+    category: LabelCategory
     label_title: str
     manufacturer: str
     section_position: int
@@ -88,13 +89,29 @@ def fuse(*rankings: Sequence[Candidate]) -> list[Candidate]:
     return sorted(combined, key=lambda item: -item.score)
 
 
+# Combinations and spellings that RxNorm does not list as a brand of one ingredient. They only
+# ever lead to their own labels.
+MORE_BRANDS = ("DayQuil", "Excedrin", "Gas-X", "Neosporin", "NicoDerm", "NyQuil", "Robitussin")
+
+
 def match_medications(question: str, labels: Sequence[NamedLabel]) -> dict[str, set[int]]:
-    """Find medications named in a question, with the IDs of their labels."""
-    words = f" {_words(question)} "
+    """Find medications named in a question, with the IDs of their labels.
+
+    A brand leads to its own labels. Without any, it leads to labels with the same ingredient,
+    because a generic answers a question about Zoloft too. Product titles do not count: many
+    are only a description or a store, such as "Laxative" or "Equate".
+    """
+    asked = f" {_words(question)} "
+    named = [label for label in labels if f" {_words(label.medication)} " in asked]
+    brands = {brand for label in labels for brand in label.brand_names}
+    for brand in {
+        name for item in brands.union(MORE_BRANDS) if f" {(name := _words(item))} " in asked
+    }:
+        own = [label for label in labels if f" {brand} " in f" {_words(label.product)} "]
+        named += own or [label for label in labels if brand in map(_words, label.brand_names)]
     found: dict[str, set[int]] = {}
-    for label in labels:
-        if any(f" {_words(name)} " in words for name in (label.medication, label.product)):
-            found.setdefault(label.medication, set()).add(label.label_id)
+    for label in named:
+        found.setdefault(label.medication, set()).add(label.label_id)
     return found
 
 
@@ -224,6 +241,7 @@ class Searcher:
                 Chunk.id,
                 Label.set_id,
                 LabelVersion.version,
+                LabelVersion.category,
                 LabelVersion.title.label("label_title"),
                 LabelVersion.manufacturer,
                 Section.position.label("section_position"),
@@ -242,6 +260,7 @@ class Searcher:
             Passage(
                 set_id=row.set_id,
                 version=row.version,
+                category=row.category,
                 label_title=row.label_title,
                 manufacturer=row.manufacturer,
                 section_position=row.section_position,

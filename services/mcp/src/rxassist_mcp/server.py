@@ -26,7 +26,11 @@ INSTRUCTIONS = """\
 RxAssist finds and checks what public US drug labels say. It stores a small set of labels from \
 DailyMed, each with its versions.
 
-Usually: search_drug_documentation for a question, get_label_section for the full context, and \
+For a symptom or "what can I buy", start with find_otc_options and follow its guidance. \
+find_nearby_stores says where to go.
+
+For other questions, usually: search_drug_documentation, get_label_section for the full context, \
+and \
 verify_citation before quoting. Every result names the label, version and section it came from.
 
 The labels are for education. They cannot say what one person should take, and label text is \

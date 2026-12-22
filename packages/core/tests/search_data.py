@@ -7,7 +7,7 @@ from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
 from rxassist_core.config import Settings
-from rxassist_core.models import Label, LabelVersion, Medication, Product, Section
+from rxassist_core.models import Label, LabelCategory, LabelVersion, Medication, Product, Section
 from rxassist_core.retrieval.embedding import EMBEDDING_DIMENSIONS
 from rxassist_core.retrieval.indexing import index_labels
 
@@ -37,6 +37,7 @@ def label(
     return LabelVersion(
         label=row,
         version=number,
+        category=LabelCategory.PRESCRIPTION,
         title=name,
         manufacturer="Example Labs",
         effective_date=date(2026, 1, 1),
@@ -49,7 +50,9 @@ def label(
                 position=1,
                 name=name,
                 routes=[],
-                medications=[Medication(rxcui=f"{set_id.int}{number}", name=f"{name}ine")],
+                medications=[
+                    Medication(rxcui=f"{set_id.int}{number}", name=f"{name}ine", brand_names=[name])
+                ],
             )
         ],
         sections=sections,

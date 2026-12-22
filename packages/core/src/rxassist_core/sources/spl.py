@@ -11,7 +11,13 @@ from xml.etree.ElementTree import Element, ParseError
 from defusedxml import DefusedXmlException
 from defusedxml.ElementTree import fromstring
 
+from rxassist_core.models import LabelCategory
+
 NS = "{urn:hl7-org:v3}"
+DOCUMENT_TYPES = {
+    "34391-3": LabelCategory.PRESCRIPTION,
+    "34390-5": LabelCategory.OTC,
+}
 UNII_CODE_SYSTEM = "2.16.840.1.113883.4.9"
 
 # Real labels stay under 20 levels. The limit keeps the recursive code below safe.
@@ -41,9 +47,15 @@ class ParsedSection:
 
 
 @dataclass(frozen=True)
-class ActiveMoiety:
-    unii: str
+class ActiveIngredient:
+    """A substance as it is listed, such as calcium carbonate.
+
+    The moieties are the parts that act in the body, such as calcium ion.
+    """
+
     name: str
+    unii: str | None
+    moiety_uniis: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -54,13 +66,14 @@ class ParsedProduct:
     dosage_form: str | None
     strength: str | None
     routes: tuple[str, ...]
-    active_moieties: tuple[ActiveMoiety, ...]
+    active_ingredients: tuple[ActiveIngredient, ...]
 
 
 @dataclass(frozen=True)
 class ParsedLabel:
     set_id: UUID
     version: int
+    category: LabelCategory
     title: str
     manufacturer: str
     effective_date: date
@@ -81,9 +94,13 @@ def parse_label(xml: bytes) -> ParsedLabel:
         set_id = UUID(_required(root, "setId", "root"))
         version = int(_required(root, "versionNumber", "value"))
         effective_date = _parse_date(_required(root, "effectiveTime", "value"))
+        document_type = _required(root, "code", "code")
     except ValueError as error:
         raise SplParseError(f"Invalid document header: {error}") from error
 
+    category = DOCUMENT_TYPES.get(document_type)
+    if category is None:
+        raise SplParseError(f"Not a prescription or over-the-counter label: {document_type}")
     manufacturer = _text_at(root, "author", "assignedEntity", "representedOrganization", "name")
     products = tuple(_parse_products(root))
     sections = tuple(_parse_sections(root))
@@ -97,6 +114,7 @@ def parse_label(xml: bytes) -> ParsedLabel:
     return ParsedLabel(
         set_id=set_id,
         version=version,
+        category=category,
         # The document title is often a paragraph of boilerplate, so name the products.
         title=", ".join(dict.fromkeys(product.name for product in products)),
         manufacturer=manufacturer,
@@ -160,9 +178,18 @@ def _parse_products(root: Element) -> Iterator[ParsedProduct]:
         )
         # A kit lists its contents as parts, each with its own ingredients.
         for item in list(product.iter(f"{NS}partProduct")) or [product]:
-            name = _text_at(item, "name") or _text_at(product, "name")
+            name = _product_name(item) or _product_name(product)
             if name:
                 yield _parse_product(item, name, routes)
+
+
+def _product_name(item: Element) -> str | None:
+    """Read a name such as <name>Imodium<suffix>A-D</suffix></name>, which has no space."""
+    name = item.find(f"{NS}name")
+    if name is None:
+        return None
+    parts = [_collapse(part) for part in name.itertext()]
+    return re.sub(r" (?=-)", "", " ".join(filter(None, parts))) or None
 
 
 def _parse_product(item: Element, name: str, routes: tuple[str, ...]) -> ParsedProduct:
@@ -181,9 +208,7 @@ def _parse_product(item: Element, name: str, routes: tuple[str, ...]) -> ParsedP
         dosage_form=form.get("displayName") if form is not None else None,
         strength=" / ".join(filter(None, map(_strength, active))) or None,
         routes=routes,
-        active_moieties=tuple(
-            dict.fromkeys(moiety for item in active for moiety in _active_moieties(item))
-        ),
+        active_ingredients=tuple(dict.fromkeys(_active_ingredients(active))),
     )
 
 
@@ -200,13 +225,24 @@ def _strength(ingredient: Element) -> str | None:
     return strength
 
 
-def _active_moieties(ingredient: Element) -> Iterator[ActiveMoiety]:
-    path = _path("ingredientSubstance", "activeMoiety", "activeMoiety")
-    for moiety in ingredient.findall(path):
-        code = moiety.find(f"{NS}code")
-        name = _text_at(moiety, "name")
-        if name and code is not None and code.get("codeSystem") == UNII_CODE_SYSTEM:
-            yield ActiveMoiety(unii=code.get("code", ""), name=name)
+def _active_ingredients(ingredients: list[Element]) -> Iterator[ActiveIngredient]:
+    for ingredient in ingredients:
+        substance = ingredient.find(f"{NS}ingredientSubstance")
+        if substance is None:
+            continue
+        moieties = substance.findall(_path("activeMoiety", "activeMoiety"))
+        yield ActiveIngredient(
+            name=_text_at(substance, "name") or "",
+            unii=_unii(substance),
+            moiety_uniis=tuple(unii for moiety in moieties if (unii := _unii(moiety))),
+        )
+
+
+def _unii(substance: Element) -> str | None:
+    code = substance.find(f"{NS}code")
+    if code is None or code.get("codeSystem") != UNII_CODE_SYSTEM:
+        return None
+    return code.get("code")
 
 
 def _parse_sections(root: Element) -> Iterator[ParsedSection]:
@@ -284,7 +320,8 @@ def _list(element: Element) -> str:
     lines = [_single_line(caption) for caption in element.findall(f"{NS}caption")]
     ordered = element.get("listType") == "ordered"
     for index, item in enumerate(element.findall(f"{NS}item"), start=1):
-        if content := "\n".join(_blocks(item)):
+        # Some labels type a bullet inside a bullet list.
+        if content := "\n".join(_blocks(item)).lstrip("• "):
             marker = f"{index}." if ordered else "•"
             lines.append(f"{marker} " + content.replace("\n", "\n  "))
     return "\n".join(filter(None, lines))

@@ -1,6 +1,6 @@
 import pytest
 
-from rxassist_core.catalog import NamedLabel
+from rxassist_core.catalog import NamedLabel, familiar_brands
 from rxassist_core.retrieval.search import fuse, match_medications
 from rxassist_core.retrieval.word_index import Candidate
 
@@ -26,7 +26,7 @@ def test_one_ranking_keeps_its_order() -> None:
 
 
 LABELS = [
-    NamedLabel(1, "warfarin", "Jantoven"),
+    NamedLabel(1, "warfarin", "Jantoven", ["Jantoven"]),
     NamedLabel(2, "metformin", "Metformin Hydrochloride ER"),
     NamedLabel(3, "metformin", "Metformin Hydrochloride"),
     NamedLabel(4, "iron", "Iron"),
@@ -46,3 +46,39 @@ def test_medications_are_matched_as_whole_words(
     question: str, expected: dict[str, set[int]]
 ) -> None:
     assert match_medications(question, LABELS) == expected
+
+
+STORE = [
+    NamedLabel(1, "acetaminophen", "Tylenol Extra Strength", ["Tylenol", "Panadol"]),
+    NamedLabel(2, "acetaminophen", "Equate Pain Reliever", ["Tylenol", "Panadol"]),
+    NamedLabel(3, "sertraline", "Sertraline", ["Zoloft"]),
+    NamedLabel(4, "doxylamine", "Vicks NyQuil Cold and Flu"),
+]
+
+
+@pytest.mark.parametrize(
+    ("question", "expected"),
+    [
+        # Its own label is stored.
+        ("Can I take Tylenol twice?", {"acetaminophen": {1}}),
+        # Only the ingredient is stored.
+        ("Is Panadol safe?", {"acetaminophen": {1, 2}}),
+        ("Zoloft with Tylenol?", {"acetaminophen": {1}, "sertraline": {3}}),
+        ("What about Percocet?", {}),
+        # A combination, which RxNorm does not list for one ingredient.
+        ("NyQuil with Zoloft?", {"doxylamine": {4}, "sertraline": {3}}),
+        # A store or a description is not a medication.
+        ("What is in Equate Pain Reliever?", {}),
+    ],
+)
+def test_brands_lead_to_their_own_label_or_to_the_ingredient(
+    question: str, expected: dict[str, set[int]]
+) -> None:
+    assert match_medications(question, STORE) == expected
+
+
+def test_only_helpful_brands_are_shown() -> None:
+    brands = ["Acephen", "Feverall", "Mapap", "Tylenol"]
+    assert familiar_brands(brands, ["TYLENOL Extra Strength", "Pain relief"]) == ["Tylenol"]
+    assert familiar_brands(brands, ["Pain relief"]) == []
+    assert familiar_brands(["Finjozy", "Zoloft"], ["Sertraline"]) == ["Finjozy", "Zoloft"]

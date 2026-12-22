@@ -8,6 +8,7 @@ import type { Method } from "./search";
 
 const TIMEOUT_MS = 5000;
 
+export type Category = components["schemas"]["LabelCategory"];
 export type MedicationList = components["schemas"]["MedicationList"];
 export type MedicationDetail = components["schemas"]["MedicationDetail"];
 export type LabelDetail = components["schemas"]["LabelDetail"];
@@ -15,6 +16,8 @@ export type Product = components["schemas"]["ProductItem"];
 export type Section = components["schemas"]["SectionItem"];
 export type Passage = components["schemas"]["PassageItem"];
 export type SearchResults = components["schemas"]["SearchResults"];
+export type NearbyStore = components["schemas"]["StoreItem"];
+export type Suggestions = components["schemas"]["SuggestionList"];
 
 type Result<T> = { data?: T; response: Response };
 
@@ -28,8 +31,11 @@ function read<T>({ data, response }: Result<T>): T | null {
 
 const signal = () => AbortSignal.timeout(TIMEOUT_MS);
 
-export async function listMedications(search: string): Promise<MedicationList> {
-  const body = { search: search.slice(0, 100), limit: 100 };
+export async function listMedications(
+  search: string,
+  category?: Category,
+): Promise<MedicationList> {
+  const body = { search: search.slice(0, 100), category, limit: 100 };
   const list = read(
     await api.POST("/api/v1/medications/search", {
       body,
@@ -87,4 +93,30 @@ export async function searchPassages(
   });
   if (!data) throw new Error(`API returned ${response.status}`);
   return data;
+}
+
+export async function suggestProducts(question: string): Promise<Suggestions> {
+  const { data, response } = await api.POST("/api/v1/suggestions", {
+    body: { question },
+    signal: signal(),
+  });
+  if (!data) throw new Error(`API returned ${response.status}`);
+  return data;
+}
+
+/** A place from the browser, or a ZIP code. */
+export type Place =
+  { latitude: number; longitude: number } | { postal_code: string };
+
+/** The closest stores, or null when no store is known near the ZIP code. */
+export async function nearestStores(
+  place: Place,
+): Promise<NearbyStore[] | null> {
+  const { data, response } = await api.POST("/api/v1/stores/nearby", {
+    body: place,
+    signal: signal(),
+  });
+  if (response.status === 404) return null;
+  if (!data) throw new Error(`API returned ${response.status}`);
+  return data.items;
 }

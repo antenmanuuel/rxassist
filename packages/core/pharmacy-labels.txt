@@ -1,0 +1,139 @@
+# DailyMed set IDs of common pharmacy products. Chosen by Claude on 2026-12-21 from public
+# labels: a name brand and one to three store brands for most over-the-counter ingredients,
+# and tablets or capsules of generics that people often pay for without insurance.
+
+# Name brands, over the counter
+1a665e64-9f30-be37-4a83-38789f1f1e89  # advil (ibuprofen) tablet, coated, Haleon Us Holdings Llc
+00ef5b30-71d0-4cb4-84a3-48c67d1cea2a  # aleve (naproxen sodium) tablet, Bayer Healthcare Llc.
+81c1dcbb-28b3-4ad5-9f3d-9ccc16ddd173  # allegra allergy (fexofenadine hydrochloride) tablet, film coated, Chattem, Inc.
+0c6ae05f-760f-34d1-e054-00144ff88e88  # bayer aspirin regimen chewable low dose aspirin orange (aspirin) table, Bayer Healthcare Llc.
+702f9786-7ce9-43e4-921d-e1db09612127  # benadryl (diphenhydramine hydrochloride) tablet, film coated, Kenvue Brands Llc
+660ac9df-f1b1-4c89-94dd-9fae0a013f3c  # claritin (loratadine) tablet, Bayer Healthcare Llc.
+1e27682c-f856-41f1-9935-37540960a4c7  # cortizone 10 itch relief massaging rollerball (hydrocortisone) cream, Chattem, Inc.
+fa6a0969-7427-4b87-bc04-a2792665c218  # dramamine less drowsy (meclizine hydrochloride) tablet, Medtech Products Inc.
+919375cd-7646-4958-9e2b-cec2e1b2bd49  # dulcolax laxative (bisacodyl) capsule, liquid filled, Chattem, Inc.
+2c8df1c7-7864-48df-939c-d9ae22e0f52c  # excedrin extra strength and excedrin tension headache (acetaminophen, , Haleon Us Hold
+b6134ba0-b70a-4eac-9a82-cef64b242c1d  # flonase allergy relief (fluticasone propionate) spray, metered, Haleon Us Holdings Llc
+24b777e5-f0b5-400d-8ca9-ae0c04b8503b  # gas-x ultimate strength softgels (simethicone) capsule, liquid filled, Haleon Us Holdings Llc
+01da76d0-1979-4c45-9d39-c72ae4e4ffe2  # imodium a-d (loperamide hydrochloride) tablet, film coated, Kenvue Brands Llc
+da948ef3-3709-4bfc-9d17-f6f1ea325343  # lotrimin (clotrimazole) cream, Bayer Healthcare Llc
+ccaecec5-5348-4b24-9190-5464c50f6d80  # mens rogaine extra strength unscented (minoxidil) solution, Kenvue Brands Llc
+d69ce3d4-7ca4-4fe3-b49e-6655e48d6963  # miralax (polyethylene glycol 3350) powder, for solution, Bayer Healthcare Llc.
+674f2e66-e7e3-40ff-aa21-adaf5d55dcda  # monistat 3 (miconazole nitrate) kit, Insight Pharmaceuticals Llc
+70987d06-d206-445f-bd0d-5e1345b8465c  # mucinex dm (guaifenesin and dextromethorphan hydrobromide) tablet, ext, Reckitt Benckiser Llc
+47f5323c-ee3a-400d-b133-31d9c286fafd  # mucinex maximum strength (guaifenesin) tablet, extended release, Reckitt Benckiser Llc
+a0ebc83d-2892-40de-bc0a-775ce90b30db  # narcan (naloxone hydrochloride nasal) spray, Emergent Devices Inc.
+f4545718-8643-a340-e053-2995a90a0079  # neosporin plus pain relief clubtray (bacitracin zinc, neomycin sulfate
+61f67858-ba2f-449b-8b30-c15cdaf49222  # nexium 24hr (esomeprazole magnesium) tablet, Haleon Us Holdings Llc
+93b2d1b9-83c1-40b5-b6af-90c38c8d6cef  # nicoderm cq (nicotine) patch, extended release, Haleon Us Holdings Llc
+35438b53-2760-bcfe-e063-6394a90a65c0  # nicorette cherry peppermint (nicotine polacrilex) lozenge, Haleon Us Holdings Llc
+5a1b4133-0eac-2f8f-e063-6394a90af8f6  # orajel 4x medicated toothache and gum (benzalkonium chloride, benzocai, Church & Dwight C
+1c7d2342-ba1c-4244-9814-d92a05725d4e  # pataday once daily relief (olopatadine hydrochloride) solution, Alcon Laboratories, Inc.
+54f4086f-e443-4e7e-8c7e-94e152e1c256  # pepcid ac original strength (famotidine) tablet, film coated, Kenvue Brands Llc
+06fce961-5e57-b640-e063-6394a90a9e8a  # pepto bismol chewables (bismuth subsalicylate) tablet, chewable, Procter & Gamble Manufactura S De Rl De Cv
+fcc7ba8e-ad54-4efe-87e4-5eb0fbf4f064  # plan b one-step (levonorgestrel) tablet, A-S Medication Solutions
+37291cab-e350-d8e3-e063-6294a90a9cb1  # prilosec otc (omeprazole magnesium) tablet, delayed release, The Procter & Gamble Manufacturing Company
+44feee2f-25bc-48d4-8e13-db1d9daaaa90  # robitussin maximum strength nighttime cough dm (dextromethorphan hydro, Haleon Us
+c05d7e27-6821-468f-b27d-9c0b02a07b0f  # sudafed sinus congestion (pseudoephedrine hydrochloride) tablet, film , Kenvue Brands Llc
+453ceee1-414b-4f4c-8408-eb540a79ca05  # tums chewy bites (calcium carbonate) tablet, chewable, Haleon Us Holdings Llc
+99e45e83-37a3-44df-9a2a-98ba7457a5bb  # tylenol extra strength (acetaminophen) tablet, R J General Corporation
+52392260-a325-95af-e063-6294a90a365d  # tylenol pm extra strength (acetaminophen, diphenhydramine hydrochlorid, Kenvue Brands Llc
+7ae32d74-76a0-47e2-9e5c-812426413c4e  # unisom sleeptabs (doxylamine succinate) tablet, Chattem, Inc.
+32f95ea0-3f39-914b-e063-6294a90a2c61  # vicks dayquil and nyquil vapocool cold and flu, Procter & Gamble
+32819305-9bbd-8843-e063-6294a90a7f2e  # vicks nyquil vapocool cold and flu (acetaminophen, doxylamine succinat
+30a94282-0892-442a-aa10-6525cbd4fe88  # voltaren arthritis pain (diclofenac sodium) gel voltaren arthritis pai, Haleon Us Holdings Llc
+2c1ecee3-c2c1-25a2-e063-6294a90aad54  # zyrtec allergy (cetirizine hydrochloride) tablet, film coated, Kenvue Brands Llc
+
+# CVS, over the counter
+64a1ebe7-af28-4b09-96e8-28fa4dcc52bd  # acetaminophen extra strength (acetaminophen) tablet, film coated, Cvs Pharmacy
+373f5e28-e9e2-4af7-8a27-29b5d8f28b50  # acid reducer (famotidine) tablet, film coated, Cvs Pharmacy
+633fc7e1-5f71-4f9c-8d29-e3f2c4a5755b  # acne spot treatment cream (benzoyl peroxide) cream, Cvs Health
+22f55699-4922-4c05-bdf5-5844c7dd3ee5  # allergy relief (diphenhydramine hcl) tablet, film coated, Cvs Pharmacy
+1a4f4449-a8d3-4c5b-8ba1-21223574545b  # allergy relief (fluticasone propionate) spray, metered, Cvs Woonsocket Prescription Center, Incorporated
+60bc8f05-f35e-45e0-ba3b-c82a87d60f5b  # anti-diarrheal (loperamide hydrochloride) capsule, liquid filled, Cvs Pharmacy, Inc.
+84978746-4ab5-456d-af63-5c86ab0a05f5  # arthritis pain relief (diclofenac sodium) gel, Cvs Woonsocket Prescription Center, Incorporated
+c56e010a-7503-3e1c-e053-2a95a90a2b85  # bisacodyl (bisacodyl) suppository, Cvs Pharmacy
+c0bb2b6e-8187-495e-8eac-2324fae86cf5  # cvs health stomach relief cherry flavor (bismuth subsalicylate) tablet, Cvs Pharmacy,Inc.
+37000f9c-a1a4-4e5a-80c8-c9a1b2490a71  # cvs pharmacy clotrimazole 3 (clotrimazole) cream, Cvs Pharmacy
+624cb49d-48ee-6a92-e063-6394a90a1850  # cvs pink lemonade antacid chews (calcium carbonate) tablet, chewable, Cvs Pharmacy
+273ea95f-3c9c-98e8-e063-6294a90a2135  # docusate sodium softgels 50mg (dye free) (docusate sodium) capsule, li, Cvs Pharmacy
+5219300d-50fd-b6ba-e063-6394a90a1a00  # hives relief (cetirizine tablets) tablet, film coated, Cvs Pharmacy
+10424ad8-74fc-4f5f-e063-6394a90a13bd  # ibuprofen tablet, Cvs
+4e74e322-7f6e-467c-96c0-9b531ddb429b  # loratadine tablet, orally disintegrating, Cvs Pharmacy, Inc
+740a82ec-000a-480e-82bf-1bfb8fd0ff90  # motion sickness (meclizine hcl) tablet, chewable, Cvs Woonsocket Prescription Center, Incorporated
+10429d07-de96-5542-e063-6294a90a7371  # naproxen sodium tablet, Cvs
+6d6e47df-a965-4813-8414-9841ed2f9e0c  # sleep aid (doxylamine succinate) tablet, Cvs Woonsocket Prescription Center, Incorporated
+
+# Walgreens, over the counter
+543f93d1-df14-0bd2-e063-6294a90a4413  # acetaminophen tablet, Walgreens
+50814751-8bee-4768-bf6c-e9da3400090b  # anti-diarrheal (loperamide hydrochloride) capsule, liquid filled, Walgreens
+7ca79361-6608-4eda-ba5b-16c28eb6c019  # clotrimazole cream, Walgreens
+40d0553b-a97a-1315-3fca-8ef38611505e  # diclofenac sodium topical gel 1% (diclofenac sodium topical gel, 1%) g, Walgreens Company
+16756136-e813-8a91-3351-7e759d1b4b94  # fluticasone propionate spray, metered, Walgreens
+fd913bc8-9e1e-3a63-e053-6394a90a34fb  # guaifenesin tablet, Walgreens
+07edb8d0-2fa8-4b40-e063-6294a90a2fe9  # ibuprofen tablet, Walgreens
+c25c3524-3e24-3410-e053-2995a90a73ed  # low dose aspirin (aspirin 81 mg delayed release tablets) tablet, Walgreens
+2112067c-0fbb-400c-9923-b932946e1a12  # maximum strength hydrocortisone cream (hydrocortisone cream) cream, Walgreens
+724554ab-60b8-46c8-96a8-a98242604e3b  # mucus relief dm maximum strength (dextromethorphan hbr and guaifenesin, Walgreens Co
+d933d32c-cb4a-41b2-9563-da74cf2d77e4  # nicotine (nicotine polacrilex) gum, chewing, Walgreens
+b9683a94-fd44-4364-be0e-477ca1a29aba  # omeprazole tablet, delayed release, Walgreens
+cd668027-fb64-4e7d-86a5-2f0261599ae9  # stool softener laxative (docusate sodium and sennosides) tablet, Walgreens
+95d420ea-6337-304f-54c3-0c75be1608e2  # wal-fex (fexofenadine hydrochloride) tablet, Walgreens Company
+f0d3f681-92c4-45d4-9533-656c9e5e2366  # wal-zyr (cetirizine hcl) tablet, Walgreens
+ec19b9b8-b97f-5277-e053-2a95a90a3c1e  # walgreens (salicylic acid) lotion/shampoo, Walgreens
+09cf38c2-0b45-eca1-e063-6294a90a72d8  # walgreens wild berry antacid chews (calcium carbonate) tablet, chewabl, Walgreens
+
+# Walmart (Equate), over the counter
+db815af2-4193-4fd9-a028-4a9d54325ca8  # all day allergy relief (loratadine) tablet, Walmart Inc. (See Also Equate)
+c4909e43-57ba-44bc-a234-a02cc884891c  # all day pain relief (naproxen sodium) tablet, film coated, Walmart Inc.
+967be504-85b1-4e9b-9b08-2b27a43fa0aa  # allergy relief (cetirizine hcl) capsule, liquid filled, Walmart Inc. (See Also Equate)
+4dafd9e4-4258-0528-e063-6394a90ab1a4  # equate (fexofenadine hydrochloride tablets) tablet, Walmart Inc
+09967ac3-0013-c6ea-e063-6294a90a38d4  # equate bismuth stomach relief chew (bismuth subsalicylate) tablet, che, Walmart
+c5c13378-3c08-415f-8ab4-8a18d6300ca8  # equate clearlax (polyethylene glycol 3350) powder, for solution, Walmart Inc.
+f38f8a8f-3292-4fe5-b83f-ffd634196d42  # equate famotidine (famotidine) tablet, film coated, Walmart Inc.
+fd67b4d2-e71d-4145-bf69-437d0aa86cd3  # equate hair regrowth treatment (minoxidil) solution, Walmart Inc.
+1f64555d-f77e-4a83-b222-fdb3ed7d8853  # equate hydrocortisone topical (hydrocortisone) cream, Walmart
+a2cc6dec-388a-46bd-9cbc-1ffb6fd1aea3  # equate mucus-er (guaifenesin) tablet, multilayer, extended release, Walmart Inc.
+30f6d588-ad80-4348-a45f-77337e067bca  # equate nasal (phenylephrine hydrochloride) spray, Walmart Inc.
+6e5ea429-87ec-4c30-98f2-4e051a4675a0  # equate omeprazole (omeprazole) tablet, orally disintegrating, delayed , Walmart Inc.
+9a20273e-a4d1-4c38-9efb-e6347f8dc14e  # equate pain reliever (acetaminophen) tablet, film coated, Walmart Inc.
+c1764aad-1da4-4e4e-b6b0-5a3df1edda85  # euqate nicotine (nicotine polacrilex) lozenge, Walmart Inc.
+2b04d255-a1df-4698-9b5a-ad7a12205e1b  # ibuprofen dye free (ibuprofen) tablet, film coated, Walmart Inc.
+eb541836-af8c-4ac7-9210-37fb06264594  # laxative (sennosides) tablet, film coated, Walmart Inc.
+152c013a-c81c-f8f9-e063-6294a90a9f23  # low dose aspirin (aspirin) tablet, coated, Walmart Inc.
+8010741e-61b2-4c1f-9f0e-21612878fa0e  # nausea relief (meclizine hcl) tablet, Walmart Inc.
+2cf6c9bf-c318-445d-9306-5675b1d424b0  # stool softener laxative extra strength (docusate sodium) capsule, liqu, Walmart Inc. (See Also Equate)
+
+# Low-cost generics, prescription only
+311ca755-c022-4251-97eb-dd9be86a993f  # allopurinol tablet, Aurobindo Pharma Limited
+795c13cd-e9ca-481b-9fa9-2890bdf9dac8  # azithromycin tablet, film coated, Aurobindo Pharma Limited
+ad784c8e-7201-4336-a310-616e3e979ca4  # bupropion hydrochloride sr (bupropion hydrochloride) tablet, film coat, Dr. Reddy'S Laboratori
+05c006d2-44b9-431f-bce2-aff09c043ecb  # buspirone hydrochloride tablet, Aurobindo Pharma Limited
+7cc14b86-0833-4c3c-91f3-7963d7052fd5  # carvedilol tablet, film coated, Aurobindo Pharma Limited
+8e28f049-6110-4473-830f-c494191a7197  # cephalexin capsule, Aurobindo Pharma Limited
+6a935846-3c97-4517-bc4e-2377f673285e  # ciprofloxacin (ciprofloxacin hydrochloride) tablet, film coated, Aurobindo Pharma Limited
+2632b547-2e13-447f-ac85-c774e437d6a8  # citalopram (citalopram hydrobromide) tablet, film coated, Aurobindo Pharma Limited
+edae8df1-caf9-ff72-1304-5ae8b355f8e7  # clopidogrel (clopidogrel bisulfate) tablet, film coated, Apotex Corp.
+575a31fb-04c5-4001-88a7-c33adbacc6a8  # cyclobenzaprine hydrochloride (cyclobenzaprine) tablet, film coated, Cipla Usa Inc.
+bc321932-b600-4659-a499-1853991b4ab9  # doxycycline tablet, film coated, Zydus Pharmaceuticals Usa Inc.
+d5fbc8ce-bd41-4bd0-b413-0dea97e596c3  # escitalopram (escitalopram oxalate) tablet, film coated, Aurobindo Pharma Limited
+6ebf24fd-41cd-4b3c-8176-a1436253ba2d  # fluconazole tablet, Aurobindo Pharma Limited
+45454555-7402-41cb-a452-e6a76e04f387  # fluoxetine (fluoxetine hydrochloride) capsule, Aurobindo Pharma Limited
+a504ee4b-3995-45f2-898c-91116dd81d19  # furosemide tablet, Aurobindo Pharma Limited
+1a619a14-0b63-4cba-80e7-474c9a1c90b9  # gabapentin capsule, Aurobindo Pharma Limited
+84794a52-b717-488c-8533-6425c83d405f  # glipizide tablet, extended release, Aurobindo Pharma Limited
+7e03988e-4bc3-4a68-a69c-dab2d568006a  # hydrochlorothiazide tablet, Teva Pharmaceuticals, Inc.
+31366b4b-dfd6-4fda-babe-2cb3d2c14a2b  # losartan potassium tablet, film coated, Aurobindo Pharma Limited
+d5e12448-1ca1-46a4-8de4-e8b94567e5a8  # meloxicam tablet, Aurobindo Pharma Limited
+eaa9c932-c659-4ef6-bf5a-186545d87320  # methylprednisolone tablet, Zydus Pharmaceuticals Usa Inc.
+1098f26d-8319-4dba-ad66-3df22db2b399  # metoprolol succinate tablet, extended release, Zydus Lifesciences Limited
+ccbbf0d6-efd9-4fdd-9e7b-e3d293062609  # montelukast sodium (montelukast) tablet, Amneal Pharmaceuticals Llc
+cab63f24-8728-4927-aba5-53e8d2e44cdb  # ondansetron tablet, orally disintegrating, Aurobindo Pharma Limited
+f3ded82a-cf0d-4844-944a-75f9f9215ff0  # pantoprazole sodium (pantoprazole) tablet, delayed release, Amneal Pharmaceuticals Llc
+7d9881ec-a105-4bf6-8b2a-39bb13c2bbf7  # pravastatin sodium tablet, Aurobindo Pharma Limited
+03228706-92b9-43c9-8d73-c73aa124c58d  # prednisone tablet, Amneal Pharmaceuticals Ny Llc
+47924917-bbd5-45de-96cb-c7ff9754da97  # rosuvastatin calcium tablet, film coated, Aurobindo Pharma Limited
+4724dbb4-3613-4e6a-948f-a43d34f97f06  # simvastatin tablet, film coated, Aurobindo Pharma Limited
+284b5dac-2b8d-46bf-95fe-80ce03fa178a  # sulfamethoxazole and trimethoprim tablet, Aurobindo Pharma Limited
+8cb27f78-2d5d-4640-b7b5-ed06973c8133  # tamsulosin hydrochloride capsule, Aurobindo Pharma Limited
+1510cf89-a2ec-4ed5-80cb-bae84f9ec0a7  # trazodone hydrochloride tablet, Torrent Pharmaceuticals Limited

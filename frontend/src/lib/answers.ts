@@ -1,3 +1,4 @@
+import { nameIngredients } from "./format";
 import type { components } from "./api/schema";
 
 export type Answer = components["schemas"]["AnswerEvent"];
@@ -32,10 +33,15 @@ export async function* readEvents(
 
 /** The answer as text to paste elsewhere, with its sources. */
 export function toPlainText(answer: Answer, origin: string): string {
-  const statements = answer.statements.map(({ text, citations }) => {
-    const numbers = [...new Set(citations.map(({ source }) => source))];
-    return `${text} ${numbers.map((number) => `[${number}]`).join("")}`;
-  });
+  const statements = answer.statements.map(
+    ({ text, ingredients, citations }) => {
+      const numbers = [...new Set(citations.map(({ source }) => source))];
+      const about = ingredients.length
+        ? `${nameIngredients(ingredients)}: `
+        : "";
+      return `${about}${text} ${numbers.map((number) => `[${number}]`).join("")}`;
+    },
+  );
   const sources = answer.sources.map(
     (source) =>
       `[${source.number}] ${source.label_title}, ${source.manufacturer}. ${origin}${sourcePath(source)}`,

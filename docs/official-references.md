@@ -155,3 +155,10 @@ Checked 2026-12-21.
 - At the INFO level the SDK logs error messages of tools, so the server logs warnings only.
 - Setup for [Claude Code](https://code.claude.com/docs/en/mcp) and
   [Claude Desktop](https://modelcontextprotocol.io/docs/develop/connect-local-servers)
+
+### All the Places (store locations)
+
+- Site: https://www.alltheplaces.xyz
+- Files: `https://data.alltheplaces.xyz/runs/latest/output/{cvs_us,walgreens,walmart_us}.geojson`
+- License: CC0. Purpose: closest stores. Collected from the chains' own websites, so it can be
+  out of date

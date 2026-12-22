@@ -1,5 +1,6 @@
 from datetime import date, datetime
 from decimal import Decimal
+from enum import StrEnum
 from uuid import UUID
 
 from pgvector.sqlalchemy import Vector
@@ -29,6 +30,14 @@ class Medication(Base):
     id: Mapped[int] = mapped_column(Identity(always=True), primary_key=True)
     rxcui: Mapped[str] = mapped_column(Text, unique=True)
     name: Mapped[str] = mapped_column(Text)
+    # Brands that contain this ingredient alone, such as Zoloft for sertraline.
+    brand_names: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default="{}")
+
+
+class LabelCategory(StrEnum):
+    PRESCRIPTION = "prescription"
+    OTC = "otc"
+    """Over the counter: sold without a prescription."""
 
 
 class Label(Base):
@@ -49,12 +58,14 @@ class LabelVersion(Base):
     __table_args__ = (
         UniqueConstraint("label_id", "version"),
         CheckConstraint("version > 0", name="version_positive"),
+        CheckConstraint("category IN ('prescription', 'otc')", name="category_known"),
         CheckConstraint("length(content_hash) = 64", name="content_hash_is_sha256"),
     )
 
     id: Mapped[int] = mapped_column(Identity(always=True), primary_key=True)
     label_id: Mapped[int] = mapped_column(ForeignKey("labels.id"))
     version: Mapped[int]
+    category: Mapped[LabelCategory] = mapped_column(Text)
     title: Mapped[str] = mapped_column(Text)
     manufacturer: Mapped[str] = mapped_column(Text)
     effective_date: Mapped[date]
@@ -180,3 +191,20 @@ class ModelCall(Base):
     started_at: Mapped[datetime] = mapped_column(
         TIMESTAMP(timezone=True), server_default=func.now(), index=True
     )
+
+
+class Store(Base):
+    """A drugstore or supermarket of a chain. The whole table is replaced by each load."""
+
+    __tablename__ = "stores"
+    __table_args__ = (UniqueConstraint("chain", "source_id"),)
+
+    id: Mapped[int] = mapped_column(Identity(always=True), primary_key=True)
+    chain: Mapped[str] = mapped_column(Text)
+    source_id: Mapped[str] = mapped_column(Text)
+    name: Mapped[str] = mapped_column(Text)
+    address: Mapped[str] = mapped_column(Text)
+    phone: Mapped[str | None] = mapped_column(Text)
+    website: Mapped[str | None] = mapped_column(Text)
+    latitude: Mapped[float]
+    longitude: Mapped[float]

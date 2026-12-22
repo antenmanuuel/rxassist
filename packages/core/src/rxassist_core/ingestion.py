@@ -7,11 +7,13 @@ from datetime import UTC, datetime
 from typing import Literal
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
+from sqlalchemy.orm import selectinload
 
 from rxassist_core.models import (
+    Chunk,
     IngestionAttempt,
     Label,
     LabelVersion,
@@ -22,11 +24,19 @@ from rxassist_core.models import (
 from rxassist_core.sources.dailymed import DailyMed, label_url
 from rxassist_core.sources.http import SourceError
 from rxassist_core.sources.rxnorm import Ingredient, RxNorm
-from rxassist_core.sources.spl import ParsedLabel, SplParseError, parse_label
+from rxassist_core.sources.spl import (
+    ActiveIngredient,
+    ParsedLabel,
+    ParsedProduct,
+    SplParseError,
+    parse_label,
+)
 
 logger = logging.getLogger(__name__)
 
 Status = Literal["stored", "unchanged", "failed"]
+type Ingredients = dict[ActiveIngredient, list[Ingredient]]
+type Medications = dict[ActiveIngredient, list[Medication]]
 
 
 class LabelConflictError(Exception):
@@ -81,19 +91,26 @@ class LabelIngestor:
         except (SourceError, SplParseError, LabelConflictError) as error:
             return await self._record_failure(set_id, version, error)
 
-    async def _find_ingredients(self, label: ParsedLabel) -> dict[str, Ingredient]:
-        """Map each substance code on the label to its ingredient."""
-        found = {}
-        for moiety in {item for product in label.products for item in product.active_moieties}:
-            ingredient = await self._rxnorm.ingredient_for_unii(moiety.unii)
-            if ingredient is None:
-                logger.warning("RxNorm has no single ingredient for %s", moiety)
-            else:
-                found[moiety.unii] = ingredient
+    async def _find_ingredients(self, label: ParsedLabel) -> Ingredients:
+        """Map each active ingredient on the label to RxNorm.
+
+        The substance comes first, because its moiety can have a name that nobody uses:
+        the moiety of bisacodyl is deacetylbisacodyl.
+        """
+        found: Ingredients = {}
+        for active in {item for product in label.products for item in product.active_ingredients}:
+            substance = active.unii and await self._rxnorm.ingredient_for_unii(active.unii)
+            if substance:
+                found[active] = [substance]
+                continue
+            moieties = [await self._rxnorm.ingredient_for_unii(u) for u in active.moiety_uniis]
+            found[active] = [moiety for moiety in moieties if moiety]
+            if not found[active]:
+                logger.warning("RxNorm has no single ingredient for %s", active)
         return found
 
     async def _store(
-        self, label: ParsedLabel, xml: bytes, ingredients: dict[str, Ingredient]
+        self, label: ParsedLabel, xml: bytes, ingredients: Ingredients
     ) -> IngestionResult:
         content_hash = hashlib.sha256(xml).hexdigest()
         async with self._sessions.begin() as session:
@@ -108,9 +125,12 @@ class LabelIngestor:
                     f"Version {label.version} is already stored with different content"
                 )
             status: Status = "unchanged" if stored_hash else "stored"
+            # RxNorm changes, so what comes from it is refreshed even when the label is the same.
+            medications = await _save_medications(session, ingredients)
             if status == "stored":
-                medications = await _save_medications(session, ingredients)
                 session.add(_build_version(label, label_id, xml, content_hash, medications))
+            else:
+                await _refresh_medications(session, label, label_id, medications)
             session.add(IngestionAttempt(set_id=label.set_id, version=label.version, status=status))
         return IngestionResult(label.set_id, label.version, status)
 
@@ -132,19 +152,57 @@ async def _lock_label(session: AsyncSession, set_id: UUID) -> int:
     ).one()
 
 
-async def _save_medications(
-    session: AsyncSession, ingredients: dict[str, Ingredient]
-) -> dict[str, Medication]:
-    """Return the medication for each substance code, creating missing ones."""
-    names = {ingredient.rxcui: ingredient.name for ingredient in ingredients.values()}
-    if not names:
+async def _save_medications(session: AsyncSession, ingredients: Ingredients) -> Medications:
+    """Return the medications for each active ingredient, creating missing ones."""
+    by_code = {item.rxcui: item for found in ingredients.values() for item in found}
+    if not by_code:
         return {}
     # A fixed order keeps parallel loads from deadlocking on the same medications.
-    rows = [{"rxcui": rxcui, "name": names[rxcui]} for rxcui in sorted(names)]
-    await session.execute(insert(Medication).values(rows).on_conflict_do_nothing())
-    saved = await session.scalars(select(Medication).where(Medication.rxcui.in_(names)))
+    rows = [
+        {"rxcui": rxcui, "name": found.name, "brand_names": list(found.brand_names)}
+        for rxcui, found in sorted(by_code.items())
+    ]
+    new = insert(Medication).values(rows)
+    await session.execute(
+        new.on_conflict_do_update(
+            index_elements=[Medication.rxcui], set_={"brand_names": new.excluded.brand_names}
+        )
+    )
+    saved = await session.scalars(select(Medication).where(Medication.rxcui.in_(by_code)))
     by_rxcui = {medication.rxcui: medication for medication in saved}
-    return {unii: by_rxcui[ingredient.rxcui] for unii, ingredient in ingredients.items()}
+    return {
+        active: [by_rxcui[item.rxcui] for item in found] for active, found in ingredients.items()
+    }
+
+
+async def _refresh_medications(
+    session: AsyncSession, label: ParsedLabel, label_id: int, medications: Medications
+) -> None:
+    stored = await session.scalars(
+        select(Product)
+        .join(LabelVersion, LabelVersion.id == Product.label_version_id)
+        .where(LabelVersion.label_id == label_id, LabelVersion.version == label.version)
+        .options(selectinload(Product.medications))
+    )
+    by_position = {product.position: product for product in stored}
+    changed = False
+    for position, product in enumerate(label.products, start=1):
+        found = _medications_in(product, medications)
+        changed |= set(found) != set(by_position[position].medications)
+        by_position[position].medications = found
+    if changed:
+        # Passages are indexed with these names, so they must be indexed again.
+        sections = (
+            select(Section.id)
+            .join(LabelVersion, LabelVersion.id == Section.label_version_id)
+            .where(LabelVersion.label_id == label_id, LabelVersion.version == label.version)
+        )
+        await session.execute(delete(Chunk).where(Chunk.section_id.in_(sections)))
+
+
+def _medications_in(product: ParsedProduct, medications: Medications) -> list[Medication]:
+    found = [item for active in product.active_ingredients for item in medications.get(active, [])]
+    return list({medication.id: medication for medication in found}.values())
 
 
 def _build_version(
@@ -152,11 +210,12 @@ def _build_version(
     label_id: int,
     xml: bytes,
     content_hash: str,
-    medications: dict[str, Medication],
+    medications: Medications,
 ) -> LabelVersion:
     return LabelVersion(
         label_id=label_id,
         version=label.version,
+        category=label.category,
         title=label.title,
         manufacturer=label.manufacturer,
         effective_date=label.effective_date,
@@ -173,13 +232,7 @@ def _build_version(
                 dosage_form=product.dosage_form,
                 strength=product.strength,
                 routes=list(product.routes),
-                medications=list(
-                    {
-                        medication.id: medication
-                        for moiety in product.active_moieties
-                        if (medication := medications.get(moiety.unii))
-                    }.values()
-                ),
+                medications=_medications_in(product, medications),
             )
             for position, product in enumerate(label.products, start=1)
         ],

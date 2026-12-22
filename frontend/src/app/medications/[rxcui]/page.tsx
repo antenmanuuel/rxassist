@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { CategoryBadge } from "@/components/category-badge";
 import { describeProducts, formatDate } from "@/lib/format";
 import { getMedication } from "@/lib/labels";
 
@@ -44,7 +45,10 @@ async function Medication({ params }: Pick<Props, "params">) {
                 <span className="block text-2xl font-bold tracking-[-0.02em]">
                   {label.title}
                 </span>
-                <span className="mt-1 block text-lg">{label.manufacturer}</span>
+                <span className="mt-1 mb-3 block text-lg">
+                  {label.manufacturer}
+                </span>
+                <CategoryBadge category={label.category} />
               </span>
               <span className="text-lg">
                 {describeProducts(label.products).map((line) => (

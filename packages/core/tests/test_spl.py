@@ -31,7 +31,10 @@ def test_keeps_products_with_different_forms_apart(label: ParsedLabel) -> None:
 
     assert (tablet.ndc, tablet.dosage_form, tablet.routes) == ("00000-101", "TABLET", ("ORAL",))
     assert tablet.strength == "20 mg / 12.5 mg"
-    assert [moiety.unii for moiety in tablet.active_moieties] == ["UNII000001", "UNII000002"]
+    assert [(item.unii, item.moiety_uniis) for item in tablet.active_ingredients] == [
+        ("SALT000001", ("UNII000001",)),
+        (None, ("UNII000002",)),
+    ]
     assert (solution.dosage_form, solution.strength) == ("SOLUTION", "250 mg per 5 mL")
     assert solution.generic_name is None
 
@@ -115,3 +118,24 @@ def test_dates_without_a_day_use_the_first_of_the_month() -> None:
 def test_unreadable_documents_are_rejected_with_a_reason(xml: bytes, message: str) -> None:
     with pytest.raises(SplParseError, match=message):
         parse_label(xml)
+
+
+def test_over_the_counter_labels_are_recognized_and_other_documents_refused() -> None:
+    assert parse_label(EXAMPLE).category == "prescription"
+    assert parse_label(EXAMPLE.replace(b"34391-3", b"34390-5")).category == "otc"
+    # For example a veterinary label.
+    with pytest.raises(SplParseError, match="50578-4"):
+        parse_label(EXAMPLE.replace(b"34391-3", b"50578-4"))
+
+
+def test_a_typed_bullet_in_a_bullet_list_is_not_doubled() -> None:
+    label = parse_label(EXAMPLE.replace(b"Allergy to", "• Allergy to".encode()))
+    assert "\n• Allergy to" in section(label, "CONTRAINDICATIONS").text
+
+
+def test_the_suffix_of_a_product_name_is_a_separate_word() -> None:
+    def title(name: bytes) -> str:
+        return parse_label(EXAMPLE.replace(b"<name>Examplex</name>", name)).title
+
+    assert title(b"<name>Examplex<suffix>A-D</suffix></name>") == "Examplex A-D, Examplex Oral"
+    assert title(b"<name>Examplex<suffix>-D</suffix></name>") == "Examplex-D, Examplex Oral"

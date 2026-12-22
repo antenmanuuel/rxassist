@@ -18,9 +18,12 @@
   data, but the assistant decides. Reading is all that these tools allow, but the assistant may
   have other tools that can do more.
 - **Questions go to the assistant's provider**, and `resolve_medication` sends the name to
-  RxNorm. The connect page tells people to leave out personal health details.
+  RxNorm. A symptom and a ZIP code reach the provider too. The connect page tells people to leave
+  out personal health details.
 - **`verify_citation` proves that a quote exists**, not that a claim follows from it. The
   assistant can also skip it. In the web app, our own code makes that check every time.
+- **An assistant can ignore the guidance** for an emergency or name a dose from a label. On the
+  website, our own code handles both.
 - **STDIO has no password.** The assistant starts the server as the same user of the computer.
 - **One token is not user accounts.** HTTP listens on this computer only. Before anyone else uses
   it, it needs HTTPS and sign-in (Phase 12).

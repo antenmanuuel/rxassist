@@ -45,19 +45,22 @@ class Topic(StrEnum):
     INTERACTIONS = "interactions"
     SPECIFIC_POPULATIONS = "specific_populations"
     OVERDOSAGE = "overdosage"
+    STOP_USE = "stop_use"
 
 
-# LOINC codes mark the same section in every label. Older labels use other codes.
+# LOINC codes mark the same section in every label. Older labels and the Drug Facts of
+# over-the-counter products use other codes. Only Drug Facts say when to stop.
 TOPIC_CODES = {
     Topic.BOXED_WARNING: {"34066-1"},
     Topic.INDICATIONS: {"34067-9"},
     Topic.DOSAGE: {"34068-7"},
-    Topic.CONTRAINDICATIONS: {"34070-3"},
+    Topic.CONTRAINDICATIONS: {"34070-3", "50570-1"},
     Topic.WARNINGS: {"43685-7", "34071-1", "42232-9"},
     Topic.ADVERSE_REACTIONS: {"34084-4"},
-    Topic.INTERACTIONS: {"34073-7"},
+    Topic.INTERACTIONS: {"34073-7", "50568-5"},
     Topic.SPECIFIC_POPULATIONS: {"43684-0"},
-    Topic.OVERDOSAGE: {"34088-5"},
+    Topic.OVERDOSAGE: {"34088-5", "50565-1"},
+    Topic.STOP_USE: {"50566-9"},
 }
 
 
@@ -82,6 +85,7 @@ async def describe_source(session: AsyncSession, version: LabelVersion) -> Sourc
         set_id=version.label.set_id,
         version=version.version,
         is_current=newest is not None and newest.version == version.version,
+        category=version.category,
         title=version.title,
         manufacturer=version.manufacturer,
         effective_date=version.effective_date,

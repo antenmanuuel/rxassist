@@ -2,39 +2,41 @@ import type { Metadata } from "next";
 
 import { ConnectSetup } from "@/components/connect-setup";
 import { CopyBlock } from "@/components/copy-block";
+import { ToolReference } from "@/components/mcp-reference";
+import { McpWalkthrough } from "@/components/mcp-walkthrough";
+import { reference } from "@/lib/mcp";
 
 export const metadata: Metadata = {
   title: "Connect an assistant",
   description: "Let Claude search and check drug labels through RxAssist.",
 };
 
-const tools = [
-  ["Search medications", "Finds a stored medication and its labels"],
-  [
-    "Resolve a medication name",
-    "Finds the ingredient behind a brand name, using the public RxNorm service",
-  ],
-  ["Search drug documentation", "Finds the passages closest to a question"],
-  ["Get a drug label", "Lists a label’s products and sections"],
-  ["Read a label section", "Reads the exact text of one section"],
-  [
-    "Compare drug labels",
-    "Puts the same section of up to four labels together",
-  ],
-  ["Get label history", "Lists the versions stored here"],
-  ["Verify a citation", "Checks that a quote is really in the label"],
-  ["Get source metadata", "Shows where a label came from, and its dates"],
-];
-
 const questions = [
+  "Use RxAssist: what is sold without a prescription for heartburn, and who should be careful with it?",
   "Use RxAssist to compare the contraindications of warfarin and lisinopril.",
   "Use RxAssist to check this claim: metformin can be taken with any amount of alcohol.",
   "Use RxAssist to find who should not take atorvastatin, and quote the label.",
 ];
 
+const commands = [
+  ["claude mcp list", "Shows every server, and whether it connected."],
+  ["claude mcp get rxassist", "Shows how RxAssist is set up."],
+  ["claude mcp remove rxassist -s user", "Removes RxAssist from Claude Code."],
+  [
+    "/mcp",
+    "Inside Claude Code: see the tools, reconnect, or turn RxAssist off for a project.",
+  ],
+  [
+    "npx @modelcontextprotocol/inspector uv run --directory /path/to/rxassist rxassist-mcp",
+    "Opens a page where you can call each tool yourself, without an assistant.",
+  ],
+];
+
+const labelAddress = "rxassist://labels/6d6ee6f8-9650-ff4f-e053-2991aa0acf19";
+
 export default function ConnectPage() {
   return (
-    <main className="flex-1">
+    <main className="flex-1 pb-24">
       <div className="mx-auto grid max-w-7xl items-end gap-x-16 gap-y-10 px-5 pt-12 pb-14 sm:px-8 sm:pt-20 sm:pb-20 lg:grid-cols-[1.1fr_1fr]">
         <div>
           <h1 className="text-5xl leading-[1] font-extrabold tracking-[-0.045em] text-balance sm:text-7xl">
@@ -102,36 +104,138 @@ export default function ConnectPage() {
         </div>
       </section>
 
-      <section
-        aria-labelledby="tools"
-        className="mx-auto max-w-7xl px-5 pt-20 sm:px-8 sm:pt-28"
-      >
-        <h2
-          id="tools"
-          className="text-4xl font-extrabold tracking-[-0.035em] sm:text-5xl"
-        >
-          What it can do
-        </h2>
-        <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted">
-          Nine tools that only read. None of them can change a label, run a
-          command or open your files.
+      <Section id="walkthrough" title="See it work" soft>
+        <p className="mt-4 mb-10 max-w-2xl text-lg leading-relaxed text-muted">
+          What happens behind three requests. These calls and results are real,
+          recorded from this server and shortened to fit. Each result is
+          readable text, with the same data as JSON for programs.
         </p>
-        <dl className="mt-10 grid gap-x-12 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-          {tools.map(([name, purpose]) => (
-            <div key={name}>
-              <dt className="text-xl font-bold">{name}</dt>
-              <dd className="mt-1 text-lg leading-relaxed text-muted">
-                {purpose}
+        <McpWalkthrough />
+      </Section>
+
+      <Section id="tools" title="All 11 tools">
+        <p className="mt-4 mb-10 max-w-2xl text-lg leading-relaxed text-muted">
+          The assistant picks them for you. They only read: none can change a
+          label, run a command or open your files. Open one to see its inputs
+          and a real call.
+        </p>
+        <ToolReference />
+      </Section>
+
+      <Section id="prompts" title="Ready-made tasks">
+        <p className="mt-4 mb-8 max-w-2xl text-lg leading-relaxed text-muted">
+          In Claude Code, type <Code>/</Code> to see them, or paste one of
+          these. Words after the name fill in the task.
+        </p>
+        <ul className="grid gap-6 lg:grid-cols-2">
+          {reference.prompts.map((prompt) => (
+            <li key={prompt.name} className="grid min-w-0 gap-3">
+              <p className="text-lg">
+                <span className="font-bold">{prompt.title}.</span>{" "}
+                <span className="text-muted">
+                  {prompt.about} Asks for {prompt.arguments.join(", ")}.
+                </span>
+              </p>
+              <CopyBlock text={prompt.command} label={prompt.title} />
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section id="resources" title="Attach a label to a chat">
+        <p className="mt-4 mb-8 max-w-2xl text-lg leading-relaxed text-muted">
+          Resources are documents the assistant can read without searching. In
+          Claude Code, type <Code>@</Code> and pick one, or write the address
+          after <Code>@rxassist:</Code>.
+        </p>
+        <dl className="grid max-w-4xl gap-x-10 gap-y-4 text-lg sm:grid-cols-[auto_minmax(0,1fr)]">
+          {reference.resources.map((resource) => (
+            <div key={resource.address} className="contents">
+              <dt className="font-bold">{resource.title}</dt>
+              <dd className="mb-2 font-mono text-base [overflow-wrap:anywhere] text-muted sm:mb-0">
+                {resource.address}
               </dd>
             </div>
           ))}
         </dl>
+        <div className="mt-8 max-w-4xl">
+          <CopyBlock
+            text={`Summarize the warnings in @rxassist:${labelAddress}`}
+            label="example with a label"
+            spoken
+          />
+        </div>
+      </Section>
+
+      <Section id="commands" title="Useful commands">
+        <ul className="mt-8 grid gap-6">
+          {commands.map(([command, about]) => (
+            <li key={command} className="grid min-w-0 gap-2">
+              <p className="text-lg text-muted">{about}</p>
+              <CopyBlock text={command!} label={about!} />
+            </li>
+          ))}
+        </ul>
         <p className="mt-12 max-w-2xl text-lg leading-relaxed text-muted">
           Your question and the label text go to the assistant you use, so leave
-          out personal health details. An assistant can still misread a label:
-          check the section it names.
+          out personal health details. The same is true of a ZIP code, if you
+          give one to find stores. An assistant can still misread a label: check
+          the section it names.
         </p>
-      </section>
+      </Section>
     </main>
+  );
+}
+
+function Section({
+  id,
+  title,
+  soft = false,
+  children,
+}: {
+  id: string;
+  title: string;
+  soft?: boolean;
+  children: React.ReactNode;
+}) {
+  const heading = (
+    <h2
+      id={id}
+      className="text-4xl font-extrabold tracking-[-0.035em] sm:text-5xl"
+    >
+      {title}
+    </h2>
+  );
+  if (soft) {
+    return (
+      <section
+        aria-labelledby={id}
+        className="mx-auto mt-20 max-w-[96rem] sm:mt-28 sm:px-4"
+      >
+        <div className="bg-soft px-5 py-12 sm:rounded-[2.5rem] sm:px-10 sm:py-16 lg:px-16">
+          <div className="mx-auto max-w-6xl">
+            {heading}
+            {children}
+          </div>
+        </div>
+      </section>
+    );
+  }
+  return (
+    <section
+      aria-labelledby={id}
+      className="mx-auto max-w-7xl px-5 pt-20 sm:px-8 sm:pt-28"
+    >
+      {heading}
+      {children}
+    </section>
+  );
+}
+
+function Code({ children }: { children: React.ReactNode }) {
+  return (
+    <code className="rounded-md bg-soft px-1.5 py-0.5 font-mono text-[0.95em] text-ink">
+      {children}
+    </code>
   );
 }

@@ -177,6 +177,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Over-the-counter products labeled for a symptom */
+        post: operations["suggestions_api_v1_suggestions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stores/nearby": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The closest stores of each chain */
+        post: operations["nearby_api_v1_stores_nearby_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -241,6 +275,22 @@ export interface components {
             /** End Offset */
             end_offset: number;
         };
+        /** DangerSignItem */
+        DangerSignItem: {
+            /** Text */
+            text: string;
+            /** Label Title */
+            label_title: string;
+            /**
+             * Set Id
+             * Format: uuid
+             */
+            set_id: string;
+            /** Version */
+            version: number;
+            /** Section Position */
+            section_position: number;
+        };
         /**
          * Decision
          * @enum {string}
@@ -281,6 +331,11 @@ export interface components {
             /** Environment */
             environment: string;
         };
+        /**
+         * LabelCategory
+         * @enum {string}
+         */
+        LabelCategory: "prescription" | "otc";
         /** LabelDetail */
         LabelDetail: {
             /** Version */
@@ -302,6 +357,7 @@ export interface components {
              * Format: uuid
              */
             set_id: string;
+            category: components["schemas"]["LabelCategory"];
             /** Title */
             title: string;
             /** Manufacturer */
@@ -309,12 +365,26 @@ export interface components {
             /** Products */
             products: components["schemas"]["ProductItem"][];
         };
+        /**
+         * Location
+         * @description A place from the browser, or a ZIP code for readers who do not share one.
+         */
+        Location: {
+            /** Latitude */
+            latitude?: number | null;
+            /** Longitude */
+            longitude?: number | null;
+            /** Postal Code */
+            postal_code?: string | null;
+        };
         /** MedicationDetail */
         MedicationDetail: {
             /** Rxcui */
             rxcui: string;
             /** Name */
             name: string;
+            /** Brand Names */
+            brand_names: string[];
             /** Labels */
             labels: components["schemas"]["LabelDetail"][];
         };
@@ -326,6 +396,13 @@ export interface components {
             name: string;
             /** Label Count */
             label_count: number;
+            /** Categories */
+            categories: components["schemas"]["LabelCategory"][];
+            /**
+             * Brands
+             * @description A few well-known names for this ingredient
+             */
+            brands: string[];
         };
         /** MedicationList */
         MedicationList: {
@@ -341,11 +418,53 @@ export interface components {
              * @description Part of an ingredient or product name
              */
             search: string;
+            category?: components["schemas"]["LabelCategory"] | null;
             /**
              * Limit
              * @default 25
              */
             limit: number;
+        };
+        /**
+         * Need
+         * @description What the question calls for.
+         * @enum {string}
+         */
+        Need: "nothing" | "options" | "ask_first" | "emergency" | "crisis";
+        /** OptionItem */
+        OptionItem: {
+            /** Ingredients */
+            ingredients: string[];
+            /**
+             * Products
+             * @description The texts are from the first one
+             */
+            products: components["schemas"]["OtcProductItem"][];
+            /** Uses */
+            uses: string;
+            /** Do Not Use */
+            do_not_use: string | null;
+            /** Ask Before Use */
+            ask_before_use: string | null;
+            /**
+             * Warnings
+             * @description General warnings, such as an allergy alert
+             */
+            warnings: string | null;
+        };
+        /** OtcProductItem */
+        OtcProductItem: {
+            /**
+             * Set Id
+             * Format: uuid
+             */
+            set_id: string;
+            /** Version */
+            version: number;
+            /** Title */
+            title: string;
+            /** Manufacturer */
+            manufacturer: string;
         };
         /** PassageItem */
         PassageItem: {
@@ -356,6 +475,7 @@ export interface components {
             set_id: string;
             /** Version */
             version: number;
+            category: components["schemas"]["LabelCategory"];
             /** Label Title */
             label_title: string;
             /** Manufacturer */
@@ -519,8 +639,59 @@ export interface components {
         StatementItem: {
             /** Text */
             text: string;
+            /**
+             * Ingredients
+             * @description Set if this is about one of several products for a symptom
+             */
+            ingredients: string[];
+            /**
+             * Brand
+             * @description A well-known product with the same ingredients
+             */
+            brand: string | null;
             /** Citations */
             citations: components["schemas"]["CitationItem"][];
+        };
+        /** StoreItem */
+        StoreItem: {
+            /** Chain */
+            chain: string;
+            /** Name */
+            name: string;
+            /** Address */
+            address: string;
+            /** Phone */
+            phone: string | null;
+            /** Website */
+            website: string | null;
+            /**
+             * Miles
+             * @description In a straight line
+             */
+            miles: number;
+        };
+        /** StoreList */
+        StoreList: {
+            /** Items */
+            items: components["schemas"]["StoreItem"][];
+        };
+        /** SuggestionList */
+        SuggestionList: {
+            need: components["schemas"]["Need"];
+            /** Symptoms */
+            symptoms: string[];
+            /** Options */
+            options: components["schemas"]["OptionItem"][];
+            /**
+             * Danger Signs
+             * @description From the labels: see a doctor before using a product
+             */
+            danger_signs: components["schemas"]["DangerSignItem"][];
+        };
+        /** SuggestionRequest */
+        SuggestionRequest: {
+            /** Question */
+            question: string;
         };
         /** ValidationError */
         ValidationError: {
@@ -615,6 +786,7 @@ export interface operations {
             query?: {
                 /** @description Part of an ingredient or product name */
                 search?: string | null;
+                category?: components["schemas"]["LabelCategory"] | null;
                 limit?: number;
                 offset?: number;
             };
@@ -905,6 +1077,72 @@ export interface operations {
                 };
                 content: {
                     "text/event-stream": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    suggestions_api_v1_suggestions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SuggestionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestionList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    nearby_api_v1_stores_nearby_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Location"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoreList"];
                 };
             };
             /** @description Validation Error */

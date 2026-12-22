@@ -6,7 +6,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from rxassist_core.models import LabelVersion
+from rxassist_core.models import LabelCategory, LabelVersion
+from rxassist_core.symptoms import Need
 
 
 class Result(BaseModel):
@@ -22,6 +23,7 @@ class MedicationItem(Result):
 class LabelReference(Result):
     set_id: UUID = Field(description="Permanent ID of the label. Other tools need it")
     version: int
+    category: LabelCategory
     title: str
     manufacturer: str
     products: list[str]
@@ -31,6 +33,7 @@ class LabelReference(Result):
         return cls(
             set_id=version.label.set_id,
             version=version.version,
+            category=version.category,
             title=version.title,
             manufacturer=version.manufacturer,
             products=sorted({product.name for product in version.products}),
@@ -62,6 +65,7 @@ class SourceMetadata(Result):
     set_id: UUID
     version: int
     is_current: bool = Field(description="Whether this is the newest version stored here")
+    category: LabelCategory = Field(description="otc means sold without a prescription")
     title: str
     manufacturer: str
     effective_date: date
@@ -122,6 +126,7 @@ class PassageItem(Result):
     source_id: str
     set_id: UUID
     version: int
+    category: LabelCategory
     label_title: str
     manufacturer: str
     section_position: int
@@ -166,3 +171,53 @@ class CitationCheck(Result):
     found: bool = Field(description="Whether the label contains the quote")
     source: SourceMetadata
     locations: list[QuoteLocation]
+
+
+class OtcProductItem(Result):
+    set_id: UUID
+    version: int
+    title: str
+    manufacturer: str
+
+
+class OtcOption(Result):
+    ingredients: list[str]
+    products: list[OtcProductItem] = Field(description="The texts are from the first one")
+    uses: str
+    warnings: str | None = Field(description="General warnings, such as an allergy alert")
+    do_not_use: str | None
+    ask_before_use: str | None
+
+
+class DangerSignItem(Result):
+    text: str
+    label_title: str
+    set_id: UUID
+    version: int
+    section_position: int
+
+
+class OtcOptions(Result):
+    need: Need = Field(description="What the question calls for. Only options comes with a list")
+    guidance: str = Field(description="What to tell the person first")
+    symptoms: list[str]
+    danger_signs: list[DangerSignItem] = Field(
+        description="From the labels: see a doctor before using a product"
+    )
+    options: list[OtcOption] = Field(
+        description="Simpler products first, then by name. The order is not a recommendation"
+    )
+
+
+class StoreItem(Result):
+    chain: str
+    name: str
+    address: str
+    phone: str | None
+    website: str | None
+    miles: float = Field(description="In a straight line from the middle of the ZIP code area")
+
+
+class NearbyStores(Result):
+    stores: list[StoreItem]
+    note: str

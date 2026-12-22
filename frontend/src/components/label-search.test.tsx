@@ -5,6 +5,18 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { LabelSearch } from "./label-search";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+// Has its own tests.
+vi.mock("./symptom-help", () => ({
+  SymptomHelp: ({
+    assistant,
+    children,
+  }: Record<"assistant" | "children", React.ReactNode>) => (
+    <>
+      {assistant}
+      {children}
+    </>
+  ),
+}));
 vi.mock("next/form", () => ({
   default: (props: React.ComponentProps<"form">) => <form {...props} />,
 }));
@@ -12,6 +24,7 @@ vi.mock("next/form", () => ({
 const passage = {
   set_id: "abc",
   version: 3,
+  category: "otc",
   label_title: "Alpha",
   manufacturer: "Example Labs",
   section_position: 7,

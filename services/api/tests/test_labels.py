@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 
 from rxassist_api.main import create_app
-from rxassist_core.models import Label, LabelVersion, Medication, Product, Section
+from rxassist_core.models import Label, LabelCategory, LabelVersion, Medication, Product, Section
 
 pytestmark = pytest.mark.integration
 
@@ -17,10 +17,17 @@ SECOND = UUID(int=2)
 UNKNOWN = UUID(int=9)
 
 
-def version(label: Label, number: int, name: str, *medications: Medication) -> LabelVersion:
+def version(
+    label: Label,
+    number: int,
+    name: str,
+    *medications: Medication,
+    category: LabelCategory = LabelCategory.PRESCRIPTION,
+) -> LabelVersion:
     return LabelVersion(
         label=label,
         version=number,
+        category=category,
         title=name,
         manufacturer="Example Labs",
         effective_date=date(2026, 1, number),
@@ -68,10 +75,11 @@ def names(client: TestClient, **params: str | int) -> list[str]:
 
 
 def test_medications_are_listed_from_current_labels_only(client: TestClient) -> None:
+    shared = {"categories": ["prescription"], "brands": []}
     assert client.get("/api/v1/medications").json() == {
         "items": [
-            {"rxcui": "101", "name": "alphamine", "label_count": 2},
-            {"rxcui": "102", "name": "betazide 5%", "label_count": 1},
+            {"rxcui": "101", "name": "alphamine", "label_count": 2, **shared},
+            {"rxcui": "102", "name": "betazide 5%", "label_count": 1, **shared},
         ],
         "total": 2,
     }
@@ -146,3 +154,23 @@ def test_missing_items_return_404(client: TestClient, path: str) -> None:
 )
 def test_invalid_input_returns_422(client: TestClient, path: str) -> None:
     assert client.get(f"/api/v1/{path}").status_code == 422
+
+
+def test_medications_can_be_limited_to_over_the_counter_labels(
+    client: TestClient, database: str
+) -> None:
+    async def add() -> None:
+        engine = create_async_engine(database)
+        async with AsyncSession(engine) as session, session.begin():
+            gamma = Medication(rxcui="104", name="gammadol", brand_names=["Gammex"])
+            label = Label(set_id=UUID(int=3))
+            session.add(version(label, 1, "Store brand", gamma, category=LabelCategory.OTC))
+        await engine.dispose()
+
+    asyncio.run(add())
+
+    assert names(client, category="otc") == ["gammadol"]
+    assert "gammadol" not in names(client, category="prescription")
+    # Nothing here is sold as Gammex, but it is the same ingredient.
+    assert names(client, search="gammex") == ["gammadol"]
+    assert client.get("/api/v1/medications", params={"category": "free"}).status_code == 422

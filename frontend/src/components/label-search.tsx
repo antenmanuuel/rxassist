@@ -7,7 +7,9 @@ import type { Passage, SearchResults } from "@/lib/labels";
 import { type Method, readQuestion, searchPath } from "@/lib/search";
 
 import { MedicationSearch } from "./medication-search";
+import { CategoryBadge } from "./category-badge";
 import { SectionText } from "./section-text";
+import { SymptomHelp } from "./symptom-help";
 import { WrittenAnswer } from "./written-answer";
 
 const examples = [
@@ -20,7 +22,7 @@ const examples = [
     color: "bg-topic-warnings",
   },
   {
-    question: "Should Tirosint be taken before breakfast?",
+    question: "What can I buy for a headache?",
     color: "bg-topic-dosing",
   },
   {
@@ -84,7 +86,17 @@ export function LabelSearch() {
         <MedicationSearch key={question} defaultValue={question} asks />
       </div>
       {question ? (
-        <>
+        <SymptomHelp
+          key={question}
+          question={question}
+          assistant={
+            <WrittenAnswer
+              key={`${matchMedication} ${question}`}
+              question={question}
+              matchMedication={matchMedication}
+            />
+          }
+        >
           <fieldset className="mt-5 flex w-fit gap-1 rounded-full bg-soft p-1">
             <legend className="sr-only">How to match</legend>
             {methods.map(({ value, name }) => (
@@ -104,11 +116,6 @@ export function LabelSearch() {
               </label>
             ))}
           </fieldset>
-          <WrittenAnswer
-            key={`${matchMedication} ${question}`}
-            question={question}
-            matchMedication={matchMedication}
-          />
           <div aria-live="polite" className="mt-12">
             <Results
               outcome={outcome?.key === key ? outcome : null}
@@ -117,7 +124,7 @@ export function LabelSearch() {
               onRetry={() => setAttempt(attempt + 1)}
             />
           </div>
-        </>
+        </SymptomHelp>
       ) : (
         <Examples />
       )}
@@ -243,7 +250,8 @@ function PassageResult({ passage }: { passage: Passage }) {
         <h2 className="text-2xl leading-tight font-extrabold tracking-[-0.02em] [overflow-wrap:anywhere]">
           {passage.label_title}
         </h2>
-        <p className="mt-1 text-muted">{passage.manufacturer}</p>
+        <p className="mt-1 mb-3 text-muted">{passage.manufacturer}</p>
+        <CategoryBadge category={passage.category} />
       </div>
       <div className="max-w-[48rem]">
         {passage.headings && (

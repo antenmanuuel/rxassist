@@ -175,15 +175,40 @@ def rxnorm_answers(*ingredients: str) -> tuple[Handler, list[httpx.Request]]:
     )
 
 
+def brands(*names: str) -> httpx.Response:
+    concepts = [{"rxcui": "7", "name": name, "tty": "SBD"} for name in names]
+    return httpx.Response(
+        200, json={"relatedGroup": {"conceptGroup": [{"conceptProperties": concepts}]}}
+    )
+
+
 def test_a_substance_code_maps_to_its_ingredient_and_is_remembered() -> None:
-    handler, requests = rxnorm_answers("lisinopril")
+    handler, requests = answers(
+        httpx.Response(200, json={"idGroup": {"rxnormId": ["99"]}}),
+        httpx.Response(
+            200,
+            json={
+                "relatedGroup": {
+                    "conceptGroup": [
+                        {"conceptProperties": [{"rxcui": "1", "name": "lisinopril", "tty": "IN"}]}
+                    ]
+                }
+            },
+        ),
+        brands(
+            "lisinopril 10 MG Oral Tablet [Zestril]",
+            "lisinopril 20 MG Oral Tablet [Zestril]",
+            "hydrochlorothiazide 12.5 MG / lisinopril 10 MG Oral Tablet [Zestoretic]",
+        ),
+    )
 
     async def twice(client: SourceClient) -> list[Ingredient | None]:
         rxnorm = RxNorm(client)
         return [await rxnorm.ingredient_for_unii("ABC") for _ in range(2)]
 
-    assert run(handler, twice) == [Ingredient("1", "lisinopril")] * 2
-    assert len(requests) == 2
+    # Zestoretic has a second ingredient, so it is not a brand of lisinopril.
+    assert run(handler, twice) == [Ingredient("1", "lisinopril", ("Zestril",))] * 2
+    assert len(requests) == 3
 
 
 def test_unknown_and_ambiguous_substances_are_not_guessed() -> None:

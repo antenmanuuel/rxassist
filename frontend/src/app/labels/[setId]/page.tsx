@@ -3,7 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { CategoryBadge } from "@/components/category-badge";
 import { LabelSections } from "@/components/label-sections";
+import { NearbyStores } from "@/components/nearby-stores";
+import { WhereToGet } from "@/components/where-to-get";
 import { describeProducts, formatDate } from "@/lib/format";
 import { getLabel, getSections, getVersions } from "@/lib/labels";
 
@@ -42,7 +45,8 @@ async function Label({ params, searchParams }: Props) {
       <h1 className="max-w-[18ch] text-5xl font-extrabold tracking-[-0.045em] [overflow-wrap:anywhere] sm:text-7xl">
         {label.title}
       </h1>
-      <p className="mt-4 text-xl sm:text-2xl">{label.manufacturer}</p>
+      <p className="mt-4 mb-3 text-xl sm:text-2xl">{label.manufacturer}</p>
+      <CategoryBadge category={label.category} />
       <div className="mt-2 max-w-3xl text-lg text-muted">
         {describeProducts(label.products).map((line) => (
           <p key={line}>{line}</p>
@@ -85,6 +89,20 @@ async function Label({ params, searchParams }: Props) {
           {newest}.
         </p>
       )}
+
+      <section className="mt-10">
+        <h2 className="mb-3 text-2xl font-extrabold tracking-[-0.02em]">
+          Where to get it
+        </h2>
+        <WhereToGet
+          category={label.category}
+          title={label.title}
+          manufacturer={label.manufacturer}
+        />
+        <div className="mt-6">
+          <NearbyStores pharmacies={label.category === "prescription"} />
+        </div>
+      </section>
 
       <LabelSections sections={sections.items} />
     </>

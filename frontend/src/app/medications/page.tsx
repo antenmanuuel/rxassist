@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { CategoryBadge, categoryName } from "@/components/category-badge";
 import { MedicationSearch } from "@/components/medication-search";
-import { listMedications } from "@/lib/labels";
+import { type Category, listMedications } from "@/lib/labels";
 
 export const metadata: Metadata = { title: "Medications" };
 
@@ -12,6 +13,13 @@ type Props = Pick<PageProps<"/medications">, "searchParams">;
 async function readTerm(searchParams: Props["searchParams"]) {
   const { search } = await searchParams;
   return typeof search === "string" ? search.trim() : "";
+}
+
+async function readCategory(
+  searchParams: Props["searchParams"],
+): Promise<Category | undefined> {
+  const { type } = await searchParams;
+  return type === "otc" || type === "prescription" ? type : undefined;
 }
 
 export default function MedicationsPage({
@@ -41,43 +49,60 @@ async function Search({ searchParams }: Props) {
 
 async function Results({ searchParams }: Props) {
   const term = await readTerm(searchParams);
-  const { items, total } = await listMedications(term);
+  const category = await readCategory(searchParams);
+  const { items, total } = await listMedications(term, category);
 
   if (items.length === 0) {
     return (
-      <p className="mt-12 max-w-2xl text-xl leading-relaxed">
-        {term ? (
-          <>
-            No medication here matches “{term}”. RxAssist holds only a small set
-            of labels so far.{" "}
-            <Link
-              href="/medications"
-              className="font-semibold text-accent hover:underline"
-            >
-              See all medications
-            </Link>
-          </>
-        ) : (
-          "No labels are loaded yet. The README explains how to load the example labels."
-        )}
-      </p>
+      <>
+        <Filter term={term} selected={category} />
+        <p className="mt-12 max-w-2xl text-xl leading-relaxed">
+          {term ? (
+            <>
+              No medication here matches “{term}”. RxAssist holds only a small
+              set of labels so far.{" "}
+              <Link
+                href="/medications"
+                className="font-semibold text-accent hover:underline"
+              >
+                See all medications
+              </Link>
+            </>
+          ) : (
+            "No labels are loaded yet. The README explains how to load the example labels."
+          )}
+        </p>
+      </>
     );
   }
 
   return (
     <>
-      <ul className="mt-12 grid gap-3 sm:grid-cols-2 sm:gap-4">
-        {items.map(({ rxcui, name, label_count }) => (
+      <Filter term={term} selected={category} />
+      <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map(({ rxcui, name, label_count, categories, brands }) => (
           <li key={rxcui}>
             <Link
               href={`/medications/${rxcui}`}
-              className="flex min-h-36 flex-col justify-between gap-6 rounded-3xl bg-tint p-6 transition-colors duration-200 hover:bg-accent hover:text-on-accent focus-visible:bg-accent focus-visible:text-on-accent sm:min-h-48 sm:p-8"
+              className="flex h-full min-h-40 flex-col justify-between gap-6 rounded-3xl bg-tint p-6 transition-colors duration-200 hover:bg-accent hover:text-on-accent focus-visible:bg-accent focus-visible:text-on-accent"
             >
-              <span className="text-3xl font-extrabold tracking-[-0.035em] [overflow-wrap:anywhere] first-letter:uppercase lg:text-5xl">
-                {name}
-              </span>
               <span>
-                {label_count === 1 ? "1 label" : `${label_count} labels`}
+                <span className="block text-2xl leading-tight font-extrabold tracking-[-0.03em] [overflow-wrap:anywhere] first-letter:uppercase sm:text-3xl">
+                  {name}
+                </span>
+                {brands.length > 0 && (
+                  <span className="mt-1.5 block text-lg">
+                    {brands.join(", ")}
+                  </span>
+                )}
+              </span>
+              <span className="flex flex-wrap items-center gap-2">
+                {categories.map((item) => (
+                  <CategoryBadge key={item} category={item} />
+                ))}
+                <span className="ml-auto">
+                  {label_count === 1 ? "1 label" : `${label_count} labels`}
+                </span>
               </span>
             </Link>
           </li>
@@ -89,5 +114,32 @@ async function Results({ searchParams }: Props) {
         </p>
       )}
     </>
+  );
+}
+
+function Filter({ term, selected }: { term: string; selected?: Category }) {
+  const options = [undefined, "otc", "prescription"] as const;
+  return (
+    <nav aria-label="Type of medication" className="mt-8">
+      <ul className="flex w-fit flex-wrap gap-1 rounded-3xl bg-soft p-1">
+        {options.map((option) => (
+          <li key={option ?? "all"}>
+            <Link
+              href={{
+                pathname: "/medications",
+                query: {
+                  ...(term && { search: term }),
+                  ...(option && { type: option }),
+                },
+              }}
+              aria-current={option === selected || undefined}
+              className="block rounded-full px-4 py-2.5 font-semibold text-muted hover:text-ink aria-[current]:bg-page aria-[current]:text-ink aria-[current]:shadow-sm sm:px-5"
+            >
+              {option ? categoryName[option] : "All"}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }

@@ -1,36 +1,45 @@
 import asyncio
 import json
+from dataclasses import replace
 from uuid import UUID
 
 import httpx2
 import pytest
 from claude_data import fake_client, reply
-from search_data import WordEmbedder, add_indexed_labels
-from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+from search_data import WordEmbedder, add_indexed_labels, label
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 
 from rxassist_core.config import Settings
 from rxassist_core.generation.answers import (
+    AMOUNT,
     Answer,
     Answerer,
+    CheckedCitation,
+    CheckedStatement,
     Citation,
     Decision,
     Problem,
     Stage,
     Statement,
+    _name_products,
+    _within_budget,
     build_prompt,
     check,
 )
 from rxassist_core.generation.claude import Claude
+from rxassist_core.models import Label, LabelCategory, Section
 from rxassist_core.quotes import find_quote
 from rxassist_core.retrieval.indexing import index_version
 from rxassist_core.retrieval.search import Passage, Searcher
 from rxassist_core.retrieval.word_index import OpenSearchIndex
+from rxassist_core.symptoms import Option
 
 
 def passage(text: str, start: int = 0) -> Passage:
     return Passage(
         set_id=UUID(int=1),
         version=1,
+        category=LabelCategory.PRESCRIPTION,
         label_title="Alpha 10 mg",
         manufacturer="Example Labs",
         section_position=2,
@@ -97,6 +106,23 @@ class EqualReranker:
         return [1.0 for _ in passages]
 
 
+async def add_headache_product(engine: AsyncEngine) -> None:
+    async with AsyncSession(engine) as session, session.begin():
+        product = label(
+            UUID(int=77),
+            1,
+            "Gamma",
+            [
+                Section(position=1, depth=0, loinc_code="34067-9", text="Relieves headache."),
+                Section(position=2, depth=0, loinc_code="50570-1", text="Not with alcohol."),
+                Section(position=3, depth=0, loinc_code="34068-7", text="Take two tablets."),
+            ],
+            Label(set_id=UUID(int=77)),
+        )
+        product.category = LabelCategory.OTC
+        session.add(product)
+
+
 def ask(database: str, question: str, response: httpx2.Response) -> tuple[list[object], list[str]]:
     prompts: list[str] = []
 
@@ -110,6 +136,7 @@ def ask(database: str, question: str, response: httpx2.Response) -> tuple[list[o
         word_index = OpenSearchIndex(settings)
         try:
             await add_indexed_labels(engine)
+            await add_headache_product(engine)
             searcher = Searcher(
                 WordEmbedder(), word_index, EqualReranker(), index_version(settings)
             )
@@ -164,3 +191,90 @@ def test_statements_are_dropped_when_claude_declines(database: str) -> None:
     answer = events[-1]
     assert isinstance(answer, Answer)
     assert (answer.decision, answer.statements) == (Decision.PERSONAL_ADVICE, [])
+
+
+@pytest.mark.integration
+def test_a_symptom_is_answered_from_the_labels_that_name_it(database: str) -> None:
+    draft = {
+        "decision": "answer",
+        "statements": [
+            {"text": "Not with alcohol.", "citations": [{"quote": "Not with alcohol", "source": 2}]}
+        ],
+        "fully_answered": True,
+    }
+    events, [prompt] = ask(database, "I have a headache what to do?", reply(draft))
+
+    answer = events[-1]
+    assert isinstance(answer, Answer)
+    assert [item.text for item in answer.statements] == ["Not with alcohol."]
+    assert prompt.count("Label: Gamma") == prompt.count("Label: ") == 2
+    assert "<products>\nGamma: " in prompt
+    # Claude cannot repeat a dose that it does not see.
+    assert "two tablets" not in prompt
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize(
+    "question", ["the worst headache of my life", "my baby has a fever", "I want to end my life"]
+)
+def test_claude_is_not_asked_when_a_person_should_help(database: str, question: str) -> None:
+    events, prompts = ask(database, question, reply({}))
+    answer = events[-1]
+    assert isinstance(answer, Answer)
+    assert (answer.decision, prompts) == (Decision.PERSONAL_ADVICE, [])
+
+
+def test_label_text_for_a_symptom_is_limited() -> None:
+    long = Option(["a"], [], "", None, None, None, [passage("x" * 5_000)] * 5)
+    passages, every_option = _within_budget([long] * 4)
+
+    assert (len(passages), every_option) == (10, False)
+    assert {(len(item.text), item.end_offset) for item in passages} == {(1_500, 1_500)}
+    assert _within_budget([long])[1]
+
+
+def test_products_are_named_from_the_cited_label() -> None:
+    first, second = (replace(passage("Warning."), set_id=UUID(int=number)) for number in (1, 2))
+    options = [
+        Option([name], [], "", None, None, None, [item])
+        for name, item in (("a", first), ("b", second))
+    ]
+
+    def about(*cited: int) -> CheckedStatement:
+        return CheckedStatement("x", [CheckedCitation(item, "", 0, 0) for item in cited])
+
+    named, all_covered = _name_products([about(0, 1), about(1)], [first, second], options)
+
+    assert [item.ingredients for item in named] == [[], ["b"]]
+    # Nothing is said about the first product.
+    assert not all_covered
+    assert _name_products([about(0), about(1)], [first, second], options)[1]
+
+
+@pytest.mark.parametrize(
+    ("text", "is_amount"),
+    [
+        ("Do not take more than 4,000 mg in 24 hours.", True),
+        ("Take two tablets.", True),
+        ("Use it every 4 hours.", True),
+        ("The risk is higher with 3 or more alcoholic drinks every day.", False),
+        ("Stop after 14 days, or if you are 60 or older.", False),
+        ("For heartburn on 2 or more days a week.", False),
+    ],
+)
+def test_amounts_are_recognized(text: str, is_amount: bool) -> None:
+    assert bool(AMOUNT.search(text)) is is_amount
+
+
+@pytest.mark.integration
+def test_a_dose_for_a_symptom_is_removed(database: str) -> None:
+    statements = [
+        {"text": text, "citations": [{"quote": "Not with alcohol", "source": 2}]}
+        for text in ("Not with alcohol.", "Take two tablets.")
+    ]
+    draft = {"decision": "answer", "statements": statements, "fully_answered": True}
+    events, _ = ask(database, "I have a headache", reply(draft))
+    answer = events[-1]
+    assert isinstance(answer, Answer)
+    assert [item.text for item in answer.statements] == ["Not with alcohol."]
+    assert answer.problems == [Problem.AMOUNT]
