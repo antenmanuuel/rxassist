@@ -10,6 +10,13 @@ package = false
 
 [tool.uv.sources]
 rxassist-api = { workspace = true }
+# On Linux the default package brings several gigabytes for graphics cards that servers lack.
+torch = { index = "pytorch-cpu", marker = "sys_platform == 'linux'" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [tool.uv.workspace]
 members = ["packages/*", "services/*"]

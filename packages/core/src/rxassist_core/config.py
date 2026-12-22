@@ -30,6 +30,10 @@ class Settings(BaseSettings):
     opensearch_url: str = "http://localhost:9200"
     opensearch_index: str = "rxassist-chunks"
 
+    # Keeps slow search results for a while. Search also works without it.
+    redis_url: SecretStr = SecretStr("redis://localhost:6379/0")
+    search_cache_seconds: int = Field(default=3600, ge=1, le=86400)
+
     # Without a key, everything works except written answers.
     anthropic_api_key: SecretStr | None = None
     # Same measured quality as Opus 5.6 on our questions, at half the price (decision 8).
@@ -45,6 +49,9 @@ class Settings(BaseSettings):
 
     # Loading takes seconds, so the API does it at startup and not for the first question.
     preload_model: bool = True
+    # Load the models before accepting requests. Use it with several copies behind a balancer, so
+    # that a restarted copy gets no searches until it can answer them quickly.
+    wait_for_models: bool = False
 
 
 @lru_cache

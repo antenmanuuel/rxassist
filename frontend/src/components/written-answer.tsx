@@ -21,7 +21,11 @@ const stages: { value: Stage; name: string }[] = [
   { value: "checking", name: "Checking every quote" },
 ];
 
-export const failures: Record<FailureReason, string> = {
+/** "too_many" comes from the limit for each visitor, before the question reaches the API. */
+export type Failure = FailureReason | "too_many";
+
+export const failures: Record<Failure, string> = {
+  too_many: "You’ve asked several questions in a short time.",
   search_unavailable: "The labels can’t be searched right now.",
   claude_unavailable: "The writing service can’t be reached right now.",
   spending_limit: "This month’s budget for written answers is used up.",
@@ -33,7 +37,7 @@ type State =
   | { step: "idle" }
   | { step: "working"; stage: Stage }
   | { step: "done"; answer: Answer }
-  | { step: "failed"; reason: FailureReason };
+  | { step: "failed"; reason: Failure };
 
 /** Writes an answer only when asked, because each one costs money. */
 export function WrittenAnswer({
@@ -69,6 +73,8 @@ export function WrittenAnswer({
             last = { step: "failed", reason: event.reason };
           }
         }
+      } else if (response.status === 429) {
+        last = { step: "failed", reason: "too_many" };
       }
     } catch {
       // Shown as a failure below, unless the reader stopped it.

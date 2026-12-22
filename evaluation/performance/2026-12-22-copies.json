@@ -1,0 +1,159 @@
+{
+  "question_kind": "new searches, never in the cache",
+  "through": "nginx",
+  "copies": {
+    "1": {
+      "measured_at": "2026-12-22T19:07:50+00:00",
+      "seconds_each": 5.0,
+      "different_requests": {
+        "search": 60,
+        "new searches": 60,
+        "symptom products": 6,
+        "nearby stores": 10,
+        "medication list": 1,
+        "label sections": 1
+      },
+      "results": {
+        "new searches": [
+          {
+            "people": 1,
+            "requests": 57,
+            "failed": 0,
+            "per_second": 11.4,
+            "p50_ms": 81.7,
+            "p95_ms": 117.4,
+            "p99_ms": 218.3
+          },
+          {
+            "people": 5,
+            "requests": 143,
+            "failed": 0,
+            "per_second": 27.6,
+            "p50_ms": 172.2,
+            "p95_ms": 226.5,
+            "p99_ms": 376.4
+          },
+          {
+            "people": 20,
+            "requests": 168,
+            "failed": 0,
+            "per_second": 30.6,
+            "p50_ms": 597.5,
+            "p95_ms": 857.3,
+            "p99_ms": 987.8
+          }
+        ]
+      }
+    },
+    "2": {
+      "measured_at": "2026-12-22T19:08:13+00:00",
+      "seconds_each": 5.0,
+      "different_requests": {
+        "search": 60,
+        "new searches": 60,
+        "symptom products": 6,
+        "nearby stores": 10,
+        "medication list": 1,
+        "label sections": 1
+      },
+      "results": {
+        "new searches": [
+          {
+            "people": 1,
+            "requests": 54,
+            "failed": 0,
+            "per_second": 10.7,
+            "p50_ms": 88.5,
+            "p95_ms": 116.6,
+            "p99_ms": 209.7
+          },
+          {
+            "people": 5,
+            "requests": 140,
+            "failed": 0,
+            "per_second": 27.1,
+            "p50_ms": 175.0,
+            "p95_ms": 263.9,
+            "p99_ms": 356.7
+          },
+          {
+            "people": 20,
+            "requests": 154,
+            "failed": 0,
+            "per_second": 27.9,
+            "p50_ms": 640.4,
+            "p95_ms": 1061.7,
+            "p99_ms": 1691.3
+          }
+        ]
+      }
+    },
+    "3": {
+      "measured_at": "2026-12-22T19:08:36+00:00",
+      "seconds_each": 5.0,
+      "different_requests": {
+        "search": 60,
+        "new searches": 60,
+        "symptom products": 6,
+        "nearby stores": 10,
+        "medication list": 1,
+        "label sections": 1
+      },
+      "results": {
+        "new searches": [
+          {
+            "people": 1,
+            "requests": 62,
+            "failed": 0,
+            "per_second": 12.2,
+            "p50_ms": 80.3,
+            "p95_ms": 92.2,
+            "p99_ms": 201.4
+          },
+          {
+            "people": 5,
+            "requests": 145,
+            "failed": 0,
+            "per_second": 28.1,
+            "p50_ms": 167.5,
+            "p95_ms": 227.5,
+            "p99_ms": 394.2
+          },
+          {
+            "people": 20,
+            "requests": 150,
+            "failed": 0,
+            "per_second": 27.9,
+            "p50_ms": 645.4,
+            "p95_ms": 1176.5,
+            "p99_ms": 1756.1
+          }
+        ]
+      }
+    }
+  },
+  "one_of_three_killed": {
+    "measured_at": "2026-12-22T19:10:06+00:00",
+    "copies": 3,
+    "people": 6,
+    "before_crash": {
+      "searches": 162,
+      "failed": 0,
+      "median_ms": 207,
+      "slowest_ms": 248
+    },
+    "after_crash": {
+      "searches": 179,
+      "failed": 0,
+      "median_ms": 202,
+      "slowest_ms": 2211
+    },
+    "after_restart": {
+      "searches": 345,
+      "failed": 0,
+      "median_ms": 209,
+      "slowest_ms": 253
+    },
+    "restart_seconds": 5.4
+  }
+}

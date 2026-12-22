@@ -354,3 +354,33 @@ and 11. No paid calls.
 - Small screens have a menu with every main page. Before, only two were in the top bar
 - Checked the production build in Chrome at 1440, 820 and 390 px: no sideways scroll or console errors
 - Checks: 100 frontend tests, tsc, eslint, prettier and the build passed. Python code did not change
+
+### Redis cache, 2026-12-22
+
+- Measured the API with 1, 5 and 20 simulated people first. Only search was slow, so only search is cached
+- Repeated questions: P95 with 20 people went from 1,958 to 114 ms. New questions did not get faster
+- Stopped Redis while the API ran: searches took 0.15 to 0.18 seconds and none failed
+- One new test had a race, and two tests expected the old `/ready` answer. One of those was still wrong in
+  the commit that added the cache, and is fixed in the one after the documentation
+- Checks: 291 Python and 101 frontend tests, Ruff, mypy, tsc, eslint and the build passed
+
+### Faster new searches and API copies, 2026-12-22
+
+- The reranker reads 8 instead of 20 passages for a named medication. The first version did that for every
+  search. The full evaluation showed fewer correct sections without a named medication, so it was limited
+- Tried one, two and three copies of the API. They are not faster on one laptop, but one can crash without
+  failed searches. Three problems were found and fixed on the way ([results](benchmark-results.md))
+- `benchmark_api.py` could repeat "new" questions between runs. Numbers now start from the time in
+  milliseconds
+- The user moved AWS ahead of Kafka, because many jobs ask for it
+- Checks: 292 Python tests, Ruff and mypy passed
+
+### Public version and limits for visitors, 2026-12-22
+
+- Two container images and a setup for one server. On the laptop it ran 36 seconds after starting from
+  nothing, with a copy of the database, and used about 1.9 GB of memory
+- Tested as a visitor: 5 of 7 answers and 14 of 40 searches at once passed, the others got status 429.
+  A made-up address did not avoid the limit, and the emergency check still worked
+- Searched the logs of every service for words from the questions: none found
+- PyTorch for Linux now comes without parts for graphics cards
+- Written answers are off in the public version, because it has no Claude key

@@ -346,6 +346,16 @@ export interface components {
             /** Question */
             question: string;
         };
+        /**
+         * CacheUse
+         * @description Searches since Redis started, over every copy of the API.
+         */
+        CacheUse: {
+            /** Hits */
+            hits: number;
+            /** Misses */
+            misses: number;
+        };
         /** CitationItem */
         CitationItem: {
             /** Source */
@@ -669,6 +679,11 @@ export interface components {
              * @enum {string}
              */
             word_search: "ok" | "unavailable";
+            /**
+             * Cache
+             * @enum {string}
+             */
+            cache: "ok" | "unavailable";
         };
         /** ReadinessResponse */
         ReadinessResponse: {
@@ -678,6 +693,7 @@ export interface components {
              */
             status: "ready" | "not_ready";
             checks: components["schemas"]["ReadinessChecks"];
+            cache_use: components["schemas"]["CacheUse"] | null;
         };
         /**
          * SearchMethod

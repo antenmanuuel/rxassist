@@ -45,13 +45,18 @@ happens on `main`.
 - `/assistant`: a LangChain agent that chooses among eight MCP tools for questions with several parts
   ([decision 16](decisions/0016-let-claude-choose-tools-with-langchain.md)). Right tools for 22 of 24
   questions
-- 281 Python tests and 100 frontend tests
+- Redis keeps the results of slow searches for an hour, shared by every copy of the API
+  ([decision 18](decisions/0018-cache-slow-searches-in-redis.md))
+- The whole system runs on one server from two container images, with nginx in front and a limit for each
+  visitor ([decision 21](decisions/0021-limit-visitors-at-the-edge.md)). Tried on the laptop, not on AWS
+- GitHub Actions runs every check after each push
+- 292 Python tests and 103 frontend tests
 
 ## Next
 
 1. Review Phases 1 to 9 with the user, including the 70 questions and a sample of answers
 2. Connect Claude Code and try the questions on `/connect`. No assistant conversation was tested
-3. Redis next (Phase 11, moved forward at the user's request): measure first, then cache what is slow
+3. AWS with CDK and deployment from GitHub Actions, then Kafka
 4. Then Phase 10: load labels and store lists through Kafka, compared with loading them directly
 
 ## Open issues
@@ -64,8 +69,7 @@ happens on `main`.
 - Setup for Claude Desktop follows the official guide but was not tried
 - The API key was pasted into a chat on 2026-12-21. Replace it in the Claude Console
 - Two answers of the assistant in the browser used about $0.07; nobody judged its statements yet
-- Answers and the MCP forms have a limit for the whole app, not for each visitor. Add one in Phase 12
-  (Phase 12), before any deployment
+- Limits for each visitor exist only behind the public edge, not in the development setup
 - Stopping an answer keeps its highest possible cost, about $0.10 with Sonnet
 - Support for statements was judged by Claude, not by a person
 - Claude wrote the 60 questions and their expected sections; the user has not reviewed

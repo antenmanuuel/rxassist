@@ -8,6 +8,7 @@ from sqlalchemy import delete, exists, select
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 from sqlalchemy.orm import selectinload
 
+from rxassist_core.cache import Cache
 from rxassist_core.config import Settings, get_settings
 from rxassist_core.database import create_engine
 from rxassist_core.models import Chunk, LabelVersion, Product, Section
@@ -116,15 +117,20 @@ async def _run() -> None:
     settings = get_settings()
     engine = create_engine(settings)
     word_index = OpenSearchIndex(settings)
+    cache = Cache(settings)
     try:
         embedder = BgeEmbedder(settings, allow_download=True)
         print(f"Indexed {await index_labels(engine, embedder, settings)} label versions")
         print(f"Copied {await word_index.rebuild(engine)} passages to OpenSearch")
+        # Results found while OpenSearch was still out of date must not stay.
+        if not await cache.forget_all():
+            print("Redis is not running, so there is no cache to clear")
         # The API never downloads models, so make sure that this one is here too.
         await asyncio.to_thread(CrossEncoderReranker(settings, allow_download=True).load)
     except WordSearchUnavailableError as error:
         raise SystemExit(f"{error}. Search by meaning still works.") from error
     finally:
+        await cache.close()
         await word_index.close()
         await engine.dispose()
 

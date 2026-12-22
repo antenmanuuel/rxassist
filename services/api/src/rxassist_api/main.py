@@ -27,6 +27,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.engine = services.engine
         app.state.word_index = services.word_index
         app.state.searcher = services.searcher
+        app.state.cache = services.cache
         claude_client = create_client(settings)
         claude = Claude(claude_client, services.engine, settings)
         # The Phase 8 workflow. The fixed steps stay as the baseline in the evaluation.

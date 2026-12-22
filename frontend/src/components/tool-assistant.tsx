@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 
-import { type FailureReason, readEvents } from "@/lib/answers";
+import { readEvents } from "@/lib/answers";
 import {
   type AssistantAnswer,
   type AssistantStreamEvent,
@@ -18,6 +18,7 @@ import {
   Button,
   CitedStatement,
   CopyButton,
+  type Failure,
   failures,
   Message,
   Notices,
@@ -33,7 +34,7 @@ type State =
   | { step: "idle" }
   | { step: "working" }
   | { step: "done"; result: AssistantAnswer }
-  | { step: "failed"; reason: FailureReason };
+  | { step: "failed"; reason: Failure };
 
 /** Runs only when asked, because each question costs money. */
 export function ToolAssistant() {
@@ -77,6 +78,8 @@ export function ToolAssistant() {
             last = { step: "failed", reason: event.reason };
           }
         }
+      } else if (response.status === 429) {
+        last = { step: "failed", reason: "too_many" };
       }
     } catch {
       // Shown as a failure below, unless the reader stopped it.

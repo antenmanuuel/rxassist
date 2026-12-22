@@ -1,0 +1,99 @@
+# The whole system on one server. Only the edge can be reached from outside.
+#
+#   docker compose -f infrastructure/compose.yml --env-file .env up -d --build
+name: rxassist-public
+
+x-service: &service
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    options: { max-size: 10m, max-file: "3" }
+
+services:
+  edge:
+    <<: *service
+    image: nginx:1.30.9-alpine
+    ports: ["${EDGE_ADDRESS:-127.0.0.1:8088}:8080"]
+    volumes: ["./edge.conf:/etc/nginx/nginx.conf:ro"]
+    depends_on:
+      web: { condition: service_healthy }
+
+  web:
+    <<: *service
+    image: rxassist-web
+    build: { context: ../frontend, dockerfile: ../infrastructure/web.Dockerfile }
+    environment:
+      RXASSIST_API_URL: http://api:8000
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  api:
+    <<: *service
+    image: rxassist-api
+    build: { context: .., dockerfile: infrastructure/api.Dockerfile }
+    environment:
+      RXASSIST_ENVIRONMENT: production
+      RXASSIST_DATABASE_URL: postgresql+asyncpg://rxassist:${POSTGRES_PASSWORD:?}@postgres:5432/rxassist
+      RXASSIST_OPENSEARCH_URL: http://opensearch:9200
+      RXASSIST_REDIS_URL: redis://redis:6379/0
+      RXASSIST_WAIT_FOR_MODELS: "true"
+      # No Claude key: written answers are off, so visitors cannot spend money.
+    depends_on:
+      postgres: { condition: service_healthy }
+      opensearch: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      # Whether the process answers. A database problem is not solved by restarting the API.
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8000), 3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  postgres:
+    <<: *service
+    image: pgvector/pgvector:1.0.0-pg18
+    environment:
+      POSTGRES_USER: rxassist
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: rxassist
+    volumes: ["postgres-data:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rxassist -d rxassist"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  opensearch:
+    <<: *service
+    image: opensearchproject/opensearch:3.10.1
+    environment:
+      discovery.type: single-node
+      # No password: only the API can reach it, on a network inside this server.
+      DISABLE_SECURITY_PLUGIN: "true"
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+      OPENSEARCH_JAVA_OPTS: -Xms512m -Xmx512m
+    volumes: ["opensearch-data:/usr/share/opensearch/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf localhost:9200/_cluster/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+
+  redis:
+    <<: *service
+    image: redis:8.12.2-alpine
+    command: redis-server --save "" --appendonly no --maxmemory 64mb --maxmemory-policy volatile-lru
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres-data:
+  opensearch-data:

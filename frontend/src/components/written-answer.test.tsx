@@ -105,6 +105,13 @@ test("personal questions go to a professional", async () => {
   expect(await screen.findByText(/doctor or pharmacist/)).toBeVisible();
 });
 
+test("says when a visitor reached the limit", async () => {
+  fetchMock.mockResolvedValue(new Response("", { status: 429 }));
+  render(<WrittenAnswer question="Is there a rash?" matchMedication />);
+  await userEvent.click(screen.getByRole("button"));
+  expect(await screen.findByText(/several questions in a short/)).toBeVisible();
+});
+
 test("a failure can be repeated, but not when the budget is used up", async () => {
   await write({ type: "failed", reason: "claude_unavailable" });
   await userEvent.click(

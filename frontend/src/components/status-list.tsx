@@ -1,4 +1,8 @@
-import type { DatabaseStatus, SystemStatus } from "@/lib/system-status";
+import type {
+  CacheStatus,
+  DatabaseStatus,
+  SystemStatus,
+} from "@/lib/system-status";
 
 type Row = { name: string; state: string; ok: boolean; help?: string };
 
@@ -39,7 +43,28 @@ function toRows(status: SystemStatus): Row[] {
           ok: false,
           help: "Search still works, but may miss matches. Start it with docker compose up -d and run rxassist-index.",
         },
+    cacheRow(status.cache),
   ];
+}
+
+function cacheRow(cache: CacheStatus): Row {
+  if (!cache) {
+    return {
+      name: "Redis",
+      state: "Not connected",
+      ok: false,
+      help: "Everything still works, but repeated searches are slower. Start it with docker compose up -d.",
+    };
+  }
+  const total = cache.hits + cache.misses;
+  return {
+    name: "Redis",
+    state: "Connected",
+    ok: true,
+    help: total
+      ? `${cache.hits.toLocaleString("en-US")} of ${total.toLocaleString("en-US")} searches were already known and answered from the cache.`
+      : undefined,
+  };
 }
 
 export function StatusList({ status }: { status: SystemStatus }) {

@@ -29,7 +29,8 @@ def test_ready_reports_an_unreachable_database_without_leaking_details(
     assert response.status_code == 503
     assert response.json() == {
         "status": "not_ready",
-        "checks": {"database": "unreachable", "word_search": "unavailable"},
+        "checks": {"database": "unreachable", "word_search": "unavailable", "cache": "unavailable"},
+        "cache_use": None,
     }
     assert "readiness check failed" in caplog.text
     assert "not-a-real-password" not in response.text + caplog.text

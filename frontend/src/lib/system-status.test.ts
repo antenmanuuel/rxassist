@@ -23,12 +23,14 @@ async function statusFor(response: Response | Error) {
 test("reports a connected database", async () => {
   const body = {
     status: "ready",
-    checks: { database: "ok", word_search: "ok" },
+    checks: { database: "ok", word_search: "ok", cache: "ok" },
+    cache_use: { hits: 3, misses: 1 },
   };
   expect(await statusFor(Response.json(body))).toEqual({
     api: "running",
     database: "ok",
     wordSearch: true,
+    cache: { hits: 3, misses: 1 },
   });
 });
 
@@ -41,6 +43,7 @@ test("reads which dependency failed from a 503", async () => {
     api: "running",
     database: "unreachable",
     wordSearch: false,
+    cache: null,
   });
 });
 

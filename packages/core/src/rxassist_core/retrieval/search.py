@@ -20,8 +20,12 @@ from rxassist_core.retrieval.word_index import Candidate, WordIndex, WordSearchU
 
 # How many sections each search contributes before the lists are combined.
 CANDIDATES = 50
-# How many combined sections the reranker reads. It takes most of the search time.
+# How many combined sections the reranker reads. It takes most of the search time, so it reads fewer
+# where that finds as much: up to five results from chosen labels. In all labels it needs the full
+# number, or it misses more sections (decision 19).
 RERANK_CANDIDATES = 20
+NARROW_CANDIDATES = 8
+NARROW_LIMIT = 5
 # From the paper that introduced reciprocal rank fusion. Larger values make the first
 # places count less.
 FUSION_CONSTANT = 60
@@ -70,6 +74,10 @@ class SearchOutcome:
     medications: list[str]
     # False if BM25 should have been used but OpenSearch was not available.
     complete: bool = True
+
+
+def candidates_for(limit: int, *, narrowed: bool) -> int:
+    return NARROW_CANDIDATES if narrowed and limit <= NARROW_LIMIT else RERANK_CANDIDATES
 
 
 def fuse(*rankings: Sequence[Candidate]) -> list[Candidate]:
@@ -167,7 +175,10 @@ class Searcher:
                 )
                 complete = by_words is not None
                 found = fuse(by_words or [], by_meaning)
-                found = found[: RERANK_CANDIDATES if method is SearchMethod.RERANKED else limit]
+                if method is SearchMethod.RERANKED:
+                    found = found[: candidates_for(limit, narrowed=label_ids is not None)]
+                else:
+                    found = found[:limit]
 
         passages = await self._read(session, found)
         if not passages:
@@ -263,7 +274,7 @@ class Searcher:
             Passage(
                 set_id=row.set_id,
                 version=row.version,
-                category=row.category,
+                category=LabelCategory(row.category),
                 label_title=row.label_title,
                 manufacturer=row.manufacturer,
                 section_position=row.section_position,

@@ -2,6 +2,101 @@
 
 Only measured results, with the method needed to repeat them.
 
+## Fewer reranked passages, and several API copies, 2026-12-22
+
+New questions only, so the cache never helps. Through nginx, 5 seconds for each value, no failures.
+
+| | P95, 1 person | P95, 5 people | P95, 20 people | Per second, 20 people |
+|---|---|---|---|---|
+| Before: 20 passages, 1 copy | 211 ms | 432 ms | 1,880 ms | 13.9 |
+| 8 passages for a named medication, 1 copy | 117 ms | 227 ms | 857 ms | 30.6 |
+| The same, 2 copies | 117 ms | 264 ms | 1,062 ms | 27.9 |
+| The same, 3 copies | 92 ms | 228 ms | 1,177 ms | 27.9 |
+
+- Reading fewer passages more than doubles the searches per second
+- More copies on one laptop do not help. One copy already uses every core. Several computers were not tried
+
+Quality on 54 questions, with 20 passages and now:
+
+| | Recall@5 | MRR@5 |
+|---|---|---|
+| Medication named, filter on | 0.852, now 0.847 | 0.926, now 0.932 |
+| Filter off | 0.868, unchanged | unchanged |
+
+Reading 8 passages in all labels was tried too. Recall fell from 0.868 to 0.780, so it was not kept.
+
+**One of three copies killed** while 6 people search, then started again: 686 searches, none failed.
+The median stayed at about 0.2 seconds. The slowest took 2.2 seconds, because the dead copy still held
+a lock in Redis, which expires after 2 seconds.
+
+The first tries had problems, now fixed: nginx used up its tries on an IPv6 address that Docker cannot
+reach, so 7 searches failed. The lock lasted 5 seconds. A restarted copy took searches before its models
+were loaded, which cost 3 seconds.
+
+```bash
+docker compose --profile copies up -d
+uv run python scripts/crash_test.py
+```
+
+Everything: `evaluation/performance/2026-12-22-copies.json` and
+`evaluation/results/2026-12-22-search-137-labels_fewer-passages.json`.
+
+## Search with the Redis cache, 2026-12-22
+
+The same test as below, with 7 seconds for each value. No request failed. P95 in milliseconds:
+
+| | 1 person | 5 people | 20 people | Searches per second, 20 people |
+|---|---|---|---|---|
+| Before, no cache | 188 | 410 | 1,958 | 13.5 |
+| Repeated questions, with cache | 180 | 9.5 | 114 | 630 |
+| New questions, with cache | 211 | 432 | 1,880 | 13.9 |
+
+- With repeated questions, P95 for 20 people is 94% lower. The run with 1 person started with an empty
+  cache, so it still includes the first search of each question
+- New questions gain nothing. The cache does not remove the queue for the reranking model
+- In a test with two caches, 20 callers with the same new question caused one computation
+- With Redis stopped, searches took 0.15 to 0.18 seconds and none failed. The cache was used again
+  within 6 seconds of starting it
+
+Limits: the repeated run draws from only 60 questions, without pauses. That is close to the best case.
+The gain for real visitors depends on how often they repeat a question, which is not known.
+
+```bash
+uv run python scripts/benchmark_api.py --only search "new searches" --seconds 7
+```
+
+Everything: `evaluation/performance/2026-12-22-with-cache.json`.
+
+## API under load, before caching, 2026-12-22
+
+One API process on a laptop with 15 cores, which also ran PostgreSQL, OpenSearch and the test itself.
+Each person sends the next request as soon as the last one is answered, for 5 seconds. No request
+failed. P95 in milliseconds:
+
+| Request | 1 person | 5 people | 20 people | Requests per second, 20 people |
+|---|---|---|---|---|
+| Search | 188 | 410 | 1,958 | 13.5 |
+| Products for a symptom | 18 | 179 | 409 | 70 |
+| Nearby stores | 23 | 26 | 55 | 488 |
+| Medication list | 13 | 21 | 76 | 346 |
+| Sections of a label | 5 | 9 | 49 | 584 |
+
+- **Search is the only slow one.** It stops at about 13 searches per second, whether 5 or 20 people
+  ask. The reranking model scores one search at a time behind a lock, so the others wait. That this
+  lock is the cause is likely from the code, but not measured on its own
+- The rest is fast enough. A cache there would add complexity for little gain
+
+Limits: 5 seconds for each value, so the search numbers for 20 people come from 82 requests. The
+questions are the 60 development and validation questions, chosen at random. Real visitors would not
+all ask without a pause.
+
+```bash
+uv run uvicorn rxassist_api.main:create_app --factory --port 8001
+uv run python scripts/benchmark_api.py --output evaluation/performance/result.json
+```
+
+Everything: `evaluation/performance/2026-12-22-before-cache.json`.
+
 ## Which tools the assistant chooses, 2026-12-22
 
 24 questions with expected tools and an expected decision, written and committed before the first

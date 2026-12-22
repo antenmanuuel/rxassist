@@ -1,0 +1,72 @@
+{
+  "measured_at": "2026-12-22T18:45:48+00:00",
+  "seconds_each": 7.0,
+  "different_requests": {
+    "search": 60,
+    "new searches": 60,
+    "symptom products": 6,
+    "nearby stores": 10,
+    "medication list": 1,
+    "label sections": 1
+  },
+  "results": {
+    "search": [
+      {
+        "people": 1,
+        "requests": 84,
+        "failed": 0,
+        "per_second": 11.9,
+        "p50_ms": 5.1,
+        "p95_ms": 180.0,
+        "p99_ms": 193.3
+      },
+      {
+        "people": 5,
+        "requests": 5227,
+        "failed": 0,
+        "per_second": 746.0,
+        "p50_ms": 5.0,
+        "p95_ms": 9.5,
+        "p99_ms": 13.6
+      },
+      {
+        "people": 20,
+        "requests": 4423,
+        "failed": 0,
+        "per_second": 629.8,
+        "p50_ms": 18.8,
+        "p95_ms": 114.3,
+        "p99_ms": 274.2
+      }
+    ],
+    "new searches": [
+      {
+        "people": 1,
+        "requests": 40,
+        "failed": 0,
+        "per_second": 5.6,
+        "p50_ms": 178.9,
+        "p95_ms": 210.5,
+        "p99_ms": 225.6
+      },
+      {
+        "people": 5,
+        "requests": 95,
+        "failed": 0,
+        "per_second": 13.1,
+        "p50_ms": 377.5,
+        "p95_ms": 432.0,
+        "p99_ms": 448.6
+      },
+      {
+        "people": 20,
+        "requests": 109,
+        "failed": 0,
+        "per_second": 13.9,
+        "p50_ms": 1316.0,
+        "p95_ms": 1880.0,
+        "p99_ms": 1973.9
+      }
+    ]
+  }
+}

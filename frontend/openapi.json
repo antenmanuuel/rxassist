@@ -1026,6 +1026,25 @@
         ],
         "title": "AssistantRequest"
       },
+      "CacheUse": {
+        "properties": {
+          "hits": {
+            "type": "integer",
+            "title": "Hits"
+          },
+          "misses": {
+            "type": "integer",
+            "title": "Misses"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hits",
+          "misses"
+        ],
+        "title": "CacheUse",
+        "description": "Searches since Redis started, over every copy of the API."
+      },
       "CitationItem": {
         "properties": {
           "source": {
@@ -1849,12 +1868,21 @@
               "unavailable"
             ],
             "title": "Word Search"
+          },
+          "cache": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "unavailable"
+            ],
+            "title": "Cache"
           }
         },
         "type": "object",
         "required": [
           "database",
-          "word_search"
+          "word_search",
+          "cache"
         ],
         "title": "ReadinessChecks"
       },
@@ -1870,12 +1898,23 @@
           },
           "checks": {
             "$ref": "#/components/schemas/ReadinessChecks"
+          },
+          "cache_use": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CacheUse"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
         "required": [
           "status",
-          "checks"
+          "checks",
+          "cache_use"
         ],
         "title": "ReadinessResponse"
       },

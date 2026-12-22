@@ -52,7 +52,7 @@ flowchart LR
     workers --> search
 
     classDef planned stroke-dasharray: 5 5
-    class cache,kafka,workers planned
+    class kafka,workers planned
 ```
 
 ## Responsibilities

@@ -151,3 +151,9 @@ test("says why there is no answer", async () => {
   await ask();
   await screen.findByText(/budget for written answers is used up/);
 });
+
+test("says when a visitor reached the limit", async () => {
+  fetchMock.mockResolvedValue(new Response("", { status: 429 }));
+  await ask();
+  await screen.findByText(/several questions in a short time/);
+});

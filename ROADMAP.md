@@ -15,11 +15,11 @@ A phase is finished when it works, is tested and documented, and can be explaine
 | 4 (Jan 11-15) | 8. Agentic AI | LangGraph workflow with verification and abstention, with medication and symptom paths | Built, review open ([decision 13](docs/decisions/0013-answer-through-a-bounded-workflow.md)) |
 | 4 | 9. Frontend product | Complete the assistant, explorer, viewer and comparison screens; refine the symptom, store and connect pages | Built, review open |
 | 4 | 10. Distributed systems | Kafka ingestion of labels and store lists, compared with the synchronous baseline | Not started |
-| 5 (Jan 18-22) | 11. Performance | Caching and tuning with before and after results, including symptom and store lookups | Not started |
-| 5 | 12. Security and privacy | Limits for each visitor and tests that questions, symptoms and locations are never stored. No accounts ([decision 17](docs/decisions/0017-no-accounts-and-no-question-history.md)) | Not started |
+| 5 (Jan 18-22) | 11. Performance | Caching and tuning with before and after results, including symptom and store lookups | Redis cache built ([decision 18](docs/decisions/0018-cache-slow-searches-in-redis.md)); fewer reranked passages and API copies measured ([19](docs/decisions/0019-rerank-fewer-passages.md), [20](docs/decisions/0020-several-copies-of-the-api.md)) |
+| 5 | 12. Security and privacy | Limits for each visitor and tests that questions, symptoms and locations are never stored. No accounts ([decision 17](docs/decisions/0017-no-accounts-and-no-question-history.md)) | Limits built ([decision 21](docs/decisions/0021-limit-visitors-at-the-edge.md)); privacy tests next |
 | 5 | 13. AI evaluation | 150 or more reviewed questions with reports, including drugstore, symptom and safety questions | Not started |
 | 6 (Jan 25-29) | 14. Observability | Tracing, dashboards, load and resilience tests, including the MCP server | Not started |
-| 6 | 15. Infrastructure | CI, Kubernetes trial, Terraform, cost estimates, HTTPS and data refresh jobs | Not started |
+| 6 | 15. Infrastructure | CI, Kubernetes trial, Terraform, cost estimates, HTTPS and data refresh jobs | Started early for AWS: container images, a one-server setup and automatic checks |
 | 6 | 16. Portfolio | Final README, resume bullets, interview prep, demo video with the drugstore and MCP features | Not started |
 
 Simple versions of the screens are added as soon as their data exists: browsing labels

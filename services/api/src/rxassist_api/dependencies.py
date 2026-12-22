@@ -4,6 +4,7 @@ from typing import Annotated
 from fastapi import Depends, Request
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
+from rxassist_core.cache import Cache
 from rxassist_core.retrieval.search import Searcher
 from rxassist_core.retrieval.word_index import OpenSearchIndex
 from rxassist_core.workflow.graph import Workflow
@@ -24,6 +25,11 @@ async def get_session(
 def get_word_index(request: Request) -> OpenSearchIndex:
     word_index: OpenSearchIndex = request.app.state.word_index
     return word_index
+
+
+def get_cache(request: Request) -> Cache:
+    cache: Cache = request.app.state.cache
+    return cache
 
 
 def get_searcher(request: Request) -> Searcher:

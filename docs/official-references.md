@@ -66,6 +66,8 @@ Exact versions are locked in `uv.lock`.
 | pytest | 9.2.0 | Tests | https://docs.pytest.org/ | https://github.com/pytest-dev/pytest |
 | MCP Python SDK | 2.4.0 | MCP server and test client | https://py.sdk.modelcontextprotocol.io/ | https://github.com/modelcontextprotocol/python-sdk |
 | Anthropic SDK | 2.23.0 | Claude API client | https://platform.claude.com/docs/ | https://github.com/anthropics/anthropic-sdk-python |
+| nginx | 1.30.9 | Shares requests among API copies, optional | https://nginx.org/en/docs/ | https://github.com/nginx/nginx |
+| redis-py | 8.2.1 | Cache client, MIT license | https://redis.readthedocs.io/ | https://github.com/redis/redis-py |
 | LangGraph | 1.3.5 | The fixed steps of a written answer | https://docs.langchain.com/oss/python/langgraph/overview | https://github.com/langchain-ai/langgraph |
 | LangChain | 1.7.1 | The assistant that chooses its own tools | https://docs.langchain.com/oss/python/langchain/overview | https://github.com/langchain-ai/langchain |
 | langchain-anthropic | 1.9.3 | Claude for LangChain | https://pypi.org/project/langchain-anthropic/ | https://github.com/langchain-ai/langchain |

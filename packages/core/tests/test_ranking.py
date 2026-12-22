@@ -1,7 +1,7 @@
 import pytest
 
 from rxassist_core.catalog import NamedLabel, familiar_brands
-from rxassist_core.retrieval.search import fuse, match_medications
+from rxassist_core.retrieval.search import candidates_for, fuse, match_medications
 from rxassist_core.retrieval.word_index import Candidate
 
 
@@ -82,3 +82,10 @@ def test_only_helpful_brands_are_shown() -> None:
     assert familiar_brands(brands, ["TYLENOL Extra Strength", "Pain relief"]) == ["Tylenol"]
     assert familiar_brands(brands, ["Pain relief"]) == []
     assert familiar_brands(["Finjozy", "Zoloft"], ["Sertraline"]) == ["Finjozy", "Zoloft"]
+
+
+def test_fewer_sections_are_reranked_only_for_a_few_results_from_chosen_labels() -> None:
+    assert candidates_for(5, narrowed=True) == 8
+    assert candidates_for(5, narrowed=False) == 20
+    # Written answers use eight sources, which was not measured with fewer.
+    assert candidates_for(8, narrowed=True) == 20

@@ -8,8 +8,9 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncEngine
 
-from rxassist_api.dependencies import get_engine, get_word_index
+from rxassist_api.dependencies import get_cache, get_engine, get_word_index
 from rxassist_api.version import VERSION
+from rxassist_core.cache import Cache
 from rxassist_core.config import Settings, get_settings
 from rxassist_core.retrieval.word_index import OpenSearchIndex
 
@@ -31,11 +32,21 @@ class ReadinessChecks(BaseModel):
     database: DatabaseStatus
     # Search falls back to meaning only, so this alone does not make the service unready.
     word_search: Literal["ok", "unavailable"]
+    # Searches are slower without it, and nothing else changes.
+    cache: Literal["ok", "unavailable"]
+
+
+class CacheUse(BaseModel):
+    """Searches since Redis started, over every copy of the API."""
+
+    hits: int
+    misses: int
 
 
 class ReadinessResponse(BaseModel):
     status: Literal["ready", "not_ready"]
     checks: ReadinessChecks
+    cache_use: CacheUse | None
 
 
 async def check_database(engine: AsyncEngine) -> DatabaseStatus:
@@ -67,13 +78,19 @@ async def ready(
     response: Response,
     engine: Annotated[AsyncEngine, Depends(get_engine)],
     word_index: Annotated[OpenSearchIndex, Depends(get_word_index)],
+    cache: Annotated[Cache, Depends(get_cache)],
 ) -> ReadinessResponse:
-    database, word_search = await asyncio.gather(check_database(engine), word_index.is_available())
+    database, word_search, counts = await asyncio.gather(
+        check_database(engine), word_index.is_available(), cache.counts()
+    )
     if database != "ok":
         response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
     return ReadinessResponse(
         status="ready" if database == "ok" else "not_ready",
         checks=ReadinessChecks(
-            database=database, word_search="ok" if word_search else "unavailable"
+            database=database,
+            word_search="ok" if word_search else "unavailable",
+            cache="ok" if counts else "unavailable",
         ),
+        cache_use=CacheUse(hits=counts.hits, misses=counts.misses) if counts else None,
     )

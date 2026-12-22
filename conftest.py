@@ -13,7 +13,7 @@ from sqlalchemy import make_url, text
 from sqlalchemy.ext.asyncio import create_async_engine
 from testcontainers.community.postgres import PostgresContainer
 from testcontainers.core.container import DockerContainer
-from testcontainers.core.wait_strategies import HttpWaitStrategy
+from testcontainers.core.wait_strategies import HttpWaitStrategy, LogMessageWaitStrategy
 
 from rxassist_core.config import get_settings
 
@@ -21,6 +21,7 @@ from rxassist_core.config import get_settings
 POSTGRES_IMAGE = "pgvector/pgvector:1.0.0-pg18"
 
 OPENSEARCH_IMAGE = "opensearchproject/opensearch:3.10.1"
+REDIS_IMAGE = "redis:8.12.2-alpine"
 
 # Nothing listens on port 1, so connections are refused immediately.
 UNREACHABLE_DATABASE = "postgresql+asyncpg://user:not-a-real-password@127.0.0.1:1/none"
@@ -32,6 +33,7 @@ def settings_environment(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     monkeypatch.setenv("RXASSIST_DATABASE_URL", UNREACHABLE_DATABASE)
     monkeypatch.setenv("RXASSIST_PRELOAD_MODEL", "false")
     monkeypatch.setenv("RXASSIST_OPENSEARCH_URL", "http://127.0.0.1:1")
+    monkeypatch.setenv("RXASSIST_REDIS_URL", "redis://127.0.0.1:1/0")
     # Tests must never spend money, even if .env holds a key.
     monkeypatch.setenv("RXASSIST_ANTHROPIC_API_KEY", "")
     get_settings.cache_clear()
@@ -72,6 +74,17 @@ def opensearch() -> Iterator[str]:
     )
     with container:
         yield f"http://{container.get_container_host_ip()}:{container.get_exposed_port(9200)}"
+
+
+@pytest.fixture(scope="session")
+def redis_server() -> Iterator[str]:
+    container = (
+        DockerContainer(REDIS_IMAGE)
+        .with_exposed_ports(6379)
+        .waiting_for(LogMessageWaitStrategy("Ready to accept connections"))
+    )
+    with container:
+        yield f"redis://{container.get_container_host_ip()}:{container.get_exposed_port(6379)}/0"
 
 
 @pytest.fixture

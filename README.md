@@ -22,10 +22,11 @@ answers that link back to the original drug label.
 | What | Result | Measured on |
 |---|---|---|
 | Relevant sections found in the first five results | 85%, against 66% with keyword search | 54 questions |
-| Search time, P95 | 173 ms, one search at a time on a laptop | Same |
+| Search time, P95 | 117 ms for a new question, one at a time on a laptop | 60 questions |
 | Answers that cite an expected section | 52 of 52. It declined 6 other answerable questions | 58 answerable questions |
 | Questions it should not answer | 15 of 17 declined. Labels added later answer the other two | 17 questions |
 | Right tools chosen by the assistant | 22 of 24 | 24 questions |
+| P95 search time, 20 people at once | 114 ms for repeated questions, against 1,958 ms without the cache. New questions: 857 ms | 60 questions |
 | Mean cost of an answer | $0.011, or $0.035 with the assistant | Same runs |
 
 The question sets are small, written by Claude and not yet reviewed by a person. Embeddings alone find
@@ -33,8 +34,9 @@ as many sections as the full pipeline. See the [methods and limits](docs/benchma
 
 ## Status
 
-In development. Phases 1 to 9 and the assistant are built. Next are Redis caching and Kafka workers,
-then security, evaluation, tracing and Kubernetes. See the [roadmap](ROADMAP.md) and
+In development. Phases 1 to 9 and the assistant are built. Search results are cached in
+Redis. Next are limits for each
+visitor and a deployment on AWS, then Kafka workers, evaluation and tracing. See the [roadmap](ROADMAP.md) and
 [current progress](docs/current-progress.md).
 
 ## The problem
@@ -66,7 +68,7 @@ flowchart LR
     workers --> pg
     workers --> search
     classDef planned stroke-dasharray: 5 5
-    class redis,kafka,workers planned
+    class kafka,workers planned
 ```
 
 Dashed parts are planned. The core stays one application, because search, answers and comparison share
@@ -106,8 +108,8 @@ pnpm dev
 ```
 
 Open http://localhost:3000 for the app or http://localhost:8000/docs for the API docs.
-`docker compose down` stops PostgreSQL and OpenSearch and keeps their data. OpenSearch needs
-about 1 GB of memory. Without it, search still works by meaning only.
+`docker compose down` stops PostgreSQL, OpenSearch and Redis. Only the cache in Redis is lost. OpenSearch needs
+about 1 GB of memory. Without it, search still works by meaning only. Without Redis, repeated searches are slower.
 
 The first `rxassist-ingest` downloads 11 example labels from DailyMed, each with its previous
 version if there is one. The second adds 126 common pharmacy products: name brands, the CVS,
@@ -123,6 +125,17 @@ another. Calls stop at a monthly limit of $5 unless you change it. Everything el
 key.
 
 Configuration comes from environment variables; see [.env.example](.env.example).
+
+## Run the public version
+
+Builds two container images and starts everything behind nginx, which is the only part with a port. It
+has limits for each visitor and no Claude key, so written answers are off.
+
+```bash
+docker compose -f infrastructure/compose.yml --env-file .env up -d --build
+```
+
+The site is at http://127.0.0.1:8088. Its database starts empty and is separate from the development one.
 
 ## Checks
 
@@ -170,6 +183,7 @@ pnpm --dir frontend generate:api
 | SQLAlchemy | Database access | [Docs](https://docs.sqlalchemy.org/) | 2.1.10 |
 | Alembic | Migrations | [Docs](https://alembic.sqlalchemy.org/) | 1.20.1 |
 | OpenSearch | BM25 word search | [Docs](https://docs.opensearch.org/) | 3.10.1 |
+| Redis | Cache for slow searches | [Docs](https://redis.io/docs/latest/) | 8.12.2 |
 | Sentence Transformers | Runs both search models | [Docs](https://www.sbert.net/) | 6.3.0 |
 | BGE small English v1.5 | Embedding model | [Model card](https://huggingface.co/BAAI/bge-small-en-v1.5) | |
 | Claude API | Written answers | [Docs](https://platform.claude.com/docs) | Sonnet 5.6 |

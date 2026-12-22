@@ -25,6 +25,10 @@ def test_ready_follows_the_migration_state(
     assert (before.status_code, before.json()["checks"]["database"]) == (503, "not_migrated")
     assert (migrated.status_code, migrated.json()) == (
         200,
-        {"status": "ready", "checks": {"database": "ok", "word_search": "unavailable"}},
+        {
+            "status": "ready",
+            "checks": {"database": "ok", "word_search": "unavailable", "cache": "unavailable"},
+            "cache_use": None,
+        },
     )
     assert reverted.status_code == 503
