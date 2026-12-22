@@ -82,6 +82,20 @@ async function Label({ params, searchParams }: Props) {
         >
           Read the original on DailyMed
         </a>
+        {versions.length > 1 && (
+          <Link
+            href={`/labels/${setId}/changes`}
+            className="rounded-full px-6 py-3.5 font-semibold text-accent ring-1 ring-line hover:ring-accent"
+          >
+            See what changed
+          </Link>
+        )}
+        <Link
+          href={`/compare?a=${setId}`}
+          className="rounded-full px-6 py-3.5 font-semibold text-accent ring-1 ring-line hover:ring-accent"
+        >
+          Compare with another label
+        </Link>
       </div>
       {label.version < newest && (
         <p className="mt-4 max-w-prose text-lg font-semibold text-problem">

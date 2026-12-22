@@ -33,17 +33,22 @@ happens on `main`.
   copy. Statements whose quote or numbers are not in the label are removed
 - Three Claude models compared on 70 questions ([results](benchmark-results.md))
 - Every Claude call is recorded with its cost and stops at a monthly limit
+- Answers through a LangGraph workflow (Phase 8) that searches each medication separately
 - MCP server with eleven read-only tools that return readable text and structured data, five resources and six prompts, over STDIO or HTTP with
   a token ([setup](mcp-setup.md)). The web app explains how to connect at `/connect`, with
   real calls for three requests, every tool with an example, the prompts, resources and commands
-- 247 Python tests and 59 frontend tests
+- Phase 9 started: `/compare` shows the same topic from two labels side by side, and
+  `/history` keeps questions and written answers in the browser only, off until turned on; `/evaluation`
+  shows the saved search and answer measurements and every failed question. Label pages
+  have "Find in this label", and `/labels/<set id>/changes` compares two stored versions
+- 261 Python tests and 90 frontend tests
 
 ## Next
 
 1. Review Phases 1 to 7 with the user, including the 70 questions and a sample of answers
 2. Connect Claude Code and try the questions on `/connect`. No assistant conversation was tested
-3. Phase 8: build the workflow in [decision 13](decisions/0013-answer-through-a-bounded-workflow.md),
-   starting with the graph, its state and tests with a fake Claude, then measure it
+3. Phase 8 is built and measured. Review it with the user
+4. Phase 9 next: explorer filters, then trying MCP tools in the browser
 
 ## Open issues
 

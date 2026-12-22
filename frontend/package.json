@@ -11,7 +11,8 @@
     "format:check": "prettier --check .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "generate:api": "openapi-typescript openapi.json -o src/lib/api/schema.d.ts"
+    "generate:api": "openapi-typescript openapi.json -o src/lib/api/schema.d.ts",
+    "generate:evaluation": "node scripts/summarize-evaluation.mjs && prettier --write src/content/evaluation.json"
   },
   "dependencies": {
     "next": "16.5.3",

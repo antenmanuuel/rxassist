@@ -48,7 +48,7 @@ def test_a_failed_call_is_never_a_success() -> None:
 
 def test_reaching_the_limit_keeps_the_results_that_were_paid_for() -> None:
     class LimitedAnswerer:
-        async def answer(self, _: object, question: str, purpose: str) -> AsyncIterator[Answer]:
+        async def answer(self, _: object, question: str) -> AsyncIterator[Answer]:
             if question == "second":
                 raise SpendingLimitError("$5.00 of $5.00 is used this month.")
             yield Answer(Decision.NOT_IN_LABELS, [], [], False, [], [], True)
@@ -64,7 +64,7 @@ def test_reaching_the_limit_keeps_the_results_that_were_paid_for() -> None:
         }
     )
     engine = create_async_engine("postgresql+asyncpg://unused")
-    items = asyncio.run(evaluate(engine, cast(Answerer, LimitedAnswerer()), None, dataset))
+    items = asyncio.run(evaluate(engine, cast(Answerer, LimitedAnswerer()).answer, None, dataset))
     assert items[0]["decision"] == "not_in_labels"
     assert "SpendingLimitError" in items[1]["error"]
     assert summarize(items)["errors"] == 1

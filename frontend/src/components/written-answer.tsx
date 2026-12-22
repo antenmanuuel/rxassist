@@ -14,6 +14,7 @@ import {
   toPlainText,
 } from "@/lib/answers";
 import { nameIngredients } from "@/lib/format";
+import { localDate, saveAnswer, useHistory } from "@/lib/history";
 
 const stages: { value: Stage; name: string }[] = [
   { value: "searching", name: "Finding the passages" },
@@ -45,6 +46,9 @@ export function WrittenAnswer({
 }) {
   const [state, setState] = useState<State>({ step: "idle" });
   const request = useRef<AbortController | null>(null);
+  const saved = useHistory().entries.find(
+    (entry) => entry.question === question && entry.answer,
+  );
   useEffect(() => () => request.current?.abort(), []);
 
   async function write() {
@@ -73,7 +77,9 @@ export function WrittenAnswer({
     } catch {
       // Shown as a failure below, unless the reader stopped it.
     }
-    if (!controller.signal.aborted) setState(last);
+    if (controller.signal.aborted) return;
+    setState(last);
+    if (last.step === "done") saveAnswer(question, last.answer);
   }
 
   function stop() {
@@ -97,7 +103,19 @@ export function WrittenAnswer({
               the label text behind every sentence.
             </p>
           </div>
-          <Button onClick={write}>Write an answer</Button>
+          <div className="flex flex-wrap gap-3">
+            {saved?.answer && saved.answeredAt && (
+              <Button
+                quiet
+                onClick={() =>
+                  setState({ step: "done", answer: saved.answer! })
+                }
+              >
+                Show the answer from {localDate(saved.answeredAt)}
+              </Button>
+            )}
+            <Button onClick={write}>Write an answer</Button>
+          </div>
         </div>
       )}
       <div aria-live="polite">

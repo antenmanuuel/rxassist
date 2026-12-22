@@ -12,10 +12,10 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 from rxassist_api.main import create_app
 from rxassist_core.config import Settings, get_settings
-from rxassist_core.generation.answers import Answerer
 from rxassist_core.generation.claude import Claude
 from rxassist_core.retrieval.indexing import index_version
 from rxassist_core.retrieval.search import Searcher
+from rxassist_core.workflow.graph import Workflow
 
 pytestmark = pytest.mark.integration
 
@@ -50,7 +50,7 @@ def ask(
         claude = Claude(
             fake_client(handle) if handle else None, app.state.engine, settings or get_settings()
         )
-        app.state.answerer = Answerer(searcher, claude)
+        app.state.answerer = Workflow(app.state.engine, searcher, claude)
         response = client.post("/api/v1/answers", json={"question": question})
     lines = response.text.splitlines()
     events = [json.loads(line[6:]) for line in lines if line.startswith("data: ")]

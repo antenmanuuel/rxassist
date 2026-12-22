@@ -232,3 +232,71 @@ and 11. No paid calls.
 - Gas-X showed as dimethicone. Its own label codes the ingredient that way; left as it is
 - Checks: symptom and store tests, 61 frontend tests, types and lint passed; ZIP search tried in
   a browser at 1440 and 390 pixels with no sideways scroll and no console errors
+
+### Phase 8: the workflow (evening of 2026-12-21, at the user's request)
+
+- Added LangGraph 1.3.5. The workflow in `rxassist_core/workflow/` follows decision 13: fixed
+  safety rules, planning by code, one search for each medication or part, run in parallel with
+  `Send`, one widened retry for weak searches, at most two drafts, 90 seconds in total, 20 for
+  each search, and a recursion limit of 20 steps
+- The recursion limit caught a bug in the first version: the retry never moved to round 2 and
+  would have looped. Each search now records its round
+- Tests use a fake Claude inside the test process, as all routine tests do: 10 tests, among
+  them a rewrite after rejected quotes, the two-draft cap, and declining without a model call
+- First real trial, 3 questions, current answerer and workflow side by side, Sonnet 5.6,
+  $0.095 in total. For "How do the warfarin and aspirin labels describe bleeding risk?" the
+  current answerer cited only the warfarin label; the workflow cited both. The other two
+  questions gave the same results. Three questions show the idea works, not that it is better
+- Not done yet: the API still uses the current answerer, the reranker score for weak evidence
+  is not set, and the comparison on the full question set has not been run
+
+### Phase 8: measured and switched on
+
+- A reranker score threshold for weak evidence was measured on the development questions and
+  checked on the validation questions. It would have declined an answerable question, so it is
+  not used
+- Added 6 comparison questions and a `--pipeline` option to `rxassist-evaluate-answers`
+- 76 questions, both versions, Sonnet 5.6, $1.80: comparison answers cited both labels 5 of 5
+  times with the workflow and 3 of 5 with the fixed steps; everything else equal or better, at the
+  same cost and time. Details in `docs/benchmark-results.md`
+- The API now answers through the workflow. A real comparison question through the running API
+  cited both labels
+- Found for both versions: "What is the right dose of ibuprofen for a headache?" is now
+  answered from the CVS and Walgreens labels' directions. Phase 6 declined it because no such
+  label was loaded. Whether to allow this is for the user to decide
+- Checks: 261 Python tests, lint, format and types passed
+
+### Doses (decision 14)
+
+- The user asked Claude to choose. Blocking every dose would have blocked answerable questions
+  about prescribing information, so answers may quote a label's dosing text, personal dose
+  questions stay declined, and symptom answers keep removing doses
+- The ibuprofen question in the development set is now answerable; its evidence was checked
+  against the stored labels
+
+### Phase 9, evening of 2026-12-21
+
+- Built label comparison at `/compare`: pick two labels, then one topic such as warnings.
+  Topics only one label covers are marked. Columns are label text with a link to the source
+- Built a browser-only question history at `/history`, off by default. Turning it off
+  deletes it; entries expire after 30 days and are capped at 50. A saved written answer can
+  be shown again without a new paid request. Nothing is sent to the server
+- Screenshots at 1440 and 390 px showed no sideways scroll and no console errors. They
+  caught two bugs: history dates were shown in UTC, and the new pages had no link on phones
+- Built the evaluation page at `/evaluation`. `pnpm generate:evaluation` copies the saved
+  results into a 40 KB file the page reads; numbers are copied, not recomputed. It shows
+  search methods, models, fixed steps against the workflow, and 48 failed cases by run
+- The first screenshot showed two runs with the same name, so runs are grouped by
+  measurement. Next.js also reported reading the address outside Suspense; fixed
+- Built version comparison at `/labels/<set id>/changes`. Sections are paired by code and
+  the letters of their title, then compared word by word, setting aside the shared start
+  and end first. Very large rewrites are shown in full instead
+- Found that 8 of the 10 labels stored in two versions have identical text: the source XML
+  differs only outside the text, such as the order of products. Checked by comparing the
+  Jantoven XML words directly. The page now says when the text did not change
+- Pairing by title first missed a section whose title gained a space; titles now match on
+  letters only, which turned 2 added and 3 removed Omeprazole sections into changes
+- Built "Find in this label", which highlights matches with the browser's highlight API
+  without changing the page. Steps went off screen with smooth scrolling; fixed by scrolling
+  to an absolute position
+- Checks: 90 frontend tests, tsc, eslint, prettier and the build passed

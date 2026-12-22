@@ -6,7 +6,7 @@ from fastapi import APIRouter
 from fastapi.sse import EventSourceResponse
 from pydantic import BaseModel, Field
 
-from rxassist_api.dependencies import AnswererDependency, SessionDependency
+from rxassist_api.dependencies import AnswererDependency
 from rxassist_api.search import QuestionText
 from rxassist_core.generation.answers import Answer, Decision, Stage
 from rxassist_core.generation.claude import (
@@ -91,12 +91,12 @@ AnswerStreamEvent = Annotated[
     response_class=EventSourceResponse,
 )
 async def answer(
-    request: AnswerRequest, session: SessionDependency, answerer: AnswererDependency
+    request: AnswerRequest, answerer: AnswererDependency
 ) -> AsyncIterable[AnswerStreamEvent]:
     """Send progress, then one answer or one failure. Unchecked text is never sent."""
     try:
         async for event in answerer.answer(
-            session, request.question, match_medication=request.match_medication
+            request.question, match_medication=request.match_medication
         ):
             if isinstance(event, Answer):
                 yield _present(event)

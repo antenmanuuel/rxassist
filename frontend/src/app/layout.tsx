@@ -60,6 +60,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               Medications
             </Link>
             <Link
+              href="/history"
+              className="hidden font-semibold hover:text-accent sm:block"
+            >
+              History
+            </Link>
+            <Link
+              href="/compare"
+              className="hidden font-semibold hover:text-accent sm:block"
+            >
+              Compare
+            </Link>
+            <Link
               href="/connect"
               className="hidden font-semibold hover:text-accent sm:block"
             >
@@ -74,7 +86,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               For educational use only. RxAssist does not give medical advice.
               Ask a pharmacist or doctor about your own medications.
             </p>
-            <div className="flex shrink-0 gap-6 font-semibold text-ink">
+            <div className="flex shrink-0 flex-wrap gap-x-6 gap-y-2 font-semibold text-ink">
+              <Link href="/history" className="hover:text-accent">
+                Your questions
+              </Link>
+              <Link href="/compare" className="hover:text-accent">
+                Compare labels
+              </Link>
+              <Link href="/evaluation" className="hover:text-accent">
+                How well it works
+              </Link>
               <Link href="/connect" className="hover:text-accent">
                 Connect an assistant
               </Link>

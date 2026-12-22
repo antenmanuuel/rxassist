@@ -1,6 +1,8 @@
 # 13. Answer through a bounded LangGraph workflow
 
-Date: 2026-12-21. Status: proposed. To be accepted or rejected after the measurement below.
+Date: 2026-12-21. Status: accepted on 2026-12-21, after the measurement in
+[benchmark results](../benchmark-results.md): the same or better on every measure, and comparison
+answers cited both labels 5 of 5 times instead of 3 of 5.
 
 ## Context
 
@@ -26,40 +28,41 @@ the answer, as now. Every other step is code unless a measurement shows a model 
 flowchart TD
     start([Question]) --> validate[Validate input: code]
     validate --> safety[Safety rules: code]
-    safety -->|emergency, crisis, ask first, dose or diagnosis| fixed([Fixed reply, no model call])
+    safety -->|emergency, crisis, ask first| fixed([Fixed reply, no model call])
     safety --> intent[Intent: code]
     intent -->|symptom| symptom[Products for a symptom: code]
     intent --> resolve[Find medications: code]
     resolve --> plan[Plan searches: code]
-    symptom --> plan
+    symptom --> generate
     plan -->|one task per medication or part, in parallel| retrieve[Hybrid search]
     retrieve --> assess[Assess evidence: code]
-    assess -->|too weak, first time| refine[Widen the search: code]
+    assess -->|nothing found, first time| refine[Name the medication in the search: code]
     refine --> retrieve
-    assess -->|too weak again| abstain([Say the labels do not say])
-    assess -->|comparison| compare[Line up label sections: code]
-    assess --> generate[Write the answer: Claude]
-    compare --> generate
+    assess --> gather[Take passages in turns from each search: code]
+    gather -->|nothing found| abstain([Say the labels do not say])
+    gather --> generate[Write the answer: Claude]
     generate --> verify[Check quotes, numbers, doses, coverage: code]
-    verify -->|too many statements removed, first time| generate
+    verify -->|most statements removed, first time| generate
     verify --> final([Checked answer])
-    verify -->|nothing left| abstain
 ```
 
 - **State.** One typed state: question, intent, medications, plan, passages per task, decision,
   statements, problems, counters and spending. Nodes return only the fields they change.
 - **Parallel searches.** The plan makes at most 4 tasks, each searching only its medication's
   labels. LangGraph `Send` runs them at the same time.
-- **Evidence assessment.** Code checks that each task found passages above the reranker
-  threshold, and that each medication in a comparison has at least one.
+- **Evidence assessment.** Code checks that each task found passages. A reranker score
+  threshold was planned, but no score separated answerable from unanswerable questions (see
+  below), so only an empty search counts as weak and Claude decides the rest.
 - **Refinement.** One retry only: search all sections of the medication's labels instead of the
   closest ones, or drop a filter. Never more than 2 search rounds.
 - **Verification.** The checks that exist today: each quote is found in its passage, numbers
   match, doses are removed, every product of a symptom answer is covered. If over half the
   statements fail, Claude writes once more; otherwise the failed ones are removed.
-- **Limits.** At most 2 Claude calls and 8 searches per question, a LangGraph recursion limit,
-  60 seconds in total, and the monthly spending limit checked before every call. Closing the page
-  cancels the run.
+- **Limits.** At most 2 Claude calls and 8 searches per question, a recursion limit of 20 steps,
+  20 seconds for each search, 90 seconds in total (two Sonnet calls can take 40), and the monthly
+  spending limit checked before every call. Closing the page cancels the run.
+- **Symptoms.** The products are already chosen by code, so a symptom question goes straight
+  to writing, without a search.
 - **Progress.** Nodes send short statuses ("Identifying medication", "Searching documentation",
   "Comparing labels", "Verifying citations") through LangGraph's custom stream. The model's
   reasoning is never shown.
@@ -88,6 +91,15 @@ comparison and two-part questions. The held-out test set is not used. Compare:
 - time and cost per answer
 
 Estimated cost of the comparison: about 2 dollars with Sonnet 5.6, within the monthly limit.
+
+## Measured while building
+
+The best reranker score of each planned search, for the 30 development questions: the 4
+unanswerable ones scored -4.15 to 0.11, and 2 answerable ones scored lower than 0.11 (-2.4 and
+-3.5). A threshold of -3.0 lost no answerable development question. On the 30 validation
+questions it would have declined "Does Zoloft lower sex drive?", which the label answers with
+"decreased libido", and declined no unanswerable question. Wording that differs from the label
+lowers the score, so a fixed threshold is not used.
 
 ## Consequences
 

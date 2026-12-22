@@ -1,6 +1,7 @@
 import type { Section } from "@/lib/labels";
 import { findTopics, topicColor } from "@/lib/topics";
 
+import { LabelFinder } from "./label-finder";
 import { SectionNav, type SectionLink } from "./section-nav";
 import { SectionText } from "./section-text";
 
@@ -44,7 +45,8 @@ export function LabelSections({ sections }: { sections: Section[] }) {
             tables are simplified, so check the original before relying on a
             table.
           </p>
-          <article className="font-source">
+          <LabelFinder targetId="label-text" />
+          <article id="label-text" className="font-source">
             {sections.map((section) => {
               const topic = topicAt.get(section.position);
               const isBoxed = section.loinc_code === BOXED_WARNING;

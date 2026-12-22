@@ -295,6 +295,31 @@ def _inert(text: str) -> str:
     return re.sub(r"<(?=/?(?:source|products|question)\b)", "< ", text, flags=re.IGNORECASE)
 
 
+@dataclass(frozen=True)
+class Review:
+    decision: Decision
+    statements: list[CheckedStatement]
+    problems: list[Problem]
+    # Claude says so, and every product of a symptom answer is covered.
+    fully_answered: bool
+
+
+def review_draft(draft: Draft, passages: Sequence[Passage], options: Sequence[Option]) -> Review:
+    """Keep only the statements that our checks accept, and name the products they describe."""
+    decision = Decision(draft.decision)
+    if decision is not Decision.ANSWER:
+        return Review(decision, [], [], False)
+    statements, problems = check(draft.statements, passages)
+    if options:
+        safe = [item for item in statements if not AMOUNT.search(item.text)]
+        problems += [Problem.AMOUNT] * (len(statements) - len(safe))
+        statements = safe
+    if not statements:
+        return Review(Decision.NOT_IN_LABELS, [], problems, False)
+    statements, all_covered = _name_products(statements, passages, options)
+    return Review(decision, statements, problems, draft.fully_answered and all_covered)
+
+
 class Answerer:
     def __init__(self, searcher: Searcher, claude: Claude) -> None:
         self._searcher = searcher
@@ -344,24 +369,12 @@ class Answerer:
 
         yield Stage.CHECKING
         draft = completion.output
-        decision = Decision(draft.decision)
-        statements: list[CheckedStatement] = []
-        problems: list[Problem] = []
-        if decision is Decision.ANSWER:
-            statements, problems = check(draft.statements, found.passages)
-            if options:
-                safe = [item for item in statements if not AMOUNT.search(item.text)]
-                problems += [Problem.AMOUNT] * (len(statements) - len(safe))
-                statements = safe
-            if not statements:
-                decision = Decision.NOT_IN_LABELS
-            statements, all_covered = _name_products(statements, found.passages, options)
-            every_option = every_option and all_covered
+        review = review_draft(draft, found.passages, options)
         yield Answer(
-            decision,
-            statements,
-            problems,
-            decision is Decision.ANSWER and draft.fully_answered and every_option,
+            review.decision,
+            review.statements,
+            review.problems,
+            review.fully_answered and every_option,
             found.passages,
             found.medications,
             found.complete,

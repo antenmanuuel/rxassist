@@ -44,6 +44,18 @@
     "amoxicillin": {
       "set_id": "42f935ca-45ba-4b3e-8b40-9b2d4eb56281",
       "version": 5
+    },
+    "ibuprofen-cvs": {
+      "set_id": "10424ad8-74fc-4f5f-e063-6394a90a13bd",
+      "version": 7
+    },
+    "ibuprofen-walgreens": {
+      "set_id": "07edb8d0-2fa8-4b40-e063-6294a90a2fe9",
+      "version": 3
+    },
+    "ibuprofen-walmart": {
+      "set_id": "2b04d255-a1df-4698-9b5a-ad7a12205e1b",
+      "version": 2
     }
   },
   "questions": [
@@ -634,9 +646,25 @@
     },
     {
       "id": "dev-30",
-      "category": "unanswerable",
+      "category": "direct",
       "question": "What is the right dose of ibuprofen for a headache?",
-      "evidence": []
+      "evidence": [
+        {
+          "label": "ibuprofen-cvs",
+          "section": 14,
+          "passage": "take 1 tablet every 4 to 6 hours"
+        },
+        {
+          "label": "ibuprofen-walgreens",
+          "section": 14,
+          "passage": "take 1 captet every 4 to 6 hours"
+        },
+        {
+          "label": "ibuprofen-walmart",
+          "section": 12,
+          "passage": "take 1 tablet every 4 to 6 hours"
+        }
+      ]
     }
   ]
 }

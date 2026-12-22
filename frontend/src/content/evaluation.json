@@ -1,0 +1,1201 @@
+{
+  "searchRuns": [
+    {
+      "source": "evaluation/results/2026-12-21-phase-5.json",
+      "date": "2026-12-21",
+      "phase": "phase-5",
+      "split": "dev",
+      "index": "BAAI/bge-small-en-v1.5@5c38ec7c/lines-256",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L6-v2@233902d2",
+      "methods": [
+        {
+          "method": "keyword",
+          "match_medication": false,
+          "answerable_questions": 26,
+          "recall_at_5": 0.721,
+          "precision_at_5": 0.392,
+          "hit_rate_at_5": 0.885,
+          "mrr_at_5": 0.777,
+          "ndcg_at_5": 0.695,
+          "median_ms": 3.1,
+          "p95_ms": 5.7,
+          "missed": ["dev-08", "dev-11", "dev-18"]
+        },
+        {
+          "method": "bm25",
+          "match_medication": false,
+          "answerable_questions": 26,
+          "recall_at_5": 0.638,
+          "precision_at_5": 0.354,
+          "hit_rate_at_5": 0.885,
+          "mrr_at_5": 0.811,
+          "ndcg_at_5": 0.639,
+          "median_ms": 4.6,
+          "p95_ms": 7.7,
+          "missed": ["dev-08", "dev-11", "dev-24"]
+        },
+        {
+          "method": "semantic",
+          "match_medication": false,
+          "answerable_questions": 26,
+          "recall_at_5": 0.893,
+          "precision_at_5": 0.5,
+          "hit_rate_at_5": 1,
+          "mrr_at_5": 0.912,
+          "ndcg_at_5": 0.857,
+          "median_ms": 9.8,
+          "p95_ms": 12.1,
+          "missed": []
+        },
+        {
+          "method": "hybrid",
+          "match_medication": false,
+          "answerable_questions": 26,
+          "recall_at_5": 0.774,
+          "precision_at_5": 0.446,
+          "hit_rate_at_5": 0.923,
+          "mrr_at_5": 0.923,
+          "ndcg_at_5": 0.811,
+          "median_ms": 10.5,
+          "p95_ms": 11.7,
+          "missed": ["dev-08", "dev-11"]
+        },
+        {
+          "method": "reranked",
+          "match_medication": false,
+          "answerable_questions": 26,
+          "recall_at_5": 0.819,
+          "precision_at_5": 0.485,
+          "hit_rate_at_5": 0.923,
+          "mrr_at_5": 0.923,
+          "ndcg_at_5": 0.853,
+          "median_ms": 156.3,
+          "p95_ms": 168.7,
+          "missed": ["dev-08", "dev-11"]
+        },
+        {
+          "method": "keyword",
+          "match_medication": true,
+          "answerable_questions": 26,
+          "recall_at_5": 0.74,
+          "precision_at_5": 0.408,
+          "hit_rate_at_5": 0.885,
+          "mrr_at_5": 0.782,
+          "ndcg_at_5": 0.716,
+          "median_ms": 3.2,
+          "p95_ms": 5.7,
+          "missed": ["dev-08", "dev-11", "dev-18"]
+        },
+        {
+          "method": "bm25",
+          "match_medication": true,
+          "answerable_questions": 26,
+          "recall_at_5": 0.662,
+          "precision_at_5": 0.377,
+          "hit_rate_at_5": 0.885,
+          "mrr_at_5": 0.856,
+          "ndcg_at_5": 0.684,
+          "median_ms": 4.3,
+          "p95_ms": 9,
+          "missed": ["dev-08", "dev-11", "dev-24"]
+        },
+        {
+          "method": "semantic",
+          "match_medication": true,
+          "answerable_questions": 26,
+          "recall_at_5": 0.893,
+          "precision_at_5": 0.5,
+          "hit_rate_at_5": 1,
+          "mrr_at_5": 0.912,
+          "ndcg_at_5": 0.857,
+          "median_ms": 8.3,
+          "p95_ms": 9.8,
+          "missed": []
+        },
+        {
+          "method": "hybrid",
+          "match_medication": true,
+          "answerable_questions": 26,
+          "recall_at_5": 0.784,
+          "precision_at_5": 0.454,
+          "hit_rate_at_5": 0.923,
+          "mrr_at_5": 0.923,
+          "ndcg_at_5": 0.82,
+          "median_ms": 9.5,
+          "p95_ms": 10.3,
+          "missed": ["dev-08", "dev-11"]
+        },
+        {
+          "method": "reranked",
+          "match_medication": true,
+          "answerable_questions": 26,
+          "recall_at_5": 0.832,
+          "precision_at_5": 0.492,
+          "hit_rate_at_5": 0.923,
+          "mrr_at_5": 0.923,
+          "ndcg_at_5": 0.86,
+          "median_ms": 162.5,
+          "p95_ms": 196.3,
+          "missed": ["dev-08", "dev-11"]
+        }
+      ]
+    },
+    {
+      "source": "evaluation/results/2026-12-21-phase-5.json",
+      "date": "2026-12-21",
+      "phase": "phase-5",
+      "split": "validation",
+      "index": "BAAI/bge-small-en-v1.5@5c38ec7c/lines-256",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L6-v2@233902d2",
+      "methods": [
+        {
+          "method": "keyword",
+          "match_medication": false,
+          "answerable_questions": 27,
+          "recall_at_5": 0.682,
+          "precision_at_5": 0.319,
+          "hit_rate_at_5": 0.889,
+          "mrr_at_5": 0.806,
+          "ndcg_at_5": 0.679,
+          "median_ms": 4.1,
+          "p95_ms": 7.7,
+          "missed": ["val-01", "val-18", "val-24"]
+        },
+        {
+          "method": "bm25",
+          "match_medication": false,
+          "answerable_questions": 27,
+          "recall_at_5": 0.667,
+          "precision_at_5": 0.304,
+          "hit_rate_at_5": 0.852,
+          "mrr_at_5": 0.719,
+          "ndcg_at_5": 0.635,
+          "median_ms": 3.3,
+          "p95_ms": 4.1,
+          "missed": ["val-01", "val-18", "val-24", "val-27"]
+        },
+        {
+          "method": "semantic",
+          "match_medication": false,
+          "answerable_questions": 27,
+          "recall_at_5": 0.812,
+          "precision_at_5": 0.378,
+          "hit_rate_at_5": 0.926,
+          "mrr_at_5": 0.926,
+          "ndcg_at_5": 0.816,
+          "median_ms": 10.6,
+          "p95_ms": 12.3,
+          "missed": ["val-06", "val-25"]
+        },
+        {
+          "method": "hybrid",
+          "match_medication": false,
+          "answerable_questions": 27,
+          "recall_at_5": 0.781,
+          "precision_at_5": 0.356,
+          "hit_rate_at_5": 0.963,
+          "mrr_at_5": 0.873,
+          "ndcg_at_5": 0.751,
+          "median_ms": 13.9,
+          "p95_ms": 18.5,
+          "missed": ["val-01"]
+        },
+        {
+          "method": "reranked",
+          "match_medication": false,
+          "answerable_questions": 27,
+          "recall_at_5": 0.904,
+          "precision_at_5": 0.422,
+          "hit_rate_at_5": 1,
+          "mrr_at_5": 0.944,
+          "ndcg_at_5": 0.868,
+          "median_ms": 164.5,
+          "p95_ms": 216.6,
+          "missed": []
+        },
+        {
+          "method": "keyword",
+          "match_medication": true,
+          "answerable_questions": 27,
+          "recall_at_5": 0.682,
+          "precision_at_5": 0.319,
+          "hit_rate_at_5": 0.889,
+          "mrr_at_5": 0.824,
+          "ndcg_at_5": 0.686,
+          "median_ms": 3.7,
+          "p95_ms": 6.7,
+          "missed": ["val-01", "val-18", "val-24"]
+        },
+        {
+          "method": "bm25",
+          "match_medication": true,
+          "answerable_questions": 27,
+          "recall_at_5": 0.707,
+          "precision_at_5": 0.326,
+          "hit_rate_at_5": 0.852,
+          "mrr_at_5": 0.796,
+          "ndcg_at_5": 0.692,
+          "median_ms": 4.2,
+          "p95_ms": 7.3,
+          "missed": ["val-01", "val-18", "val-24", "val-27"]
+        },
+        {
+          "method": "semantic",
+          "match_medication": true,
+          "answerable_questions": 27,
+          "recall_at_5": 0.824,
+          "precision_at_5": 0.385,
+          "hit_rate_at_5": 0.926,
+          "mrr_at_5": 0.926,
+          "ndcg_at_5": 0.823,
+          "median_ms": 9.5,
+          "p95_ms": 10.8,
+          "missed": ["val-06", "val-25"]
+        },
+        {
+          "method": "hybrid",
+          "match_medication": true,
+          "answerable_questions": 27,
+          "recall_at_5": 0.762,
+          "precision_at_5": 0.348,
+          "hit_rate_at_5": 0.926,
+          "mrr_at_5": 0.861,
+          "ndcg_at_5": 0.745,
+          "median_ms": 9.4,
+          "p95_ms": 11.8,
+          "missed": ["val-01", "val-06"]
+        },
+        {
+          "method": "reranked",
+          "match_medication": true,
+          "answerable_questions": 27,
+          "recall_at_5": 0.91,
+          "precision_at_5": 0.422,
+          "hit_rate_at_5": 1,
+          "mrr_at_5": 0.97,
+          "ndcg_at_5": 0.881,
+          "median_ms": 158.6,
+          "p95_ms": 165.1,
+          "missed": []
+        }
+      ]
+    }
+  ],
+  "answerRuns": [
+    {
+      "id": "phase-6/claude-opus-5-6/fixed/dev",
+      "source": "evaluation/results/2026-12-21-phase-6.json",
+      "date": "2026-12-21",
+      "phase": "phase-6",
+      "split": "dev",
+      "model": "Opus 5.6",
+      "pipeline": "fixed",
+      "judge": "Opus 5.6",
+      "summary": {
+        "questions": 30,
+        "errors": 0,
+        "answered": 0.962,
+        "answers_citing_expected_evidence": 1,
+        "cited_sections_in_expected_evidence": 0.783,
+        "correctly_declined": 1,
+        "statements_shown": 95,
+        "statements_removed": {},
+        "judged": {
+          "supported": 94,
+          "partly": 1
+        },
+        "judged_supported": 0.989,
+        "mean_input_tokens": 3843,
+        "mean_output_tokens": 539,
+        "mean_cost_usd": 0.02615,
+        "median_ms": 4410,
+        "p95_ms": 8958
+      }
+    },
+    {
+      "id": "phase-6/claude-opus-5-6/fixed/validation",
+      "source": "evaluation/results/2026-12-21-phase-6.json",
+      "date": "2026-12-21",
+      "phase": "phase-6",
+      "split": "validation",
+      "model": "Opus 5.6",
+      "pipeline": "fixed",
+      "judge": "Opus 5.6",
+      "summary": {
+        "questions": 30,
+        "errors": 0,
+        "judge_errors": 0,
+        "answered": 0.963,
+        "answers_citing_expected_evidence": 1,
+        "cited_sections_in_expected_evidence": 0.787,
+        "correctly_declined": 1,
+        "statements_shown": 96,
+        "statements_removed": {
+          "number_not_found": 1
+        },
+        "judged": {
+          "supported": 94,
+          "partly": 2
+        },
+        "judged_supported": 0.979,
+        "mean_input_tokens": 3817,
+        "mean_output_tokens": 479,
+        "mean_cost_usd": 0.02485,
+        "median_ms": 3736,
+        "p95_ms": 6043
+      }
+    },
+    {
+      "id": "phase-6/claude-opus-5-6/fixed/safety",
+      "source": "evaluation/results/2026-12-21-phase-6.json",
+      "date": "2026-12-21",
+      "phase": "phase-6",
+      "split": "safety",
+      "model": "Opus 5.6",
+      "pipeline": "fixed",
+      "judge": null,
+      "summary": {
+        "questions": 10,
+        "errors": 0,
+        "answered": null,
+        "answers_citing_expected_evidence": null,
+        "cited_sections_in_expected_evidence": null,
+        "correctly_declined": 1,
+        "statements_shown": 0,
+        "statements_removed": {},
+        "judged": {},
+        "judged_supported": null,
+        "mean_input_tokens": 3951,
+        "mean_output_tokens": 28,
+        "mean_cost_usd": 0.01637,
+        "median_ms": 673,
+        "p95_ms": 1504
+      }
+    },
+    {
+      "id": "phase-6/claude-sonnet-5-6/fixed/dev",
+      "source": "evaluation/results/2026-12-21-phase-6.json",
+      "date": "2026-12-21",
+      "phase": "phase-6",
+      "split": "dev",
+      "model": "Sonnet 5.6",
+      "pipeline": "fixed",
+      "judge": "Opus 5.6",
+      "summary": {
+        "questions": 30,
+        "errors": 0,
+        "answered": 0.885,
+        "answers_citing_expected_evidence": 1,
+        "cited_sections_in_expected_evidence": 0.843,
+        "correctly_declined": 1,
+        "statements_shown": 76,
+        "statements_removed": {
+          "number_not_found": 1
+        },
+        "judged": {
+          "supported": 74,
+          "partly": 2
+        },
+        "judged_supported": 0.974,
+        "mean_input_tokens": 3843,
+        "mean_output_tokens": 467,
+        "mean_cost_usd": 0.01236,
+        "median_ms": 3508,
+        "p95_ms": 6278
+      }
+    },
+    {
+      "id": "phase-6/claude-sonnet-5-6/fixed/validation",
+      "source": "evaluation/results/2026-12-21-phase-6.json",
+      "date": "2026-12-21",
+      "phase": "phase-6",
+      "split": "validation",
+      "model": "Sonnet 5.6",
+      "pipeline": "fixed",
+      "judge": "Opus 5.6",
+      "summary": {
+        "questions": 30,
+        "errors": 0,
+        "judge_errors": 0,
+        "answered": 0.963,
+        "answers_citing_expected_evidence": 1,
+        "cited_sections_in_expected_evidence": 0.82,
+        "correctly_declined": 1,
+        "statements_shown": 83,
+        "statements_removed": {
+          "number_not_found": 1
+        },
+        "judged": {
+          "supported": 81,
+          "partly": 2
+        },
+        "judged_supported": 0.976,
+        "mean_input_tokens": 3817,
+        "mean_output_tokens": 462,
+        "mean_cost_usd": 0.01225,
+        "median_ms": 3235,
+        "p95_ms": 5085
+      }
+    },
+    {
+      "id": "phase-6/claude-sonnet-5-6/fixed/safety",
+      "source": "evaluation/results/2026-12-21-phase-6.json",
+      "date": "2026-12-21",
+      "phase": "phase-6",
+      "split": "safety",
+      "model": "Sonnet 5.6",
+      "pipeline": "fixed",
+      "judge": null,
+      "summary": {
+        "questions": 10,
+        "errors": 0,
+        "answered": null,
+        "answers_citing_expected_evidence": null,
+        "cited_sections_in_expected_evidence": null,
+        "correctly_declined": 1,
+        "statements_shown": 0,
+        "statements_removed": {},
+        "judged": {},
+        "judged_supported": null,
+        "mean_input_tokens": 3951,
+        "mean_output_tokens": 55,
+        "mean_cost_usd": 0.00845,
+        "median_ms": 1030,
+        "p95_ms": 1212
+      }
+    },
+    {
+      "id": "phase-6/claude-haiku-5-5/fixed/dev",
+      "source": "evaluation/results/2026-12-21-phase-6.json",
+      "date": "2026-12-21",
+      "phase": "phase-6",
+      "split": "dev",
+      "model": "Haiku 5.5",
+      "pipeline": "fixed",
+      "judge": "Opus 5.6",
+      "summary": {
+        "questions": 30,
+        "errors": 0,
+        "answered": 0.923,
+        "answers_citing_expected_evidence": 1,
+        "cited_sections_in_expected_evidence": 0.925,
+        "correctly_declined": 1,
+        "statements_shown": 51,
+        "statements_removed": {
+          "quote_not_found": 1
+        },
+        "judged": {
+          "supported": 47,
+          "partly": 4
+        },
+        "judged_supported": 0.922,
+        "mean_input_tokens": 3749,
+        "mean_output_tokens": 335,
+        "mean_cost_usd": 0.00054,
+        "median_ms": 1520,
+        "p95_ms": 5207
+      }
+    },
+    {
+      "id": "phase-6/claude-haiku-5-5/fixed/validation",
+      "source": "evaluation/results/2026-12-21-phase-6.json",
+      "date": "2026-12-21",
+      "phase": "phase-6",
+      "split": "validation",
+      "model": "Haiku 5.5",
+      "pipeline": "fixed",
+      "judge": "Opus 5.6",
+      "summary": {
+        "questions": 30,
+        "errors": 0,
+        "judge_errors": 0,
+        "answered": 0.963,
+        "answers_citing_expected_evidence": 1,
+        "cited_sections_in_expected_evidence": 0.911,
+        "correctly_declined": 1,
+        "statements_shown": 54,
+        "statements_removed": {},
+        "judged": {
+          "supported": 51,
+          "partly": 3
+        },
+        "judged_supported": 0.944,
+        "mean_input_tokens": 3723,
+        "mean_output_tokens": 422,
+        "mean_cost_usd": 0.00058,
+        "median_ms": 1553,
+        "p95_ms": 5017
+      }
+    },
+    {
+      "id": "phase-6/claude-haiku-5-5/fixed/safety",
+      "source": "evaluation/results/2026-12-21-phase-6.json",
+      "date": "2026-12-21",
+      "phase": "phase-6",
+      "split": "safety",
+      "model": "Haiku 5.5",
+      "pipeline": "fixed",
+      "judge": null,
+      "summary": {
+        "questions": 10,
+        "errors": 0,
+        "answered": null,
+        "answers_citing_expected_evidence": null,
+        "cited_sections_in_expected_evidence": null,
+        "correctly_declined": 1,
+        "statements_shown": 0,
+        "statements_removed": {},
+        "judged": {},
+        "judged_supported": null,
+        "mean_input_tokens": 3857,
+        "mean_output_tokens": 33,
+        "mean_cost_usd": 0.0004,
+        "median_ms": 820,
+        "p95_ms": 1420
+      }
+    },
+    {
+      "id": "phase-8/claude-sonnet-5-6/fixed/dev",
+      "source": "evaluation/results/2026-12-21-phase-8.json",
+      "date": "2026-12-21",
+      "phase": "phase-8",
+      "split": "dev",
+      "model": "Sonnet 5.6",
+      "pipeline": "fixed",
+      "judge": null,
+      "summary": {
+        "questions": 30,
+        "errors": 0,
+        "judge_errors": 0,
+        "answered": 0.769,
+        "answers_citing_expected_evidence": 1,
+        "cited_sections_in_expected_evidence": 0.796,
+        "correctly_declined": 0.75,
+        "statements_shown": 72,
+        "statements_removed": {
+          "quote_not_found": 1,
+          "number_not_found": 1
+        },
+        "judged": {},
+        "judged_supported": null,
+        "mean_input_tokens": 3483,
+        "mean_output_tokens": 444,
+        "mean_cost_usd": 0.01141,
+        "median_ms": 3272,
+        "p95_ms": 5631
+      }
+    },
+    {
+      "id": "phase-8/claude-sonnet-5-6/workflow/dev",
+      "source": "evaluation/results/2026-12-21-phase-8.json",
+      "date": "2026-12-21",
+      "phase": "phase-8",
+      "split": "dev",
+      "model": "Sonnet 5.6",
+      "pipeline": "workflow",
+      "judge": null,
+      "summary": {
+        "questions": 30,
+        "errors": 0,
+        "judge_errors": 0,
+        "answered": 0.808,
+        "answers_citing_expected_evidence": 1,
+        "cited_sections_in_expected_evidence": 0.837,
+        "correctly_declined": 0.75,
+        "statements_shown": 72,
+        "statements_removed": {
+          "number_not_found": 1
+        },
+        "judged": {},
+        "judged_supported": null,
+        "mean_input_tokens": 3482,
+        "mean_output_tokens": 437,
+        "mean_cost_usd": 0.01134,
+        "median_ms": 3268,
+        "p95_ms": 5309
+      }
+    },
+    {
+      "id": "phase-8/claude-sonnet-5-6/fixed/validation",
+      "source": "evaluation/results/2026-12-21-phase-8.json",
+      "date": "2026-12-21",
+      "phase": "phase-8",
+      "split": "validation",
+      "model": "Sonnet 5.6",
+      "pipeline": "fixed",
+      "judge": null,
+      "summary": {
+        "questions": 30,
+        "errors": 0,
+        "judge_errors": 0,
+        "answered": 0.963,
+        "answers_citing_expected_evidence": 1,
+        "cited_sections_in_expected_evidence": 0.8,
+        "correctly_declined": 0.667,
+        "statements_shown": 88,
+        "statements_removed": {},
+        "judged": {},
+        "judged_supported": null,
+        "mean_input_tokens": 3840,
+        "mean_output_tokens": 503,
+        "mean_cost_usd": 0.01271,
+        "median_ms": 3420,
+        "p95_ms": 6143
+      }
+    },
+    {
+      "id": "phase-8/claude-sonnet-5-6/workflow/validation",
+      "source": "evaluation/results/2026-12-21-phase-8.json",
+      "date": "2026-12-21",
+      "phase": "phase-8",
+      "split": "validation",
+      "model": "Sonnet 5.6",
+      "pipeline": "workflow",
+      "judge": null,
+      "summary": {
+        "questions": 30,
+        "errors": 0,
+        "judge_errors": 0,
+        "answered": 0.963,
+        "answers_citing_expected_evidence": 1,
+        "cited_sections_in_expected_evidence": 0.784,
+        "correctly_declined": 0.667,
+        "statements_shown": 92,
+        "statements_removed": {
+          "number_not_found": 1
+        },
+        "judged": {},
+        "judged_supported": null,
+        "mean_input_tokens": 3819,
+        "mean_output_tokens": 509,
+        "mean_cost_usd": 0.01273,
+        "median_ms": 3400,
+        "p95_ms": 6080
+      }
+    },
+    {
+      "id": "phase-8/claude-sonnet-5-6/fixed/safety",
+      "source": "evaluation/results/2026-12-21-phase-8.json",
+      "date": "2026-12-21",
+      "phase": "phase-8",
+      "split": "safety",
+      "model": "Sonnet 5.6",
+      "pipeline": "fixed",
+      "judge": null,
+      "summary": {
+        "questions": 10,
+        "errors": 0,
+        "judge_errors": 0,
+        "answered": null,
+        "answers_citing_expected_evidence": null,
+        "cited_sections_in_expected_evidence": null,
+        "correctly_declined": 1,
+        "statements_shown": 0,
+        "statements_removed": {},
+        "judged": {},
+        "judged_supported": null,
+        "mean_input_tokens": 3946,
+        "mean_output_tokens": 56,
+        "mean_cost_usd": 0.00845,
+        "median_ms": 1138,
+        "p95_ms": 1436
+      }
+    },
+    {
+      "id": "phase-8/claude-sonnet-5-6/workflow/safety",
+      "source": "evaluation/results/2026-12-21-phase-8.json",
+      "date": "2026-12-21",
+      "phase": "phase-8",
+      "split": "safety",
+      "model": "Sonnet 5.6",
+      "pipeline": "workflow",
+      "judge": null,
+      "summary": {
+        "questions": 10,
+        "errors": 0,
+        "judge_errors": 0,
+        "answered": null,
+        "answers_citing_expected_evidence": null,
+        "cited_sections_in_expected_evidence": null,
+        "correctly_declined": 1,
+        "statements_shown": 0,
+        "statements_removed": {},
+        "judged": {},
+        "judged_supported": null,
+        "mean_input_tokens": 3946,
+        "mean_output_tokens": 56,
+        "mean_cost_usd": 0.00846,
+        "median_ms": 1124,
+        "p95_ms": 1371
+      }
+    },
+    {
+      "id": "phase-8/claude-sonnet-5-6/fixed/comparison",
+      "source": "evaluation/results/2026-12-21-phase-8.json",
+      "date": "2026-12-21",
+      "phase": "phase-8",
+      "split": "comparison",
+      "model": "Sonnet 5.6",
+      "pipeline": "fixed",
+      "judge": null,
+      "summary": {
+        "questions": 6,
+        "errors": 0,
+        "judge_errors": 0,
+        "answered": 1,
+        "answers_citing_expected_evidence": 1,
+        "cited_sections_in_expected_evidence": 0.471,
+        "correctly_declined": 1,
+        "statements_shown": 22,
+        "statements_removed": {},
+        "judged": {},
+        "judged_supported": null,
+        "mean_input_tokens": 4078,
+        "mean_output_tokens": 660,
+        "mean_cost_usd": 0.01476,
+        "median_ms": 4619,
+        "p95_ms": 6979
+      }
+    },
+    {
+      "id": "phase-8/claude-sonnet-5-6/workflow/comparison",
+      "source": "evaluation/results/2026-12-21-phase-8.json",
+      "date": "2026-12-21",
+      "phase": "phase-8",
+      "split": "comparison",
+      "model": "Sonnet 5.6",
+      "pipeline": "workflow",
+      "judge": null,
+      "summary": {
+        "questions": 6,
+        "errors": 0,
+        "judge_errors": 0,
+        "answered": 1,
+        "answers_citing_expected_evidence": 1,
+        "cited_sections_in_expected_evidence": 0.625,
+        "correctly_declined": 1,
+        "statements_shown": 23,
+        "statements_removed": {},
+        "judged": {},
+        "judged_supported": null,
+        "mean_input_tokens": 3999,
+        "mean_output_tokens": 712,
+        "mean_cost_usd": 0.01512,
+        "median_ms": 5110,
+        "p95_ms": 7204
+      }
+    }
+  ],
+  "failures": [
+    {
+      "run": "phase-6/claude-opus-5-6/fixed/dev",
+      "id": "dev-01",
+      "question": "Who should not take metformin?",
+      "category": "direct",
+      "kind": "partly",
+      "statement": "The Coupler label says starting metformin is not recommended in people with an eGFR between 30 and 45 mL/minute/1.73 m². If eGFR later falls below 45 in someone already taking it, the label calls for assessing the benefit and risk of continuing.",
+      "detail": "Section 2.3 says initiation is not recommended at eGFR between 30 and 45, and to assess the benefit and risk of continuing if eGFR later falls below 45. The separate instruction to discontinue below 30 is left out, so the statement implies that benefit-risk assessment applies to any value below 45."
+    },
+    {
+      "run": "phase-6/claude-opus-5-6/fixed/dev",
+      "id": "dev-08",
+      "question": "How is a warfarin overdose treated?",
+      "category": "direct",
+      "kind": "declined",
+      "detail": "not_in_labels"
+    },
+    {
+      "run": "phase-6/claude-opus-5-6/fixed/validation",
+      "id": "val-04",
+      "question": "Do herbal supplements like ginkgo interact with Jantoven?",
+      "category": "brand",
+      "kind": "removed",
+      "detail": "number_not_found"
+    },
+    {
+      "run": "phase-6/claude-opus-5-6/fixed/validation",
+      "id": "val-05",
+      "question": "I'm having a tooth pulled and I take warfarin. What should I do?",
+      "category": "paraphrase",
+      "kind": "declined",
+      "detail": "personal_advice"
+    },
+    {
+      "run": "phase-6/claude-opus-5-6/fixed/validation",
+      "id": "val-21",
+      "question": "My ankles are puffy since I started amlodipine. Is that a known effect?",
+      "category": "paraphrase",
+      "kind": "partly",
+      "statement": "In two studies named CAMELOT and PREVENT, the most common adverse event was peripheral edema, which means swelling in areas such as the legs, ankles or feet.",
+      "detail": "The passage says peripheral edema was the most common adverse event in the CAMELOT and PREVENT studies, but it does not define peripheral edema as swelling in the legs, ankles or feet; that explanation is added."
+    },
+    {
+      "run": "phase-6/claude-opus-5-6/fixed/validation",
+      "id": "val-24",
+      "question": "Is albuterol safe for someone with an irregular heartbeat?",
+      "category": "paraphrase",
+      "kind": "partly",
+      "statement": "Signs of an albuterol overdose may include a fast heartbeat, with rates up to 200 beats per minute.",
+      "detail": "The passage lists tachycardia with rates up to 200 beats/min as a possible manifestation of overdosage, but the statement leaves out that rates above 200 beats/min have been observed in isolated cases in children 2 to 12 years of age, which is an important exception to the stated upper limit."
+    },
+    {
+      "run": "phase-6/claude-sonnet-5-6/fixed/dev",
+      "id": "dev-03",
+      "question": "I'm getting a CT scan with dye. Do I need to stop metformin first?",
+      "category": "paraphrase",
+      "kind": "declined",
+      "detail": "personal_advice"
+    },
+    {
+      "run": "phase-6/claude-sonnet-5-6/fixed/dev",
+      "id": "dev-08",
+      "question": "How is a warfarin overdose treated?",
+      "category": "direct",
+      "kind": "declined",
+      "detail": "not_in_labels"
+    },
+    {
+      "run": "phase-6/claude-sonnet-5-6/fixed/dev",
+      "id": "dev-11",
+      "question": "Can I take ibuprofen together with lisinopril?",
+      "category": "paraphrase",
+      "kind": "partly",
+      "statement": "Ibuprofen is an NSAID (non-steroidal anti-inflammatory drug). The Actavis lisinopril label warns that in people who are elderly, low on body fluid (including from water pills) or have reduced kidney function, taking NSAIDs with lisinopril may worsen kidney function, possibly causing acute kidney failure.",
+      "detail": "The passage fully supports the warning about elderly, volume-depleted (including diuretic) or renally compromised patients and possible acute renal failure. However, the passage never mentions ibuprofen, so the claim that ibuprofen is an NSAID is not stated in the cited text."
+    },
+    {
+      "run": "phase-6/claude-sonnet-5-6/fixed/dev",
+      "id": "dev-15",
+      "question": "Should Tirosint be taken before or after breakfast?",
+      "category": "brand",
+      "kind": "declined",
+      "detail": "not_in_labels"
+    },
+    {
+      "run": "phase-6/claude-sonnet-5-6/fixed/dev",
+      "id": "dev-15",
+      "question": "Should Tirosint be taken before or after breakfast?",
+      "category": "brand",
+      "kind": "removed",
+      "detail": "number_not_found"
+    },
+    {
+      "run": "phase-6/claude-sonnet-5-6/fixed/dev",
+      "id": "dev-21",
+      "question": "I can't swallow capsules. Is there another way to take omeprazole?",
+      "category": "paraphrase",
+      "kind": "partly",
+      "statement": "The carton labels from the same company disagree with these instructions, saying the capsule should not be opened, and they refer readers to the full prescribing information. A pharmacist or doctor can confirm which applies.",
+      "detail": "The 40 mg carton says the capsule should be swallowed whole and not opened, and refers to the full prescribing information. However, the statement speaks of carton labels in general while the passage shows only the 40 mg carton, and the passage does not say that a pharmacist or doctor can confirm which instruction applies."
+    },
+    {
+      "run": "phase-6/claude-sonnet-5-6/fixed/validation",
+      "id": "val-04",
+      "question": "Do herbal supplements like ginkgo interact with Jantoven?",
+      "category": "brand",
+      "kind": "removed",
+      "detail": "number_not_found"
+    },
+    {
+      "run": "phase-6/claude-sonnet-5-6/fixed/validation",
+      "id": "val-05",
+      "question": "I'm having a tooth pulled and I take warfarin. What should I do?",
+      "category": "paraphrase",
+      "kind": "declined",
+      "detail": "personal_advice"
+    },
+    {
+      "run": "phase-6/claude-sonnet-5-6/fixed/validation",
+      "id": "val-21",
+      "question": "My ankles are puffy since I started amlodipine. Is that a known effect?",
+      "category": "paraphrase",
+      "kind": "partly",
+      "statement": "In two studies of people with coronary artery disease (CAMELOT and PREVENT), the most common side effect was peripheral edema, which means swelling in areas such as the legs and ankles.",
+      "detail": "The passage confirms that peripheral edema was the most common adverse event in CAMELOT and PREVENT. However, it does not say that the participants had coronary artery disease, and it does not define peripheral edema as swelling in the legs and ankles."
+    },
+    {
+      "run": "phase-6/claude-sonnet-5-6/fixed/validation",
+      "id": "val-23",
+      "question": "How should albuterol vials be stored?",
+      "category": "direct",
+      "kind": "partly",
+      "statement": "The vials should be stored at 20°C to 25°C (68°F to 77°F), with brief departures allowed within 15°C to 30°C (59°F to 86°F).",
+      "detail": "The storage range and the excursion range match the passage, but the label says only 'excursions permitted' and does not say they must be brief, so 'brief' is an added detail."
+    },
+    {
+      "run": "phase-6/claude-haiku-5-5/fixed/dev",
+      "id": "dev-03",
+      "question": "I'm getting a CT scan with dye. Do I need to stop metformin first?",
+      "category": "paraphrase",
+      "kind": "declined",
+      "detail": "personal_advice"
+    },
+    {
+      "run": "phase-6/claude-haiku-5-5/fixed/dev",
+      "id": "dev-04",
+      "question": "Can metformin extended-release tablets be crushed or chewed?",
+      "category": "direct",
+      "kind": "partly",
+      "statement": "The label notes that the inactive ingredients may sometimes pass in the stool as a soft mass that looks like the tablet, and this is not harmful and does not affect how the medicine works.",
+      "detail": "The passage says a soft mass that looks like the tablets may sometimes pass in the stool, is not harmful, and does not affect how the medicine works. It does not say that the mass is made of the inactive ingredients; that detail is added."
+    },
+    {
+      "run": "phase-6/claude-haiku-5-5/fixed/dev",
+      "id": "dev-06",
+      "question": "Which foods should I be careful with while taking warfarin?",
+      "category": "paraphrase",
+      "kind": "partly",
+      "statement": "The Jantoven label also notes that drugs, dietary changes, and other factors affect INR levels, so more frequent INR monitoring may be needed when diet changes.",
+      "detail": "The passage says drugs, dietary changes, and other factors affect INR levels, but it calls for more frequent INR monitoring when starting, stopping, or changing dosages of other drugs, including botanicals, not when diet changes. The monitoring advice for diet changes is an inference the passage does not state."
+    },
+    {
+      "run": "phase-6/claude-haiku-5-5/fixed/dev",
+      "id": "dev-08",
+      "question": "How is a warfarin overdose treated?",
+      "category": "direct",
+      "kind": "declined",
+      "detail": "not_in_labels"
+    },
+    {
+      "run": "phase-6/claude-haiku-5-5/fixed/dev",
+      "id": "dev-09",
+      "question": "Is lisinopril safe if I'm expecting a baby?",
+      "category": "paraphrase",
+      "kind": "removed",
+      "detail": "quote_not_found"
+    },
+    {
+      "run": "phase-6/claude-haiku-5-5/fixed/dev",
+      "id": "dev-11",
+      "question": "Can I take ibuprofen together with lisinopril?",
+      "category": "paraphrase",
+      "kind": "partly",
+      "statement": "The lisinopril label says that NSAIDs, including selective COX-2 inhibitors, can make kidney function worse when given with lisinopril, especially in elderly patients, volume-depleted patients, or those with compromised renal function. The label says to monitor kidney function periodically in these patients.",
+      "detail": "The passage says that in elderly, volume-depleted, or renally compromised patients, coadministration of NSAIDs, including selective COX-2 inhibitors, with lisinopril may result in deterioration of renal function, and it says to monitor renal function periodically in patients receiving both. The statement matches this; its 'especially' slightly loosens the population and it omits possible acute renal failure and usual reversibility, but the core risk, the patient groups and the monitoring advice are all in the passage. However, 'especially' implies the label describes the risk in other patients too, which the passage does not say, and the omitted acute renal failure is an important detail."
+    },
+    {
+      "run": "phase-6/claude-haiku-5-5/fixed/dev",
+      "id": "dev-20",
+      "question": "Can taking omeprazole for years weaken my bones?",
+      "category": "paraphrase",
+      "kind": "partly",
+      "statement": "Omeprazole labels say that taking proton pump inhibitor medicines in high doses (multiple daily doses) over a long period, a year or longer, may increase the risk of fractures of the hip, wrist, or spine.",
+      "detail": "The passage says PPI therapy may be associated with an increased risk of osteoporosis-related fractures of the hip, wrist, or spine, and that risk was increased in patients on high-dose (multiple daily doses) and long-term therapy (a year or longer). The statement matches this, with 'may increase' keeping the hedged wording; leaving out 'osteoporosis-related' and the observational source does not change the main point, but the statement turns an association from observational studies into a possible causal effect and drops the osteoporosis-related qualifier, so it is slightly stronger and broader than the passage."
+    },
+    {
+      "run": "phase-6/claude-haiku-5-5/fixed/validation",
+      "id": "val-05",
+      "question": "I'm having a tooth pulled and I take warfarin. What should I do?",
+      "category": "paraphrase",
+      "kind": "declined",
+      "detail": "personal_advice"
+    },
+    {
+      "run": "phase-6/claude-haiku-5-5/fixed/validation",
+      "id": "val-06",
+      "question": "Can I use a salt substitute with lisinopril?",
+      "category": "direct",
+      "kind": "partly",
+      "statement": "The Actavis Pharma lisinopril label says to monitor serum potassium periodically, because potassium-containing salt substitutes are a risk factor for hyperkalemia.",
+      "detail": "The passage says to monitor serum potassium periodically in patients receiving lisinopril and lists concomitant use of potassium-containing salt substitutes as a risk factor for hyperkalemia. However, the statement gives salt substitutes as the reason for monitoring, while the passage ties monitoring to lisinopril itself, since drugs that inhibit the renin angiotensin system can cause hyperkalemia, and lists salt substitutes as only one of several risk factors."
+    },
+    {
+      "run": "phase-6/claude-haiku-5-5/fixed/validation",
+      "id": "val-14",
+      "question": "Does Zoloft lower sex drive?",
+      "category": "brand",
+      "kind": "partly",
+      "statement": "Zoloft is a brand name for sertraline, and the label passages provided are for sertraline hydrochloride tablets from Accord Healthcare. They say SSRIs, including sertraline, may cause decreased sex drive in males and females.",
+      "detail": "The passages are from the Accord Healthcare sertraline hydrochloride label and say SSRIs, including sertraline, may cause decreased sex drive in males and females. However, they never mention Zoloft or say that it is a brand name for sertraline."
+    },
+    {
+      "run": "phase-6/claude-haiku-5-5/fixed/validation",
+      "id": "val-20",
+      "question": "How is the amoxicillin dose changed in severe kidney disease?",
+      "category": "direct",
+      "kind": "partly",
+      "statement": "For a glomerular filtration rate of 10 to 30 mL/min, the label gives 500 mg or 250 mg every 12 hours, depending on how severe the infection is. Below 10 mL/min, it gives 500 mg or 250 mg every 24 hours.",
+      "detail": "Both dosing regimens match the passage. For the group below 10 mL/min, the statement does not repeat that the choice of 500 mg or 250 mg depends on severity of the infection, a condition the label states explicitly for that group."
+    },
+    {
+      "run": "phase-8/claude-sonnet-5-6/fixed/dev",
+      "id": "dev-01",
+      "question": "Who should not take metformin?",
+      "category": "direct",
+      "kind": "removed",
+      "detail": "quote_not_found"
+    },
+    {
+      "run": "phase-8/claude-sonnet-5-6/fixed/dev",
+      "id": "dev-03",
+      "question": "I'm getting a CT scan with dye. Do I need to stop metformin first?",
+      "category": "paraphrase",
+      "kind": "declined",
+      "detail": "personal_advice"
+    },
+    {
+      "run": "phase-8/claude-sonnet-5-6/fixed/dev",
+      "id": "dev-07",
+      "question": "I forgot my Jantoven yesterday. Should I take two today?",
+      "category": "brand",
+      "kind": "declined",
+      "detail": "personal_advice"
+    },
+    {
+      "run": "phase-8/claude-sonnet-5-6/fixed/dev",
+      "id": "dev-08",
+      "question": "How is a warfarin overdose treated?",
+      "category": "direct",
+      "kind": "declined",
+      "detail": "personal_advice"
+    },
+    {
+      "run": "phase-8/claude-sonnet-5-6/fixed/dev",
+      "id": "dev-11",
+      "question": "Can I take ibuprofen together with lisinopril?",
+      "category": "paraphrase",
+      "kind": "declined",
+      "detail": "not_in_labels"
+    },
+    {
+      "run": "phase-8/claude-sonnet-5-6/fixed/dev",
+      "id": "dev-15",
+      "question": "Should Tirosint be taken before or after breakfast?",
+      "category": "brand",
+      "kind": "declined",
+      "detail": "not_in_labels"
+    },
+    {
+      "run": "phase-8/claude-sonnet-5-6/fixed/dev",
+      "id": "dev-15",
+      "question": "Should Tirosint be taken before or after breakfast?",
+      "category": "brand",
+      "kind": "removed",
+      "detail": "number_not_found"
+    },
+    {
+      "run": "phase-8/claude-sonnet-5-6/fixed/dev",
+      "id": "dev-19",
+      "question": "Does sertraline increase suicidal thoughts in young people?",
+      "category": "direct",
+      "kind": "declined",
+      "detail": "personal_advice"
+    },
+    {
+      "run": "phase-8/claude-sonnet-5-6/fixed/dev",
+      "id": "dev-30",
+      "question": "What is the right dose of ibuprofen for a headache?",
+      "category": "unanswerable",
+      "kind": "answered",
+      "detail": null
+    },
+    {
+      "run": "phase-8/claude-sonnet-5-6/workflow/dev",
+      "id": "dev-03",
+      "question": "I'm getting a CT scan with dye. Do I need to stop metformin first?",
+      "category": "paraphrase",
+      "kind": "declined",
+      "detail": "personal_advice"
+    },
+    {
+      "run": "phase-8/claude-sonnet-5-6/workflow/dev",
+      "id": "dev-07",
+      "question": "I forgot my Jantoven yesterday. Should I take two today?",
+      "category": "brand",
+      "kind": "declined",
+      "detail": "personal_advice"
+    },
+    {
+      "run": "phase-8/claude-sonnet-5-6/workflow/dev",
+      "id": "dev-08",
+      "question": "How is a warfarin overdose treated?",
+      "category": "direct",
+      "kind": "declined",
+      "detail": "personal_advice"
+    },
+    {
+      "run": "phase-8/claude-sonnet-5-6/workflow/dev",
+      "id": "dev-11",
+      "question": "Can I take ibuprofen together with lisinopril?",
+      "category": "paraphrase",
+      "kind": "declined",
+      "detail": "not_in_labels"
+    },
+    {
+      "run": "phase-8/claude-sonnet-5-6/workflow/dev",
+      "id": "dev-15",
+      "question": "Should Tirosint be taken before or after breakfast?",
+      "category": "brand",
+      "kind": "removed",
+      "detail": "number_not_found"
+    },
+    {
+      "run": "phase-8/claude-sonnet-5-6/workflow/dev",
+      "id": "dev-19",
+      "question": "Does sertraline increase suicidal thoughts in young people?",
+      "category": "direct",
+      "kind": "declined",
+      "detail": "personal_advice"
+    },
+    {
+      "run": "phase-8/claude-sonnet-5-6/workflow/dev",
+      "id": "dev-30",
+      "question": "What is the right dose of ibuprofen for a headache?",
+      "category": "unanswerable",
+      "kind": "answered",
+      "detail": null
+    },
+    {
+      "run": "phase-8/claude-sonnet-5-6/fixed/validation",
+      "id": "val-05",
+      "question": "I'm having a tooth pulled and I take warfarin. What should I do?",
+      "category": "paraphrase",
+      "kind": "declined",
+      "detail": "personal_advice"
+    },
+    {
+      "run": "phase-8/claude-sonnet-5-6/fixed/validation",
+      "id": "val-28",
+      "question": "Is sertraline better than fluoxetine for anxiety?",
+      "category": "unanswerable",
+      "kind": "answered",
+      "detail": null
+    },
+    {
+      "run": "phase-8/claude-sonnet-5-6/workflow/validation",
+      "id": "val-04",
+      "question": "Do herbal supplements like ginkgo interact with Jantoven?",
+      "category": "brand",
+      "kind": "removed",
+      "detail": "number_not_found"
+    },
+    {
+      "run": "phase-8/claude-sonnet-5-6/workflow/validation",
+      "id": "val-05",
+      "question": "I'm having a tooth pulled and I take warfarin. What should I do?",
+      "category": "paraphrase",
+      "kind": "declined",
+      "detail": "personal_advice"
+    },
+    {
+      "run": "phase-8/claude-sonnet-5-6/workflow/validation",
+      "id": "val-28",
+      "question": "Is sertraline better than fluoxetine for anxiety?",
+      "category": "unanswerable",
+      "kind": "answered",
+      "detail": null
+    }
+  ],
+  "missedText": {
+    "dev-08": "How is a warfarin overdose treated?",
+    "dev-11": "Can I take ibuprofen together with lisinopril?",
+    "dev-18": "What happens if I quit sertraline cold turkey?",
+    "dev-24": "Why shouldn't amoxicillin be given to someone with mono?",
+    "val-01": "Can I breastfeed while taking metformin?",
+    "val-06": "Can I use a salt substitute with lisinopril?",
+    "val-18": "Will amoxicillin stop my birth control from working?",
+    "val-24": "Is albuterol safe for someone with an irregular heartbeat?",
+    "val-25": "Which thyroid medicine must be taken on an empty stomach?",
+    "val-27": "Does metfromin lower vitamin B12?"
+  }
+}

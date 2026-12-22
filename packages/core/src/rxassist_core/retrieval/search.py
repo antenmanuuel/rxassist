@@ -138,11 +138,14 @@ class Searcher:
         method: SearchMethod,
         set_id: UUID | None = None,
         match_medication: bool = True,
+        label_ids: Collection[int] | None = None,
         limit: int = 5,
     ) -> SearchOutcome:
+        """Search the labels of `set_id`, of `label_ids`, or of the medications named."""
         medications: dict[str, set[int]] = {}
-        label_ids: Collection[int] | None = None
-        if set_id is not None:
+        if label_ids is not None:
+            pass
+        elif set_id is not None:
             label_ids = set(await session.scalars(select(Label.id).where(Label.set_id == set_id)))
         elif match_medication:
             medications = match_medications(question, await named_labels(session))

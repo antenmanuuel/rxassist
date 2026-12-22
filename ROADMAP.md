@@ -12,7 +12,7 @@ A phase is finished when it works, is tested and documented, and can be explaine
 | 3 (Jan 4-8) | 5. Advanced retrieval | BM25, rank fusion and reranking, benchmarked | Built, review open |
 | 3 | 6. Claude integration | Answers with verified citations and cost tracking | Built, review open |
 | 3 | 7. MCP | Read-only MCP server sharing the same services | Built, review open |
-| 4 (Jan 11-15) | 8. Agentic AI | LangGraph workflow with verification and abstention, with medication and symptom paths | Design proposed ([decision 13](docs/decisions/0013-answer-through-a-bounded-workflow.md)) |
+| 4 (Jan 11-15) | 8. Agentic AI | LangGraph workflow with verification and abstention, with medication and symptom paths | Built, review open ([decision 13](docs/decisions/0013-answer-through-a-bounded-workflow.md)) |
 | 4 | 9. Frontend product | Complete the assistant, explorer, viewer and comparison screens; refine the symptom, store and connect pages | Not started |
 | 4 | 10. Distributed systems | Kafka ingestion of labels and store lists, compared with the synchronous baseline | Not started |
 | 5 (Jan 18-22) | 11. Performance | Caching and tuning with before and after results, including symptom and store lookups | Not started |

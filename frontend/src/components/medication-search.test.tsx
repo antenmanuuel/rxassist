@@ -103,3 +103,14 @@ test("only a medication name can be part of the form's address", () => {
   rerender(<MedicationSearch />);
   expect(screen.getByRole("combobox")).toHaveAttribute("name", "search");
 });
+
+test("on the comparison page, a medication fills a slot", async () => {
+  render(<MedicationSearch pickHref="/compare?pick=a&rxcui=" />);
+
+  await userEvent.type(screen.getByRole("combobox"), "metformin");
+  await screen.findAllByRole("option");
+  // Enter picks the medication typed, instead of searching.
+  await userEvent.keyboard("{Enter}");
+
+  expect(push).toHaveBeenCalledExactlyOnceWith("/compare?pick=a&rxcui=6809");
+});

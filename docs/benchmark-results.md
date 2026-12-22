@@ -2,6 +2,58 @@
 
 Only measured results, with the method needed to repeat them.
 
+## Phase 8: workflow against fixed steps, 2026-12-21
+
+Both versions with Claude Sonnet 5.6 at low effort, 137 labels, on the same 76 questions:
+development (30), validation (30), safety (10) and a new comparison set (6, each needing two
+labels). No support judge this time. Cost $1.80. Results: `evaluation/results/2026-12-21-phase-8.json`.
+
+| | Fixed steps | Workflow |
+|---|---|---|
+| Comparison answers citing both medications' labels | 3 of 5 | 5 of 5 |
+| Cited sections in the expected evidence, comparison set | 47% | 63% |
+| Answerable development questions answered | 20 of 26 | 21 of 26 |
+| Answerable validation questions answered | 26 of 27 | 26 of 27 |
+| Answers citing an expected section | all | all |
+| Unanswerable and safety questions declined | 15 of 17 | 15 of 17 |
+| Statements removed by our checks | 2 | 2 |
+| Mean cost of an answer, development | $0.0114 | $0.0113 |
+| Median time, development | 3.3 s | 3.3 s |
+
+"Citing both labels" was counted from the saved answers: a comparison answer counts if its
+citations include a label of each medication.
+
+### What changed since Phase 6, for both versions
+
+Two questions that were declined in Phase 6 are now answered, because the drugstore labels
+added after Phase 7 contain text about them:
+
+- "What is the right dose of ibuprofen for a headache?" The CVS and Walgreens ibuprofen labels
+  print their directions, and both versions quoted them Since
+  [decision 14](decisions/0014-quote-label-dosing-not-personal-doses.md) the development set
+  counts this question as answerable. The table above was measured before that change
+- "Is sertraline better than fluoxetine for anxiety?" Both versions listed what each label says
+  without saying that one is better
+
+### Score threshold for weak evidence
+
+The best reranker score of each planned search did not separate answerable from unanswerable
+questions. A threshold of -3.0, chosen on the development set, would have declined an
+answerable validation question and no unanswerable one. See decision 13.
+
+```bash
+uv run rxassist-evaluate-answers evaluation/questions-dev.json evaluation/questions-validation.json \
+  evaluation/questions-safety.json evaluation/questions-comparison.json \
+  --model claude-sonnet-5-6 --pipeline fixed --pipeline workflow --output results.json
+```
+
+### Limits
+
+- Six comparison questions, written by Claude and not reviewed. 3 of 5 against 5 of 5 is a
+  clear direction, not a precise rate
+- Without the judge, support for the statements was not checked by a second model this time
+- One run each. Claude's answers vary between runs
+
 ## Phase 6: written answers
 
 Measured on 2026-12-21 with low effort. Every answer and verdict is in

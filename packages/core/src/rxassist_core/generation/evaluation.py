@@ -7,7 +7,7 @@ import argparse
 import asyncio
 import json
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import AsyncIterator, Callable, Sequence
 from pathlib import Path
 from statistics import mean, median, quantiles
 from typing import Any, Literal
@@ -18,7 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 from rxassist_core.config import get_settings
 from rxassist_core.database import create_engine
 from rxassist_core.evaluation import Dataset, Question, check_dataset
-from rxassist_core.generation.answers import Answer, Answerer, Decision
+from rxassist_core.generation.answers import Answer, Answerer, Decision, Stage
 from rxassist_core.generation.claude import (
     Claude,
     ClaudeRefusedError,
@@ -32,12 +32,17 @@ from rxassist_core.retrieval.indexing import index_version
 from rxassist_core.retrieval.reranking import CrossEncoderReranker
 from rxassist_core.retrieval.search import Searcher
 from rxassist_core.retrieval.word_index import OpenSearchIndex
+from rxassist_core.workflow.graph import Workflow
 
 # Questions answered at the same time.
 PARALLEL = 5
 # One failed call, including one that would pass the limit, must not lose the paid results.
 FAILURES = (ClaudeRefusedError, ClaudeUnavailableError, SpendingLimitError, UnusableOutputError)
 JUDGE = "claude-opus-5-6"
+# The fixed steps of Phase 6, or the workflow of Phase 8.
+PIPELINES = ("fixed", "workflow")
+
+type Ask = Callable[[AsyncSession, str], AsyncIterator[Stage | Answer]]
 
 JUDGE_SYSTEM = """\
 You check statements about drug labels. For each numbered statement you get the label passages \
@@ -164,7 +169,7 @@ def _share(part: int, whole: int) -> float | None:
 
 
 async def evaluate(
-    engine: AsyncEngine, answerer: Answerer, judge_claude: Claude | None, dataset: Dataset
+    engine: AsyncEngine, ask: Ask, judge_claude: Claude | None, dataset: Dataset
 ) -> list[dict[str, Any]]:
     slots = asyncio.Semaphore(PARALLEL)
 
@@ -172,9 +177,7 @@ async def evaluate(
         async with slots, AsyncSession(engine) as session:
             try:
                 answer = None
-                async for event in answerer.answer(
-                    session, question.question, purpose="evaluation"
-                ):
+                async for event in ask(session, question.question):
                     answer = event
                 if not isinstance(answer, Answer):
                     raise SystemExit("The answer never arrived.")
@@ -200,7 +203,17 @@ async def evaluate(
     return await asyncio.gather(*(one(question) for question in dataset.questions))
 
 
-async def _run(datasets: list[Dataset], models: list[str], judged: bool) -> list[dict[str, Any]]:
+def _asker(pipeline: str, engine: AsyncEngine, searcher: Searcher, claude: Claude) -> Ask:
+    if pipeline == "workflow":
+        workflow = Workflow(engine, searcher, claude)
+        return lambda _, question: workflow.answer(question, purpose="evaluation")
+    answerer = Answerer(searcher, claude)
+    return lambda session, question: answerer.answer(session, question, purpose="evaluation")
+
+
+async def _run(
+    datasets: list[Dataset], models: list[str], pipelines: list[str], judged: bool
+) -> list[dict[str, Any]]:
     settings = get_settings()
     client = create_client(settings)
     if client is None:
@@ -219,18 +232,21 @@ async def _run(datasets: list[Dataset], models: list[str], judged: bool) -> list
                 await check_dataset(session, dataset)
         for dataset in datasets:
             for model in models:
-                claude = Claude(client, engine, settings, model)
-                items = await evaluate(engine, Answerer(searcher, claude), judge_claude, dataset)
-                reports.append(
-                    {
-                        "split": dataset.split,
-                        "model": model,
-                        "effort": settings.answer_effort,
-                        "judge": JUDGE if judged else None,
-                        "summary": summarize(items),
-                        "questions": items,
-                    }
-                )
+                for pipeline in pipelines:
+                    claude = Claude(client, engine, settings, model)
+                    ask = _asker(pipeline, engine, searcher, claude)
+                    items = await evaluate(engine, ask, judge_claude, dataset)
+                    reports.append(
+                        {
+                            "split": dataset.split,
+                            "model": model,
+                            "pipeline": pipeline,
+                            "effort": settings.answer_effort,
+                            "judge": JUDGE if judged else None,
+                            "summary": summarize(items),
+                            "questions": items,
+                        }
+                    )
         print(f"Spent this month: ${await claude.ledger.spent_this_month():.2f}")
     finally:
         await client.close()
@@ -243,13 +259,18 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Compare models. Makes paid Claude calls.")
     parser.add_argument("questions", type=Path, nargs="+")
     parser.add_argument("--model", choices=PRICES, action="append", required=True)
+    parser.add_argument("--pipeline", choices=PIPELINES, action="append")
     parser.add_argument("--judge", action="store_true", help="also check support with Claude")
     parser.add_argument("--output", type=Path, help="save every answer as JSON for review")
     arguments = parser.parse_args()
     datasets = [Dataset.model_validate_json(path.read_text()) for path in arguments.questions]
-    reports = asyncio.run(_run(datasets, arguments.model, arguments.judge))
+    pipelines = arguments.pipeline or ["fixed"]
+    reports = asyncio.run(_run(datasets, arguments.model, pipelines, arguments.judge))
     for report in reports:
-        print(f"\n{report['split']}: {report['model']}, {report['effort']} effort")
+        print(
+            f"\n{report['split']}: {report['model']}, {report['pipeline']}, "
+            f"{report['effort']} effort"
+        )
         for name, value in report["summary"].items():
             print(f"  {name:<38}{value}")
     if arguments.output:

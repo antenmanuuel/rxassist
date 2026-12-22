@@ -76,3 +76,19 @@ export function findTopics(sections: Section[]) {
     return [];
   });
 }
+
+/** The section on a topic and the subsections under it, or none if the label has none. */
+export function topicSections(sections: Section[], id: TopicId): Section[] {
+  const topic = topics.find((item) => item.id === id);
+  if (!topic) return [];
+  for (const code of topic.codes) {
+    const start = sections.findIndex((item) => item.loinc_code === code);
+    if (start === -1) continue;
+    const depth = sections[start].depth;
+    const end = sections.findIndex(
+      (item, index) => index > start && item.depth <= depth,
+    );
+    return sections.slice(start, end === -1 ? undefined : end);
+  }
+  return [];
+}

@@ -17,11 +17,14 @@ export function MedicationSearch({
   defaultValue = "",
   compact = false,
   asks = false,
+  pickHref,
 }: {
   defaultValue?: string;
   compact?: boolean;
   /** Search inside the labels on Enter, instead of filtering medications. */
   asks?: boolean;
+  /** Where a chosen medication leads, followed by its RxNorm code. Its page by default. */
+  pickHref?: string;
 }) {
   const router = useRouter();
   const id = useId();
@@ -70,13 +73,22 @@ export function MedicationSearch({
   function open(item: Suggestion) {
     close();
     setValue("");
-    router.push(`/medications/${item.rxcui}`);
+    router.push(
+      `${pickHref ?? "/medications/"}${encodeURIComponent(item.rxcui)}`,
+    );
   }
 
   function submit(event: React.FormEvent) {
     const match = items?.find(
       (item) => item.name.toLowerCase() === value.trim().toLowerCase(),
     );
+    if (pickHref) {
+      // Only a medication can be chosen here: the one typed, or else the first suggestion.
+      event.preventDefault();
+      const chosen = match ?? items?.[0];
+      if (chosen) open(chosen);
+      return;
+    }
     close();
     if (!asks) return;
     event.preventDefault();
