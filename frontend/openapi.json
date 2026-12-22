@@ -102,6 +102,55 @@
             }
           },
           {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ProductKind"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "form",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/FormGroup"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Form"
+            }
+          },
+          {
+            "name": "manufacturer",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Manufacturer"
+            }
+          },
+          {
             "name": "limit",
             "in": "query",
             "required": false,
@@ -184,6 +233,31 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/manufacturers": {
+      "get": {
+        "tags": [
+          "labels"
+        ],
+        "summary": "List the manufacturers of the current labels",
+        "operationId": "list_manufacturers_api_v1_manufacturers_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ManufacturerItem"
+                  },
+                  "type": "array",
+                  "title": "Response List Manufacturers Api V1 Manufacturers Get"
                 }
               }
             }
@@ -661,6 +735,47 @@
           }
         }
       }
+    },
+    "/api/v1/tools/call": {
+      "post": {
+        "tags": [
+          "tools"
+        ],
+        "summary": "Call a tool of the MCP server",
+        "operationId": "call_tool_api_v1_tools_call_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ToolCall"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolReply"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -870,6 +985,21 @@
         ],
         "title": "FailedEvent"
       },
+      "FormGroup": {
+        "type": "string",
+        "enum": [
+          "tablet",
+          "capsule",
+          "liquid",
+          "skin",
+          "patch",
+          "spray",
+          "lozenge",
+          "suppository",
+          "other"
+        ],
+        "title": "FormGroup"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1018,6 +1148,24 @@
         "title": "Location",
         "description": "A place from the browser, or a ZIP code for readers who do not share one."
       },
+      "ManufacturerItem": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "label_count": {
+            "type": "integer",
+            "title": "Label Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "label_count"
+        ],
+        "title": "ManufacturerItem"
+      },
       "MedicationDetail": {
         "properties": {
           "rxcui": {
@@ -1130,6 +1278,39 @@
                 "type": "null"
               }
             ]
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProductKind"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "form": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FormGroup"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "manufacturer": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Manufacturer",
+            "description": "A name from the list of manufacturers"
           },
           "limit": {
             "type": "integer",
@@ -1384,6 +1565,15 @@
           "routes"
         ],
         "title": "ProductItem"
+      },
+      "ProductKind": {
+        "type": "string",
+        "enum": [
+          "brand",
+          "generic",
+          "store"
+        ],
+        "title": "ProductKind"
       },
       "ProgressEvent": {
         "properties": {
@@ -1851,6 +2041,61 @@
           "question"
         ],
         "title": "SuggestionRequest"
+      },
+      "ToolCall": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "arguments": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Arguments",
+            "default": {}
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "ToolCall"
+      },
+      "ToolReply": {
+        "properties": {
+          "is_error": {
+            "type": "boolean",
+            "title": "Is Error",
+            "description": "The tool refused or failed, and the text says why"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "description": "What a person and an assistant read"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data",
+            "description": "The same result for programs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "is_error",
+          "text",
+          "data"
+        ],
+        "title": "ToolReply"
       },
       "ValidationError": {
         "properties": {

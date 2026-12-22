@@ -87,7 +87,7 @@ async def search_medications(
     name: Annotated[
         str, _text(1, 100), CLEAN, Field(description="All or part of a brand or generic name")
     ],
-    limit: Annotated[int, Field(ge=1, le=25)] = 10,
+    limit: Annotated[int, Field(ge=1, le=25, description="How many results, at most")] = 10,
 ) -> MedicationMatches:
     """Find stored medications by name, with the set IDs of their current labels.
 
@@ -113,6 +113,8 @@ async def resolve_medication(
     leaves this computer. Does not search labels.
     """
     app = app_from(context)
+    if app.rxnorm is None:
+        raise labels.NotStoredError("This server does not send names to RxNorm.")
     ingredients = await app.rxnorm.find_ingredients(identifier, kind)
     async with app.session() as session:
         return ResolvedMedication(
@@ -145,7 +147,7 @@ async def search_drug_documentation(
         str, _text(1, 300), CLEAN, Field(description="A question in plain words, or key terms")
     ],
     set_id: Annotated[UUID | None, Field(description="Search one label only")] = None,
-    limit: Annotated[int, Field(ge=1, le=10)] = 5,
+    limit: Annotated[int, Field(ge=1, le=10, description="How many results, at most")] = 5,
 ) -> SearchResults:
     """Find the label passages closest to a question, by meaning and by words.
 

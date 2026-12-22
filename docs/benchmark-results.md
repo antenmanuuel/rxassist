@@ -2,6 +2,27 @@
 
 Only measured results, with the method needed to repeat them.
 
+## Every search method with 137 labels, 2026-12-22
+
+The Phase 5 comparison, repeated on the current labels. Development and validation questions
+together (54 answerable), all with the medication filter, one run:
+
+| Method | Hit rate@5 | Recall@5 | MRR@5 |
+|---|---|---|---|
+| PostgreSQL words | 0.870 | 0.664 | 0.773 |
+| BM25 | 0.870 | 0.669 | 0.798 |
+| Meaning | 0.963 | 0.852 | 0.906 |
+| Hybrid | 0.926 | 0.755 | 0.884 |
+| Hybrid, reranked (default) | 0.944 | 0.852 | 0.926 |
+
+- Reranked search and search by meaning now have the same recall. Reranking puts the first correct
+  result slightly higher, and finds a correct section for one question fewer. Review decision 7 in
+  Phase 13
+- The expected sections were chosen from the first 11 labels, so correct sections in newer labels
+  count as wrong. That lowers every method
+- Every rank: `evaluation/results/2026-12-22-search-137-labels.json`. The command is the one
+  under "Search baseline" below
+
 ## Phase 8: workflow against fixed steps, 2026-12-21
 
 Both versions with Claude Sonnet 5.6 at low effort, 137 labels, on the same 76 questions:

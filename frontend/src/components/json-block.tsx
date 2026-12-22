@@ -16,12 +16,22 @@ export function JsonBlock({ label, text }: { label: string; text: string }) {
 }
 
 /** What a person sees when the tool runs, with the structured data one click away. */
-export function ToolOutput({ text, data }: { text: string; data: string }) {
+export function ToolOutput({
+  text,
+  data,
+  live = false,
+}: {
+  text: string;
+  data: string;
+  live?: boolean;
+}) {
   return (
     <div className="grid min-w-0 gap-3">
       <figure className="min-w-0">
         <figcaption className="mb-2 text-sm font-semibold text-muted">
-          What you and the assistant see (shortened)
+          {live
+            ? "Live result, as an assistant sees it"
+            : "What you and the assistant see (shortened)"}
         </figcaption>
         <pre
           tabIndex={0}
@@ -35,7 +45,10 @@ export function ToolOutput({ text, data }: { text: string; data: string }) {
           Structured data for programs
         </summary>
         <div className="mt-3">
-          <JsonBlock label="The same result as JSON (shortened)" text={data} />
+          <JsonBlock
+            label={`The same result as JSON${live ? "" : " (shortened)"}`}
+            text={data}
+          />
         </div>
       </details>
     </div>

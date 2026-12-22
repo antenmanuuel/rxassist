@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { CategoryBadge, categoryName } from "@/components/category-badge";
+import { CategoryBadge } from "@/components/category-badge";
+import { MedicationFilters } from "@/components/medication-filters";
 import { MedicationSearch } from "@/components/medication-search";
-import { type Category, listMedications } from "@/lib/labels";
+import { listManufacturers, listMedications } from "@/lib/labels";
+import { readFilters } from "@/lib/medication-filters";
 
 export const metadata: Metadata = { title: "Medications" };
 
@@ -13,13 +15,6 @@ type Props = Pick<PageProps<"/medications">, "searchParams">;
 async function readTerm(searchParams: Props["searchParams"]) {
   const { search } = await searchParams;
   return typeof search === "string" ? search.trim() : "";
-}
-
-async function readCategory(
-  searchParams: Props["searchParams"],
-): Promise<Category | undefined> {
-  const { type } = await searchParams;
-  return type === "otc" || type === "prescription" ? type : undefined;
 }
 
 export default function MedicationsPage({
@@ -49,15 +44,37 @@ async function Search({ searchParams }: Props) {
 
 async function Results({ searchParams }: Props) {
   const term = await readTerm(searchParams);
-  const category = await readCategory(searchParams);
-  const { items, total } = await listMedications(term, category);
+  const filters = readFilters(await searchParams);
+  const [{ items, total }, manufacturers] = await Promise.all([
+    listMedications(term, filters),
+    listManufacturers(),
+  ]);
+  const filtered = Object.keys(filters).length > 0;
+  const controls = (
+    <MedicationFilters
+      search={term}
+      filters={filters}
+      manufacturers={manufacturers}
+    />
+  );
 
   if (items.length === 0) {
     return (
       <>
-        <Filter term={term} selected={category} />
+        {controls}
         <p className="mt-12 max-w-2xl text-xl leading-relaxed">
-          {term ? (
+          {filtered ? (
+            <>
+              No medication here matches {term && `“${term}” with `}these
+              filters.{" "}
+              <Link
+                href="/medications"
+                className="font-semibold text-accent hover:underline"
+              >
+                See all medications
+              </Link>
+            </>
+          ) : term ? (
             <>
               No medication here matches “{term}”. RxAssist holds only a small
               set of labels so far.{" "}
@@ -78,8 +95,11 @@ async function Results({ searchParams }: Props) {
 
   return (
     <>
-      <Filter term={term} selected={category} />
-      <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {controls}
+      <p className="mt-8 text-lg font-semibold">
+        {total === 1 ? "1 medication" : `${total} medications`}
+      </p>
+      <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {items.map(({ rxcui, name, label_count, categories, brands }) => (
           <li key={rxcui}>
             <Link
@@ -101,7 +121,8 @@ async function Results({ searchParams }: Props) {
                   <CategoryBadge key={item} category={item} />
                 ))}
                 <span className="ml-auto">
-                  {label_count === 1 ? "1 label" : `${label_count} labels`}
+                  {label_count} {filtered && "matching "}
+                  {label_count === 1 ? "label" : "labels"}
                 </span>
               </span>
             </Link>
@@ -114,32 +135,5 @@ async function Results({ searchParams }: Props) {
         </p>
       )}
     </>
-  );
-}
-
-function Filter({ term, selected }: { term: string; selected?: Category }) {
-  const options = [undefined, "otc", "prescription"] as const;
-  return (
-    <nav aria-label="Type of medication" className="mt-8">
-      <ul className="flex w-fit flex-wrap gap-1 rounded-3xl bg-soft p-1">
-        {options.map((option) => (
-          <li key={option ?? "all"}>
-            <Link
-              href={{
-                pathname: "/medications",
-                query: {
-                  ...(term && { search: term }),
-                  ...(option && { type: option }),
-                },
-              }}
-              aria-current={option === selected || undefined}
-              className="block rounded-full px-4 py-2.5 font-semibold text-muted hover:text-ink aria-[current]:bg-page aria-[current]:text-ink aria-[current]:shadow-sm sm:px-5"
-            >
-              {option ? categoryName[option] : "All"}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
   );
 }

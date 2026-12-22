@@ -1,8 +1,8 @@
-import { callText, groups, reference, resultText } from "@/lib/mcp";
+import { groups, reference } from "@/lib/mcp";
 
-import { JsonBlock, ToolOutput } from "./json-block";
+import { ToolTrial } from "./tool-trial";
 
-/** Every tool with its inputs and a real call, grouped by what it is for. */
+/** Every tool with a form to try it, grouped by what it is for. */
 export function ToolReference() {
   return (
     <div className="grid gap-14">
@@ -41,46 +41,8 @@ export function ToolReference() {
                         +
                       </span>
                     </summary>
-                    <div className="mt-6 grid gap-6">
-                      <table className="w-full max-w-3xl text-left text-lg">
-                        <caption className="sr-only">
-                          Inputs of {tool.name}
-                        </caption>
-                        <thead className="text-sm text-muted">
-                          <tr>
-                            <th className="pr-6 pb-2 font-semibold">Input</th>
-                            <th className="pb-2 font-semibold">What it is</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {tool.inputs.map((input) => (
-                            <tr
-                              key={input.name}
-                              className="border-t border-line align-top"
-                            >
-                              <td className="py-2 pr-6">
-                                <code className="font-mono">{input.name}</code>
-                                {!input.required && (
-                                  <span className="block text-sm text-muted">
-                                    optional
-                                  </span>
-                                )}
-                              </td>
-                              <td className="py-2">{input.about || "—"}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                      <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-                        <JsonBlock
-                          label="Example call"
-                          text={callText(tool.name, tool.example.arguments)}
-                        />
-                        <ToolOutput
-                          text={tool.example.text}
-                          data={resultText(tool.example.result)}
-                        />
-                      </div>
+                    <div className="mt-6">
+                      <ToolTrial tool={tool} />
                     </div>
                   </details>
                 </li>

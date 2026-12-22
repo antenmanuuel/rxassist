@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 
+from capture_mcp_examples import describe_inputs
 from mcp_data import use
 
 REFERENCE = json.loads(
@@ -16,8 +17,8 @@ def test_the_connect_page_lists_what_the_server_offers() -> None:
     prompts = use(lambda client: client.list_prompts()).prompts
     templates = use(lambda client: client.list_resource_templates()).resource_templates
 
-    assert {tool.name: sorted(tool.input_schema["properties"]) for tool in tools} == {
-        tool["name"]: sorted(item["name"] for item in tool["inputs"]) for tool in REFERENCE["tools"]
+    assert {tool.name: describe_inputs(tool.input_schema) for tool in tools} == {
+        tool["name"]: tool["inputs"] for tool in REFERENCE["tools"]
     }
     assert {prompt.name: [item.name for item in prompt.arguments or []] for prompt in prompts} == {
         prompt["name"]: prompt["arguments"] for prompt in REFERENCE["prompts"]

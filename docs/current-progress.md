@@ -1,8 +1,8 @@
 # Current progress
 
-Updated: 2026-12-21, afternoon
+Updated: 2026-12-22, midday
 
-**Phases 1 to 7** are built and tested; the review with the user is still open. All work
+**Phases 1 to 9** are built and tested; the review with the user is still open. All work
 happens on `main`.
 
 ## Working
@@ -37,18 +37,19 @@ happens on `main`.
 - MCP server with eleven read-only tools that return readable text and structured data, five resources and six prompts, over STDIO or HTTP with
   a token ([setup](mcp-setup.md)). The web app explains how to connect at `/connect`, with
   real calls for three requests, every tool with an example, the prompts, resources and commands
-- Phase 9 started: `/compare` shows the same topic from two labels side by side, and
+- Phase 9: `/compare` shows the same topic from two labels side by side, and
   `/history` keeps questions and written answers in the browser only, off until turned on; `/evaluation`
   shows the saved search and answer measurements and every failed question. Label pages
-  have "Find in this label", and `/labels/<set id>/changes` compares two stored versions
-- 261 Python tests and 90 frontend tests
+  have "Find in this label", and `/labels/<set id>/changes` compares two stored versions. The medications page
+  can be narrowed by brand, generic or store brand, by form and by manufacturer. Ten of the eleven MCP tools can be run on `/connect`
+  ([decision 15](decisions/0015-try-tools-through-the-api.md))
+- 267 Python tests and 102 frontend tests
 
 ## Next
 
-1. Review Phases 1 to 7 with the user, including the 70 questions and a sample of answers
+1. Review Phases 1 to 9 with the user, including the 70 questions and a sample of answers
 2. Connect Claude Code and try the questions on `/connect`. No assistant conversation was tested
-3. Phase 8 is built and measured. Review it with the user
-4. Phase 9 next: explorer filters, then trying MCP tools in the browser
+3. Phase 10 next: load labels and store lists through Kafka, compared with loading them directly
 
 ## Open issues
 
@@ -59,7 +60,7 @@ happens on `main`.
 - The emergency and symptom rules have not been reviewed by a clinician
 - Setup for Claude Desktop follows the official guide but was not tried
 - The API key was pasted into a chat on 2026-12-21. Replace it in the Claude Console
-- Answers have a limit for the whole app, not for each user. Add one with sign-in
+- Answers and the MCP forms have a limit for the whole app, not for each user. Add one with sign-in
   (Phase 12), before any deployment
 - Stopping an answer keeps its highest possible cost, about $0.10 with Sonnet
 - Support for statements was judged by Claude, not by a person

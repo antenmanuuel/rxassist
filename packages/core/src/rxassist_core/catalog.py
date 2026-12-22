@@ -9,6 +9,7 @@ from sqlalchemy import ScalarSelect, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased, contains_eager, selectinload
 
+from rxassist_core.facets import FormGroup, ProductKind, company, form_group, product_kind
 from rxassist_core.models import Label, LabelCategory, LabelVersion, Medication, Product, Section
 
 MAX_BRANDS = 3
@@ -27,6 +28,12 @@ class MedicationSummary:
 class MedicationPage:
     items: list[MedicationSummary]
     total: int
+
+
+@dataclass(frozen=True)
+class CompanyCount:
+    name: str
+    label_count: int
 
 
 @dataclass(frozen=True)
@@ -54,10 +61,16 @@ async def search_medications(
     search: str | None,
     *,
     category: LabelCategory | None = None,
+    kind: ProductKind | None = None,
+    form: FormGroup | None = None,
+    manufacturer: str | None = None,
     limit: int,
     offset: int,
 ) -> MedicationPage:
-    """List medications with a current label, optionally by ingredient, brand or product name."""
+    """List medications with a current label, optionally by ingredient, brand or product name.
+
+    One product has to meet every condition, and only the labels that do are counted.
+    """
     matching = (
         select(
             Medication.rxcui,
@@ -74,6 +87,12 @@ async def search_medications(
     )
     if category:
         matching = matching.where(LabelVersion.category == category)
+    if kind:
+        matching = matching.where(product_kind() == kind.value)
+    if form:
+        matching = matching.where(form_group() == form.value)
+    if manufacturer:
+        matching = matching.where(company() == manufacturer)
     if search:
         matching = matching.where(
             or_(
@@ -110,6 +129,18 @@ async def search_medications(
         for row in page
     ]
     return MedicationPage(items, total)
+
+
+async def list_companies(session: AsyncSession) -> list[CompanyCount]:
+    """The companies behind the current labels, by name."""
+    name = company().label("name")
+    rows = await session.execute(
+        select(name, func.count().label("label_count"))
+        .where(LabelVersion.version == current_version())
+        .group_by(name)
+    )
+    found = [CompanyCount(row.name, row.label_count) for row in rows]
+    return sorted(found, key=lambda item: item.name.casefold())
 
 
 def familiar_brands(brand_names: Sequence[str], products: Sequence[str]) -> list[str]:

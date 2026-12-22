@@ -116,8 +116,9 @@ export default function ConnectPage() {
       <Section id="tools" title="All 11 tools">
         <p className="mt-4 mb-10 max-w-2xl text-lg leading-relaxed text-muted">
           The assistant picks them for you. They only read: none can change a
-          label, run a command or open your files. Open one to see its inputs
-          and a real call.
+          label, run a command or open your files. Open one to see a recorded
+          call, then change it and run it yourself. You don’t need an assistant
+          for that, and what you type isn’t saved.
         </p>
         <ToolReference />
       </Section>

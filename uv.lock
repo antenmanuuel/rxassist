@@ -1851,7 +1851,9 @@ version = "0.1.0"
 source = { editable = "services/api" }
 dependencies = [
     { name = "fastapi" },
+    { name = "mcp" },
     { name = "rxassist-core" },
+    { name = "rxassist-mcp" },
     { name = "sqlalchemy", extra = ["asyncio"] },
     { name = "uvicorn" },
 ]
@@ -1859,7 +1861,9 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "fastapi", specifier = ">=0.168.4" },
+    { name = "mcp", specifier = ">=2.4.0" },
     { name = "rxassist-core", editable = "packages/core" },
+    { name = "rxassist-mcp", editable = "services/mcp" },
     { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.1.10" },
     { name = "uvicorn", specifier = ">=0.58.0" },
 ]

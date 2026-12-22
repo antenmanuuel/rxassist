@@ -1,0 +1,4522 @@
+[
+  {
+    "split": "dev",
+    "index": "BAAI/bge-small-en-v1.5@5c38ec7c/lines-256",
+    "reranker": "cross-encoder/ms-marco-MiniLM-L6-v2@233902d2",
+    "results": [
+      {
+        "method": "keyword",
+        "match_medication": false,
+        "answerable_questions": 27,
+        "recall_at_5": 0.627,
+        "precision_at_5": 0.341,
+        "hit_rate_at_5": 0.852,
+        "mrr_at_5": 0.722,
+        "ndcg_at_5": 0.604,
+        "median_ms": 8.3,
+        "p95_ms": 28.0,
+        "questions": [
+          {
+            "id": "dev-01",
+            "relevant": 4,
+            "relevant_ranks": [
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-02",
+            "relevant": 8,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-03",
+            "relevant": 6,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-04",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              4
+            ]
+          },
+          {
+            "id": "dev-05",
+            "relevant": 3,
+            "relevant_ranks": [
+              5
+            ]
+          },
+          {
+            "id": "dev-06",
+            "relevant": 3,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-07",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              3,
+              4
+            ]
+          },
+          {
+            "id": "dev-08",
+            "relevant": 1,
+            "relevant_ranks": []
+          },
+          {
+            "id": "dev-09",
+            "relevant": 4,
+            "relevant_ranks": [
+              4
+            ]
+          },
+          {
+            "id": "dev-10",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-11",
+            "relevant": 1,
+            "relevant_ranks": []
+          },
+          {
+            "id": "dev-12",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2,
+              4,
+              5
+            ]
+          },
+          {
+            "id": "dev-13",
+            "relevant": 4,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-14",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-15",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-16",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-17",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-18",
+            "relevant": 4,
+            "relevant_ranks": []
+          },
+          {
+            "id": "dev-19",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-20",
+            "relevant": 2,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-21",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "id": "dev-22",
+            "relevant": 2,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-23",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              4,
+              5
+            ]
+          },
+          {
+            "id": "dev-24",
+            "relevant": 1,
+            "relevant_ranks": [
+              5
+            ]
+          },
+          {
+            "id": "dev-25",
+            "relevant": 1,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-26",
+            "relevant": 1,
+            "relevant_ranks": [
+              3
+            ]
+          },
+          {
+            "id": "dev-30",
+            "relevant": 3,
+            "relevant_ranks": []
+          }
+        ]
+      },
+      {
+        "method": "bm25",
+        "match_medication": false,
+        "answerable_questions": 27,
+        "recall_at_5": 0.525,
+        "precision_at_5": 0.296,
+        "hit_rate_at_5": 0.852,
+        "mrr_at_5": 0.781,
+        "ndcg_at_5": 0.56,
+        "median_ms": 5.3,
+        "p95_ms": 9.1,
+        "questions": [
+          {
+            "id": "dev-01",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-02",
+            "relevant": 8,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-03",
+            "relevant": 6,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-04",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              5
+            ]
+          },
+          {
+            "id": "dev-05",
+            "relevant": 3,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-06",
+            "relevant": 3,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-07",
+            "relevant": 3,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-08",
+            "relevant": 1,
+            "relevant_ranks": []
+          },
+          {
+            "id": "dev-09",
+            "relevant": 4,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-10",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-11",
+            "relevant": 1,
+            "relevant_ranks": []
+          },
+          {
+            "id": "dev-12",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-13",
+            "relevant": 4,
+            "relevant_ranks": [
+              2
+            ]
+          },
+          {
+            "id": "dev-14",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              3
+            ]
+          },
+          {
+            "id": "dev-15",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-16",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              3
+            ]
+          },
+          {
+            "id": "dev-17",
+            "relevant": 2,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-18",
+            "relevant": 4,
+            "relevant_ranks": [
+              3
+            ]
+          },
+          {
+            "id": "dev-19",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              5
+            ]
+          },
+          {
+            "id": "dev-20",
+            "relevant": 2,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-21",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "id": "dev-22",
+            "relevant": 2,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-23",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-24",
+            "relevant": 1,
+            "relevant_ranks": []
+          },
+          {
+            "id": "dev-25",
+            "relevant": 1,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-26",
+            "relevant": 1,
+            "relevant_ranks": [
+              4
+            ]
+          },
+          {
+            "id": "dev-30",
+            "relevant": 3,
+            "relevant_ranks": []
+          }
+        ]
+      },
+      {
+        "method": "semantic",
+        "match_medication": false,
+        "answerable_questions": 27,
+        "recall_at_5": 0.869,
+        "precision_at_5": 0.489,
+        "hit_rate_at_5": 1.0,
+        "mrr_at_5": 0.906,
+        "ndcg_at_5": 0.83,
+        "median_ms": 17.0,
+        "p95_ms": 19.5,
+        "questions": [
+          {
+            "id": "dev-01",
+            "relevant": 4,
+            "relevant_ranks": [
+              2,
+              3,
+              5
+            ]
+          },
+          {
+            "id": "dev-02",
+            "relevant": 8,
+            "relevant_ranks": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "id": "dev-03",
+            "relevant": 6,
+            "relevant_ranks": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "id": "dev-04",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              3
+            ]
+          },
+          {
+            "id": "dev-05",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-06",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-07",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-08",
+            "relevant": 1,
+            "relevant_ranks": [
+              4
+            ]
+          },
+          {
+            "id": "dev-09",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2,
+              3,
+              5
+            ]
+          },
+          {
+            "id": "dev-10",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-11",
+            "relevant": 1,
+            "relevant_ranks": [
+              5
+            ]
+          },
+          {
+            "id": "dev-12",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              3,
+              4
+            ]
+          },
+          {
+            "id": "dev-13",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-14",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              3
+            ]
+          },
+          {
+            "id": "dev-15",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-16",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              4,
+              5
+            ]
+          },
+          {
+            "id": "dev-17",
+            "relevant": 2,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-18",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              4
+            ]
+          },
+          {
+            "id": "dev-19",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-20",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-21",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "id": "dev-22",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              5
+            ]
+          },
+          {
+            "id": "dev-23",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-24",
+            "relevant": 1,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-25",
+            "relevant": 1,
+            "relevant_ranks": [
+              2
+            ]
+          },
+          {
+            "id": "dev-26",
+            "relevant": 1,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-30",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              4
+            ]
+          }
+        ]
+      },
+      {
+        "method": "hybrid",
+        "match_medication": false,
+        "answerable_questions": 27,
+        "recall_at_5": 0.724,
+        "precision_at_5": 0.415,
+        "hit_rate_at_5": 0.926,
+        "mrr_at_5": 0.896,
+        "ndcg_at_5": 0.761,
+        "median_ms": 16.6,
+        "p95_ms": 17.8,
+        "questions": [
+          {
+            "id": "dev-01",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-02",
+            "relevant": 8,
+            "relevant_ranks": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "id": "dev-03",
+            "relevant": 6,
+            "relevant_ranks": [
+              1,
+              2,
+              4
+            ]
+          },
+          {
+            "id": "dev-04",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-05",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              3
+            ]
+          },
+          {
+            "id": "dev-06",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-07",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-08",
+            "relevant": 1,
+            "relevant_ranks": []
+          },
+          {
+            "id": "dev-09",
+            "relevant": 4,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-10",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-11",
+            "relevant": 1,
+            "relevant_ranks": []
+          },
+          {
+            "id": "dev-12",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2,
+              5
+            ]
+          },
+          {
+            "id": "dev-13",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              3
+            ]
+          },
+          {
+            "id": "dev-14",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-15",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-16",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-17",
+            "relevant": 2,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-18",
+            "relevant": 4,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-19",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-20",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-21",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "id": "dev-22",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              5
+            ]
+          },
+          {
+            "id": "dev-23",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              5
+            ]
+          },
+          {
+            "id": "dev-24",
+            "relevant": 1,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-25",
+            "relevant": 1,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-26",
+            "relevant": 1,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-30",
+            "relevant": 3,
+            "relevant_ranks": [
+              5
+            ]
+          }
+        ]
+      },
+      {
+        "method": "reranked",
+        "match_medication": false,
+        "answerable_questions": 27,
+        "recall_at_5": 0.832,
+        "precision_at_5": 0.496,
+        "hit_rate_at_5": 0.926,
+        "mrr_at_5": 0.926,
+        "ndcg_at_5": 0.862,
+        "median_ms": 165.6,
+        "p95_ms": 185.9,
+        "questions": [
+          {
+            "id": "dev-01",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-02",
+            "relevant": 8,
+            "relevant_ranks": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "id": "dev-03",
+            "relevant": 6,
+            "relevant_ranks": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "id": "dev-04",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              3,
+              4
+            ]
+          },
+          {
+            "id": "dev-05",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-06",
+            "relevant": 3,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-07",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-08",
+            "relevant": 1,
+            "relevant_ranks": []
+          },
+          {
+            "id": "dev-09",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "id": "dev-10",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-11",
+            "relevant": 1,
+            "relevant_ranks": []
+          },
+          {
+            "id": "dev-12",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "id": "dev-13",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2,
+              5
+            ]
+          },
+          {
+            "id": "dev-14",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-15",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-16",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              4
+            ]
+          },
+          {
+            "id": "dev-17",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              3
+            ]
+          },
+          {
+            "id": "dev-18",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-19",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-20",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-21",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "id": "dev-22",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-23",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-24",
+            "relevant": 1,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-25",
+            "relevant": 1,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-26",
+            "relevant": 1,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-30",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "method": "keyword",
+        "match_medication": true,
+        "answerable_questions": 27,
+        "recall_at_5": 0.676,
+        "precision_at_5": 0.378,
+        "hit_rate_at_5": 0.852,
+        "mrr_at_5": 0.753,
+        "ndcg_at_5": 0.667,
+        "median_ms": 6.3,
+        "p95_ms": 8.2,
+        "questions": [
+          {
+            "id": "dev-01",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-02",
+            "relevant": 8,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-03",
+            "relevant": 6,
+            "relevant_ranks": [
+              1,
+              2,
+              3,
+              5
+            ]
+          },
+          {
+            "id": "dev-04",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-05",
+            "relevant": 3,
+            "relevant_ranks": [
+              3
+            ]
+          },
+          {
+            "id": "dev-06",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              4
+            ]
+          },
+          {
+            "id": "dev-07",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              3,
+              4
+            ]
+          },
+          {
+            "id": "dev-08",
+            "relevant": 1,
+            "relevant_ranks": []
+          },
+          {
+            "id": "dev-09",
+            "relevant": 4,
+            "relevant_ranks": [
+              4
+            ]
+          },
+          {
+            "id": "dev-10",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-11",
+            "relevant": 1,
+            "relevant_ranks": []
+          },
+          {
+            "id": "dev-12",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "id": "dev-13",
+            "relevant": 4,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-14",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-15",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-16",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-17",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-18",
+            "relevant": 4,
+            "relevant_ranks": []
+          },
+          {
+            "id": "dev-19",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-20",
+            "relevant": 2,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-21",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "id": "dev-22",
+            "relevant": 2,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-23",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-24",
+            "relevant": 1,
+            "relevant_ranks": [
+              4
+            ]
+          },
+          {
+            "id": "dev-25",
+            "relevant": 1,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-26",
+            "relevant": 1,
+            "relevant_ranks": [
+              2
+            ]
+          },
+          {
+            "id": "dev-30",
+            "relevant": 3,
+            "relevant_ranks": []
+          }
+        ]
+      },
+      {
+        "method": "bm25",
+        "match_medication": true,
+        "answerable_questions": 27,
+        "recall_at_5": 0.625,
+        "precision_at_5": 0.356,
+        "hit_rate_at_5": 0.852,
+        "mrr_at_5": 0.824,
+        "ndcg_at_5": 0.649,
+        "median_ms": 6.2,
+        "p95_ms": 10.7,
+        "questions": [
+          {
+            "id": "dev-01",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-02",
+            "relevant": 8,
+            "relevant_ranks": [
+              1,
+              2,
+              5
+            ]
+          },
+          {
+            "id": "dev-03",
+            "relevant": 6,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-04",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-05",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              4
+            ]
+          },
+          {
+            "id": "dev-06",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-07",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              3
+            ]
+          },
+          {
+            "id": "dev-08",
+            "relevant": 1,
+            "relevant_ranks": []
+          },
+          {
+            "id": "dev-09",
+            "relevant": 4,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-10",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-11",
+            "relevant": 1,
+            "relevant_ranks": []
+          },
+          {
+            "id": "dev-12",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-13",
+            "relevant": 4,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-14",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              3
+            ]
+          },
+          {
+            "id": "dev-15",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-16",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-17",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              3
+            ]
+          },
+          {
+            "id": "dev-18",
+            "relevant": 4,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-19",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-20",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              5
+            ]
+          },
+          {
+            "id": "dev-21",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "id": "dev-22",
+            "relevant": 2,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-23",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-24",
+            "relevant": 1,
+            "relevant_ranks": []
+          },
+          {
+            "id": "dev-25",
+            "relevant": 1,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-26",
+            "relevant": 1,
+            "relevant_ranks": [
+              4
+            ]
+          },
+          {
+            "id": "dev-30",
+            "relevant": 3,
+            "relevant_ranks": []
+          }
+        ]
+      },
+      {
+        "method": "semantic",
+        "match_medication": true,
+        "answerable_questions": 27,
+        "recall_at_5": 0.897,
+        "precision_at_5": 0.504,
+        "hit_rate_at_5": 1.0,
+        "mrr_at_5": 0.915,
+        "ndcg_at_5": 0.859,
+        "median_ms": 11.5,
+        "p95_ms": 15.1,
+        "questions": [
+          {
+            "id": "dev-01",
+            "relevant": 4,
+            "relevant_ranks": [
+              2,
+              3,
+              5
+            ]
+          },
+          {
+            "id": "dev-02",
+            "relevant": 8,
+            "relevant_ranks": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "id": "dev-03",
+            "relevant": 6,
+            "relevant_ranks": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "id": "dev-04",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              3
+            ]
+          },
+          {
+            "id": "dev-05",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-06",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-07",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-08",
+            "relevant": 1,
+            "relevant_ranks": [
+              2
+            ]
+          },
+          {
+            "id": "dev-09",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2,
+              3,
+              5
+            ]
+          },
+          {
+            "id": "dev-10",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-11",
+            "relevant": 1,
+            "relevant_ranks": [
+              5
+            ]
+          },
+          {
+            "id": "dev-12",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "id": "dev-13",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-14",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              3
+            ]
+          },
+          {
+            "id": "dev-15",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-16",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              4,
+              5
+            ]
+          },
+          {
+            "id": "dev-17",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              3
+            ]
+          },
+          {
+            "id": "dev-18",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              3
+            ]
+          },
+          {
+            "id": "dev-19",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-20",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-21",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "id": "dev-22",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              5
+            ]
+          },
+          {
+            "id": "dev-23",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-24",
+            "relevant": 1,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-25",
+            "relevant": 1,
+            "relevant_ranks": [
+              2
+            ]
+          },
+          {
+            "id": "dev-26",
+            "relevant": 1,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-30",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              4
+            ]
+          }
+        ]
+      },
+      {
+        "method": "hybrid",
+        "match_medication": true,
+        "answerable_questions": 27,
+        "recall_at_5": 0.761,
+        "precision_at_5": 0.444,
+        "hit_rate_at_5": 0.926,
+        "mrr_at_5": 0.926,
+        "ndcg_at_5": 0.804,
+        "median_ms": 11.8,
+        "p95_ms": 17.2,
+        "questions": [
+          {
+            "id": "dev-01",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2,
+              5
+            ]
+          },
+          {
+            "id": "dev-02",
+            "relevant": 8,
+            "relevant_ranks": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "id": "dev-03",
+            "relevant": 6,
+            "relevant_ranks": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "id": "dev-04",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-05",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-06",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-07",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-08",
+            "relevant": 1,
+            "relevant_ranks": []
+          },
+          {
+            "id": "dev-09",
+            "relevant": 4,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-10",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-11",
+            "relevant": 1,
+            "relevant_ranks": []
+          },
+          {
+            "id": "dev-12",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2,
+              3,
+              5
+            ]
+          },
+          {
+            "id": "dev-13",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-14",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-15",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-16",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-17",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              3
+            ]
+          },
+          {
+            "id": "dev-18",
+            "relevant": 4,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-19",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-20",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-21",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "id": "dev-22",
+            "relevant": 2,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-23",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              5
+            ]
+          },
+          {
+            "id": "dev-24",
+            "relevant": 1,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-25",
+            "relevant": 1,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-26",
+            "relevant": 1,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-30",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              5
+            ]
+          }
+        ]
+      },
+      {
+        "method": "reranked",
+        "match_medication": true,
+        "answerable_questions": 27,
+        "recall_at_5": 0.838,
+        "precision_at_5": 0.496,
+        "hit_rate_at_5": 0.926,
+        "mrr_at_5": 0.926,
+        "ndcg_at_5": 0.869,
+        "median_ms": 158.9,
+        "p95_ms": 173.5,
+        "questions": [
+          {
+            "id": "dev-01",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-02",
+            "relevant": 8,
+            "relevant_ranks": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "id": "dev-03",
+            "relevant": 6,
+            "relevant_ranks": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "id": "dev-04",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-05",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-06",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              3
+            ]
+          },
+          {
+            "id": "dev-07",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-08",
+            "relevant": 1,
+            "relevant_ranks": []
+          },
+          {
+            "id": "dev-09",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "id": "dev-10",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-11",
+            "relevant": 1,
+            "relevant_ranks": []
+          },
+          {
+            "id": "dev-12",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "id": "dev-13",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2,
+              4
+            ]
+          },
+          {
+            "id": "dev-14",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-15",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-16",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              4
+            ]
+          },
+          {
+            "id": "dev-17",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              3
+            ]
+          },
+          {
+            "id": "dev-18",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2,
+              4
+            ]
+          },
+          {
+            "id": "dev-19",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-20",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-21",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "id": "dev-22",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "dev-23",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "dev-24",
+            "relevant": 1,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-25",
+            "relevant": 1,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-26",
+            "relevant": 1,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "dev-30",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "split": "validation",
+    "index": "BAAI/bge-small-en-v1.5@5c38ec7c/lines-256",
+    "reranker": "cross-encoder/ms-marco-MiniLM-L6-v2@233902d2",
+    "results": [
+      {
+        "method": "keyword",
+        "match_medication": false,
+        "answerable_questions": 27,
+        "recall_at_5": 0.596,
+        "precision_at_5": 0.267,
+        "hit_rate_at_5": 0.852,
+        "mrr_at_5": 0.691,
+        "ndcg_at_5": 0.567,
+        "median_ms": 7.6,
+        "p95_ms": 19.8,
+        "questions": [
+          {
+            "id": "val-01",
+            "relevant": 2,
+            "relevant_ranks": []
+          },
+          {
+            "id": "val-02",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-03",
+            "relevant": 1,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-04",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "val-05",
+            "relevant": 3,
+            "relevant_ranks": [
+              2
+            ]
+          },
+          {
+            "id": "val-06",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-07",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              3
+            ]
+          },
+          {
+            "id": "val-08",
+            "relevant": 3,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-09",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-10",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-11",
+            "relevant": 3,
+            "relevant_ranks": [
+              2
+            ]
+          },
+          {
+            "id": "val-12",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-13",
+            "relevant": 3,
+            "relevant_ranks": []
+          },
+          {
+            "id": "val-14",
+            "relevant": 4,
+            "relevant_ranks": [
+              2
+            ]
+          },
+          {
+            "id": "val-15",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              3
+            ]
+          },
+          {
+            "id": "val-16",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              4
+            ]
+          },
+          {
+            "id": "val-17",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-18",
+            "relevant": 1,
+            "relevant_ranks": []
+          },
+          {
+            "id": "val-19",
+            "relevant": 2,
+            "relevant_ranks": [
+              4
+            ]
+          },
+          {
+            "id": "val-20",
+            "relevant": 2,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-21",
+            "relevant": 2,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-22",
+            "relevant": 1,
+            "relevant_ranks": [
+              5
+            ]
+          },
+          {
+            "id": "val-23",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-24",
+            "relevant": 2,
+            "relevant_ranks": []
+          },
+          {
+            "id": "val-25",
+            "relevant": 2,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-26",
+            "relevant": 2,
+            "relevant_ranks": [
+              2,
+              4
+            ]
+          },
+          {
+            "id": "val-27",
+            "relevant": 3,
+            "relevant_ranks": [
+              5
+            ]
+          }
+        ]
+      },
+      {
+        "method": "bm25",
+        "match_medication": false,
+        "answerable_questions": 27,
+        "recall_at_5": 0.651,
+        "precision_at_5": 0.304,
+        "hit_rate_at_5": 0.889,
+        "mrr_at_5": 0.685,
+        "ndcg_at_5": 0.596,
+        "median_ms": 3.1,
+        "p95_ms": 4.1,
+        "questions": [
+          {
+            "id": "val-01",
+            "relevant": 2,
+            "relevant_ranks": []
+          },
+          {
+            "id": "val-02",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-03",
+            "relevant": 1,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-04",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "val-05",
+            "relevant": 3,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-06",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              4
+            ]
+          },
+          {
+            "id": "val-07",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-08",
+            "relevant": 3,
+            "relevant_ranks": [
+              3
+            ]
+          },
+          {
+            "id": "val-09",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-10",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-11",
+            "relevant": 3,
+            "relevant_ranks": [
+              2,
+              4
+            ]
+          },
+          {
+            "id": "val-12",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-13",
+            "relevant": 3,
+            "relevant_ranks": [
+              2
+            ]
+          },
+          {
+            "id": "val-14",
+            "relevant": 4,
+            "relevant_ranks": [
+              3
+            ]
+          },
+          {
+            "id": "val-15",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2,
+              3,
+              5
+            ]
+          },
+          {
+            "id": "val-16",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              4
+            ]
+          },
+          {
+            "id": "val-17",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-18",
+            "relevant": 1,
+            "relevant_ranks": []
+          },
+          {
+            "id": "val-19",
+            "relevant": 2,
+            "relevant_ranks": [
+              2
+            ]
+          },
+          {
+            "id": "val-20",
+            "relevant": 2,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-21",
+            "relevant": 2,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-22",
+            "relevant": 1,
+            "relevant_ranks": [
+              3
+            ]
+          },
+          {
+            "id": "val-23",
+            "relevant": 2,
+            "relevant_ranks": [
+              2,
+              4
+            ]
+          },
+          {
+            "id": "val-24",
+            "relevant": 2,
+            "relevant_ranks": []
+          },
+          {
+            "id": "val-25",
+            "relevant": 2,
+            "relevant_ranks": [
+              2
+            ]
+          },
+          {
+            "id": "val-26",
+            "relevant": 2,
+            "relevant_ranks": [
+              2,
+              3
+            ]
+          },
+          {
+            "id": "val-27",
+            "relevant": 3,
+            "relevant_ranks": [
+              2,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "method": "semantic",
+        "match_medication": false,
+        "answerable_questions": 27,
+        "recall_at_5": 0.765,
+        "precision_at_5": 0.356,
+        "hit_rate_at_5": 0.926,
+        "mrr_at_5": 0.85,
+        "ndcg_at_5": 0.747,
+        "median_ms": 16.1,
+        "p95_ms": 21.0,
+        "questions": [
+          {
+            "id": "val-01",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              3
+            ]
+          },
+          {
+            "id": "val-02",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-03",
+            "relevant": 1,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-04",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              4
+            ]
+          },
+          {
+            "id": "val-05",
+            "relevant": 3,
+            "relevant_ranks": [
+              2
+            ]
+          },
+          {
+            "id": "val-06",
+            "relevant": 2,
+            "relevant_ranks": []
+          },
+          {
+            "id": "val-07",
+            "relevant": 2,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-08",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              5
+            ]
+          },
+          {
+            "id": "val-09",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-10",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              3
+            ]
+          },
+          {
+            "id": "val-11",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              3,
+              4
+            ]
+          },
+          {
+            "id": "val-12",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-13",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "val-14",
+            "relevant": 4,
+            "relevant_ranks": [
+              4,
+              5
+            ]
+          },
+          {
+            "id": "val-15",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "id": "val-16",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-17",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-18",
+            "relevant": 1,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-19",
+            "relevant": 2,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-20",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-21",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              5
+            ]
+          },
+          {
+            "id": "val-22",
+            "relevant": 1,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-23",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              3
+            ]
+          },
+          {
+            "id": "val-24",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-25",
+            "relevant": 2,
+            "relevant_ranks": []
+          },
+          {
+            "id": "val-26",
+            "relevant": 2,
+            "relevant_ranks": [
+              5
+            ]
+          },
+          {
+            "id": "val-27",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              5
+            ]
+          }
+        ]
+      },
+      {
+        "method": "hybrid",
+        "match_medication": false,
+        "answerable_questions": 27,
+        "recall_at_5": 0.707,
+        "precision_at_5": 0.326,
+        "hit_rate_at_5": 0.926,
+        "mrr_at_5": 0.843,
+        "ndcg_at_5": 0.699,
+        "median_ms": 15.9,
+        "p95_ms": 16.9,
+        "questions": [
+          {
+            "id": "val-01",
+            "relevant": 2,
+            "relevant_ranks": []
+          },
+          {
+            "id": "val-02",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-03",
+            "relevant": 1,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-04",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-05",
+            "relevant": 3,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-06",
+            "relevant": 2,
+            "relevant_ranks": [
+              4
+            ]
+          },
+          {
+            "id": "val-07",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              4
+            ]
+          },
+          {
+            "id": "val-08",
+            "relevant": 3,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-09",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              4
+            ]
+          },
+          {
+            "id": "val-10",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-11",
+            "relevant": 3,
+            "relevant_ranks": [
+              2,
+              3
+            ]
+          },
+          {
+            "id": "val-12",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-13",
+            "relevant": 3,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-14",
+            "relevant": 4,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-15",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "id": "val-16",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-17",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-18",
+            "relevant": 1,
+            "relevant_ranks": []
+          },
+          {
+            "id": "val-19",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              5
+            ]
+          },
+          {
+            "id": "val-20",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-21",
+            "relevant": 2,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-22",
+            "relevant": 1,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-23",
+            "relevant": 2,
+            "relevant_ranks": [
+              2,
+              4
+            ]
+          },
+          {
+            "id": "val-24",
+            "relevant": 2,
+            "relevant_ranks": [
+              2
+            ]
+          },
+          {
+            "id": "val-25",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-26",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              4
+            ]
+          },
+          {
+            "id": "val-27",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "method": "reranked",
+        "match_medication": false,
+        "answerable_questions": 27,
+        "recall_at_5": 0.904,
+        "precision_at_5": 0.415,
+        "hit_rate_at_5": 1.0,
+        "mrr_at_5": 0.915,
+        "ndcg_at_5": 0.838,
+        "median_ms": 165.2,
+        "p95_ms": 185.0,
+        "questions": [
+          {
+            "id": "val-01",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-02",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              3,
+              5
+            ]
+          },
+          {
+            "id": "val-03",
+            "relevant": 1,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-04",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              3,
+              5
+            ]
+          },
+          {
+            "id": "val-05",
+            "relevant": 3,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-06",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-07",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              4
+            ]
+          },
+          {
+            "id": "val-08",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-09",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "val-10",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-11",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              3,
+              4
+            ]
+          },
+          {
+            "id": "val-12",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-13",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              4
+            ]
+          },
+          {
+            "id": "val-14",
+            "relevant": 4,
+            "relevant_ranks": [
+              2
+            ]
+          },
+          {
+            "id": "val-15",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "id": "val-16",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              3
+            ]
+          },
+          {
+            "id": "val-17",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-18",
+            "relevant": 1,
+            "relevant_ranks": [
+              5
+            ]
+          },
+          {
+            "id": "val-19",
+            "relevant": 2,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-20",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-21",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              5
+            ]
+          },
+          {
+            "id": "val-22",
+            "relevant": 1,
+            "relevant_ranks": [
+              2
+            ]
+          },
+          {
+            "id": "val-23",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-24",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              3
+            ]
+          },
+          {
+            "id": "val-25",
+            "relevant": 2,
+            "relevant_ranks": [
+              2,
+              4
+            ]
+          },
+          {
+            "id": "val-26",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              3
+            ]
+          },
+          {
+            "id": "val-27",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              4
+            ]
+          }
+        ]
+      },
+      {
+        "method": "keyword",
+        "match_medication": true,
+        "answerable_questions": 27,
+        "recall_at_5": 0.651,
+        "precision_at_5": 0.296,
+        "hit_rate_at_5": 0.889,
+        "mrr_at_5": 0.793,
+        "ndcg_at_5": 0.635,
+        "median_ms": 6.9,
+        "p95_ms": 12.7,
+        "questions": [
+          {
+            "id": "val-01",
+            "relevant": 2,
+            "relevant_ranks": []
+          },
+          {
+            "id": "val-02",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-03",
+            "relevant": 1,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-04",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "val-05",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              4
+            ]
+          },
+          {
+            "id": "val-06",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-07",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              3
+            ]
+          },
+          {
+            "id": "val-08",
+            "relevant": 3,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-09",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              5
+            ]
+          },
+          {
+            "id": "val-10",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-11",
+            "relevant": 3,
+            "relevant_ranks": [
+              2
+            ]
+          },
+          {
+            "id": "val-12",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-13",
+            "relevant": 3,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-14",
+            "relevant": 4,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-15",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              3
+            ]
+          },
+          {
+            "id": "val-16",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              4
+            ]
+          },
+          {
+            "id": "val-17",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-18",
+            "relevant": 1,
+            "relevant_ranks": []
+          },
+          {
+            "id": "val-19",
+            "relevant": 2,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-20",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              3
+            ]
+          },
+          {
+            "id": "val-21",
+            "relevant": 2,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-22",
+            "relevant": 1,
+            "relevant_ranks": [
+              5
+            ]
+          },
+          {
+            "id": "val-23",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-24",
+            "relevant": 2,
+            "relevant_ranks": []
+          },
+          {
+            "id": "val-25",
+            "relevant": 2,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-26",
+            "relevant": 2,
+            "relevant_ranks": [
+              2,
+              4
+            ]
+          },
+          {
+            "id": "val-27",
+            "relevant": 3,
+            "relevant_ranks": [
+              5
+            ]
+          }
+        ]
+      },
+      {
+        "method": "bm25",
+        "match_medication": true,
+        "answerable_questions": 27,
+        "recall_at_5": 0.713,
+        "precision_at_5": 0.333,
+        "hit_rate_at_5": 0.889,
+        "mrr_at_5": 0.772,
+        "ndcg_at_5": 0.663,
+        "median_ms": 6.4,
+        "p95_ms": 9.2,
+        "questions": [
+          {
+            "id": "val-01",
+            "relevant": 2,
+            "relevant_ranks": []
+          },
+          {
+            "id": "val-02",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              5
+            ]
+          },
+          {
+            "id": "val-03",
+            "relevant": 1,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-04",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "val-05",
+            "relevant": 3,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-06",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              4
+            ]
+          },
+          {
+            "id": "val-07",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-08",
+            "relevant": 3,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-09",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "val-10",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-11",
+            "relevant": 3,
+            "relevant_ranks": [
+              2,
+              4
+            ]
+          },
+          {
+            "id": "val-12",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-13",
+            "relevant": 3,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-14",
+            "relevant": 4,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-15",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2,
+              3,
+              5
+            ]
+          },
+          {
+            "id": "val-16",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              3
+            ]
+          },
+          {
+            "id": "val-17",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-18",
+            "relevant": 1,
+            "relevant_ranks": []
+          },
+          {
+            "id": "val-19",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              5
+            ]
+          },
+          {
+            "id": "val-20",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              4
+            ]
+          },
+          {
+            "id": "val-21",
+            "relevant": 2,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-22",
+            "relevant": 1,
+            "relevant_ranks": [
+              3
+            ]
+          },
+          {
+            "id": "val-23",
+            "relevant": 2,
+            "relevant_ranks": [
+              2,
+              4
+            ]
+          },
+          {
+            "id": "val-24",
+            "relevant": 2,
+            "relevant_ranks": []
+          },
+          {
+            "id": "val-25",
+            "relevant": 2,
+            "relevant_ranks": [
+              2
+            ]
+          },
+          {
+            "id": "val-26",
+            "relevant": 2,
+            "relevant_ranks": [
+              2,
+              3
+            ]
+          },
+          {
+            "id": "val-27",
+            "relevant": 3,
+            "relevant_ranks": [
+              2,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "method": "semantic",
+        "match_medication": true,
+        "answerable_questions": 27,
+        "recall_at_5": 0.806,
+        "precision_at_5": 0.378,
+        "hit_rate_at_5": 0.926,
+        "mrr_at_5": 0.896,
+        "ndcg_at_5": 0.793,
+        "median_ms": 11.5,
+        "p95_ms": 20.2,
+        "questions": [
+          {
+            "id": "val-01",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              3
+            ]
+          },
+          {
+            "id": "val-02",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-03",
+            "relevant": 1,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-04",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              4
+            ]
+          },
+          {
+            "id": "val-05",
+            "relevant": 3,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-06",
+            "relevant": 2,
+            "relevant_ranks": []
+          },
+          {
+            "id": "val-07",
+            "relevant": 2,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-08",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-09",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              5
+            ]
+          },
+          {
+            "id": "val-10",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              3
+            ]
+          },
+          {
+            "id": "val-11",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              3,
+              4
+            ]
+          },
+          {
+            "id": "val-12",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-13",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "val-14",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "val-15",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "id": "val-16",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-17",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-18",
+            "relevant": 1,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-19",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              4
+            ]
+          },
+          {
+            "id": "val-20",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-21",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              5
+            ]
+          },
+          {
+            "id": "val-22",
+            "relevant": 1,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-23",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              3
+            ]
+          },
+          {
+            "id": "val-24",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-25",
+            "relevant": 2,
+            "relevant_ranks": []
+          },
+          {
+            "id": "val-26",
+            "relevant": 2,
+            "relevant_ranks": [
+              5
+            ]
+          },
+          {
+            "id": "val-27",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              5
+            ]
+          }
+        ]
+      },
+      {
+        "method": "hybrid",
+        "match_medication": true,
+        "answerable_questions": 27,
+        "recall_at_5": 0.75,
+        "precision_at_5": 0.341,
+        "hit_rate_at_5": 0.926,
+        "mrr_at_5": 0.841,
+        "ndcg_at_5": 0.725,
+        "median_ms": 11.6,
+        "p95_ms": 18.7,
+        "questions": [
+          {
+            "id": "val-01",
+            "relevant": 2,
+            "relevant_ranks": []
+          },
+          {
+            "id": "val-02",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-03",
+            "relevant": 1,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-04",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-05",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              4
+            ]
+          },
+          {
+            "id": "val-06",
+            "relevant": 2,
+            "relevant_ranks": []
+          },
+          {
+            "id": "val-07",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              4
+            ]
+          },
+          {
+            "id": "val-08",
+            "relevant": 3,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-09",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "val-10",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-11",
+            "relevant": 3,
+            "relevant_ranks": [
+              2,
+              3
+            ]
+          },
+          {
+            "id": "val-12",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-13",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              5
+            ]
+          },
+          {
+            "id": "val-14",
+            "relevant": 4,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-15",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "id": "val-16",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-17",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-18",
+            "relevant": 1,
+            "relevant_ranks": [
+              5
+            ]
+          },
+          {
+            "id": "val-19",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-20",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-21",
+            "relevant": 2,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-22",
+            "relevant": 1,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-23",
+            "relevant": 2,
+            "relevant_ranks": [
+              2,
+              4
+            ]
+          },
+          {
+            "id": "val-24",
+            "relevant": 2,
+            "relevant_ranks": [
+              2
+            ]
+          },
+          {
+            "id": "val-25",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-26",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              4
+            ]
+          },
+          {
+            "id": "val-27",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "method": "reranked",
+        "match_medication": true,
+        "answerable_questions": 27,
+        "recall_at_5": 0.867,
+        "precision_at_5": 0.415,
+        "hit_rate_at_5": 0.963,
+        "mrr_at_5": 0.926,
+        "ndcg_at_5": 0.843,
+        "median_ms": 161.6,
+        "p95_ms": 173.4,
+        "questions": [
+          {
+            "id": "val-01",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-02",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              3,
+              5
+            ]
+          },
+          {
+            "id": "val-03",
+            "relevant": 1,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-04",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              4
+            ]
+          },
+          {
+            "id": "val-05",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-06",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-07",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              4
+            ]
+          },
+          {
+            "id": "val-08",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-09",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "val-10",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-11",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              3,
+              4
+            ]
+          },
+          {
+            "id": "val-12",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-13",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              4
+            ]
+          },
+          {
+            "id": "val-14",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "val-15",
+            "relevant": 4,
+            "relevant_ranks": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "id": "val-16",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-17",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-18",
+            "relevant": 1,
+            "relevant_ranks": []
+          },
+          {
+            "id": "val-19",
+            "relevant": 2,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-20",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-21",
+            "relevant": 2,
+            "relevant_ranks": [
+              1
+            ]
+          },
+          {
+            "id": "val-22",
+            "relevant": 1,
+            "relevant_ranks": [
+              2
+            ]
+          },
+          {
+            "id": "val-23",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": "val-24",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              3
+            ]
+          },
+          {
+            "id": "val-25",
+            "relevant": 2,
+            "relevant_ranks": [
+              2,
+              4
+            ]
+          },
+          {
+            "id": "val-26",
+            "relevant": 2,
+            "relevant_ranks": [
+              1,
+              3
+            ]
+          },
+          {
+            "id": "val-27",
+            "relevant": 3,
+            "relevant_ranks": [
+              1,
+              2,
+              4
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

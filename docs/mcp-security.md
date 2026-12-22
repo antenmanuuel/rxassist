@@ -11,6 +11,7 @@
 | Error messages with internal details | Unexpected errors reach the assistant without their text |
 | Another program uses the HTTP server | A token of at least 32 characters, compared in constant time |
 | A website uses the HTTP server through the browser | Other host names and origins are refused |
+| Visitors use the tools on the connect page | The API runs them on read-only connections, without RxNorm, with one shared limit of 60 calls a minute ([decision 15](decisions/0015-try-tools-through-the-api.md)) |
 
 ## What remains
 

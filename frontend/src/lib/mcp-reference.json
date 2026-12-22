@@ -10,7 +10,9 @@
         {
           "name": "question",
           "required": true,
-          "about": "A symptom, in the person's own words"
+          "about": "A symptom, in the person's own words",
+          "type": "string",
+          "longest": 300
         }
       ],
       "example": {
@@ -98,12 +100,15 @@
         {
           "name": "postal_code",
           "required": true,
-          "about": "US ZIP code, 5 digits"
+          "about": "US ZIP code, 5 digits",
+          "type": "string",
+          "pattern": "^[0-9]{5}$"
         },
         {
           "name": "pharmacies_only",
           "required": false,
-          "about": "Set this for a prescription or a question for a pharmacist"
+          "about": "Set this for a prescription or a question for a pharmacist",
+          "type": "boolean"
         }
       ],
       "example": {
@@ -146,12 +151,17 @@
         {
           "name": "name",
           "required": true,
-          "about": "All or part of a brand or generic name"
+          "about": "All or part of a brand or generic name",
+          "type": "string",
+          "longest": 100
         },
         {
           "name": "limit",
           "required": false,
-          "about": ""
+          "about": "How many results, at most",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 25
         }
       ],
       "example": {
@@ -200,12 +210,16 @@
         {
           "name": "identifier",
           "required": true,
-          "about": "A name, NDC or RxNorm code"
+          "about": "A name, NDC or RxNorm code",
+          "type": "string",
+          "longest": 100
         },
         {
           "name": "kind",
           "required": false,
-          "about": "What the identifier is"
+          "about": "What the identifier is",
+          "type": "choice",
+          "choices": ["name", "ndc", "rxcui"]
         }
       ],
       "example": {
@@ -235,12 +249,16 @@
         {
           "name": "set_id",
           "required": true,
-          "about": "Set ID of a label, from search_medications"
+          "about": "Set ID of a label, from search_medications",
+          "type": "string"
         },
         {
           "name": "version",
           "required": false,
-          "about": "Defaults to the newest stored version"
+          "about": "Defaults to the newest stored version",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
         }
       ],
       "example": {
@@ -310,17 +328,23 @@
         {
           "name": "question",
           "required": true,
-          "about": "A question in plain words, or key terms"
+          "about": "A question in plain words, or key terms",
+          "type": "string",
+          "longest": 300
         },
         {
           "name": "set_id",
           "required": false,
-          "about": "Search one label only"
+          "about": "Search one label only",
+          "type": "string"
         },
         {
           "name": "limit",
           "required": false,
-          "about": ""
+          "about": "How many results, at most",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
         }
       ],
       "example": {
@@ -360,22 +384,32 @@
         {
           "name": "set_id",
           "required": true,
-          "about": "Set ID of a label, from search_medications"
+          "about": "Set ID of a label, from search_medications",
+          "type": "string"
         },
         {
           "name": "position",
           "required": true,
-          "about": "Position from get_drug_label or a search"
+          "about": "Position from get_drug_label or a search",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
         },
         {
           "name": "version",
           "required": false,
-          "about": "Defaults to the newest stored version"
+          "about": "Defaults to the newest stored version",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
         },
         {
           "name": "start",
           "required": false,
-          "about": "Where to continue a section that was cut"
+          "about": "Where to continue a section that was cut",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
         }
       ],
       "example": {
@@ -423,12 +457,26 @@
         {
           "name": "set_ids",
           "required": true,
-          "about": "Set IDs of the labels"
+          "about": "Set IDs of the labels",
+          "type": "array"
         },
         {
           "name": "topic",
           "required": true,
-          "about": "The part of the labels to compare"
+          "about": "The part of the labels to compare",
+          "type": "choice",
+          "choices": [
+            "boxed_warning",
+            "indications",
+            "dosage",
+            "contraindications",
+            "warnings",
+            "adverse_reactions",
+            "interactions",
+            "specific_populations",
+            "overdosage",
+            "stop_use"
+          ]
         }
       ],
       "example": {
@@ -511,7 +559,8 @@
         {
           "name": "set_id",
           "required": true,
-          "about": "Set ID of a label, from search_medications"
+          "about": "Set ID of a label, from search_medications",
+          "type": "string"
         }
       ],
       "example": {
@@ -550,22 +599,31 @@
         {
           "name": "set_id",
           "required": true,
-          "about": "Set ID of a label, from search_medications"
+          "about": "Set ID of a label, from search_medications",
+          "type": "string"
         },
         {
           "name": "version",
           "required": true,
-          "about": "The version cited"
+          "about": "The version cited",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
         },
         {
           "name": "quote",
           "required": true,
-          "about": "Words copied from the label, without changes or '...'"
+          "about": "Words copied from the label, without changes or '...'",
+          "type": "string",
+          "longest": 2000
         },
         {
           "name": "position",
           "required": false,
-          "about": "Check one section only"
+          "about": "Check one section only",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
         }
       ],
       "example": {
@@ -612,12 +670,16 @@
         {
           "name": "set_id",
           "required": true,
-          "about": "Set ID of a label, from search_medications"
+          "about": "Set ID of a label, from search_medications",
+          "type": "string"
         },
         {
           "name": "version",
           "required": false,
-          "about": "Defaults to the newest stored version"
+          "about": "Defaults to the newest stored version",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
         }
       ],
       "example": {

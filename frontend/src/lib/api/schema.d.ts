@@ -72,6 +72,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/manufacturers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the manufacturers of the current labels */
+        get: operations["list_manufacturers_api_v1_manufacturers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/medications/{rxcui}": {
         parameters: {
             query?: never;
@@ -211,6 +228,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tools/call": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Call a tool of the MCP server */
+        post: operations["call_tool_api_v1_tools_call_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -314,6 +348,11 @@ export interface components {
              */
             reason: "search_unavailable" | "claude_unavailable" | "spending_limit" | "refused" | "unusable";
         };
+        /**
+         * FormGroup
+         * @enum {string}
+         */
+        FormGroup: "tablet" | "capsule" | "liquid" | "skin" | "patch" | "spray" | "lozenge" | "suppository" | "other";
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -377,6 +416,13 @@ export interface components {
             /** Postal Code */
             postal_code?: string | null;
         };
+        /** ManufacturerItem */
+        ManufacturerItem: {
+            /** Name */
+            name: string;
+            /** Label Count */
+            label_count: number;
+        };
         /** MedicationDetail */
         MedicationDetail: {
             /** Rxcui */
@@ -419,6 +465,13 @@ export interface components {
              */
             search: string;
             category?: components["schemas"]["LabelCategory"] | null;
+            kind?: components["schemas"]["ProductKind"] | null;
+            form?: components["schemas"]["FormGroup"] | null;
+            /**
+             * Manufacturer
+             * @description A name from the list of manufacturers
+             */
+            manufacturer?: string | null;
             /**
              * Limit
              * @default 25
@@ -508,6 +561,11 @@ export interface components {
             /** Routes */
             routes: string[];
         };
+        /**
+         * ProductKind
+         * @enum {string}
+         */
+        ProductKind: "brand" | "generic" | "store";
         /** ProgressEvent */
         ProgressEvent: {
             /**
@@ -693,6 +751,38 @@ export interface components {
             /** Question */
             question: string;
         };
+        /** ToolCall */
+        ToolCall: {
+            /** Name */
+            name: string;
+            /**
+             * Arguments
+             * @default {}
+             */
+            arguments: {
+                [key: string]: unknown;
+            };
+        };
+        /** ToolReply */
+        ToolReply: {
+            /**
+             * Is Error
+             * @description The tool refused or failed, and the text says why
+             */
+            is_error: boolean;
+            /**
+             * Text
+             * @description What a person and an assistant read
+             */
+            text: string;
+            /**
+             * Data
+             * @description The same result for programs
+             */
+            data: {
+                [key: string]: unknown;
+            } | null;
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -787,6 +877,9 @@ export interface operations {
                 /** @description Part of an ingredient or product name */
                 search?: string | null;
                 category?: components["schemas"]["LabelCategory"] | null;
+                kind?: components["schemas"]["ProductKind"] | null;
+                form?: components["schemas"]["FormGroup"] | null;
+                manufacturer?: string | null;
                 limit?: number;
                 offset?: number;
             };
@@ -845,6 +938,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_manufacturers_api_v1_manufacturers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManufacturerItem"][];
                 };
             };
         };
@@ -1143,6 +1256,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StoreList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    call_tool_api_v1_tools_call_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ToolCall"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolReply"];
                 };
             };
             /** @description Validation Error */

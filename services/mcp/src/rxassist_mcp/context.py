@@ -11,7 +11,8 @@ from rxassist_core.sources.rxnorm import RxNorm
 class App:
     engine: AsyncEngine
     searcher: Searcher
-    rxnorm: RxNorm
+    # Without it, no tool reaches beyond our own database.
+    rxnorm: RxNorm | None
 
     def session(self) -> AsyncSession:
         return AsyncSession(self.engine, expire_on_commit=False)

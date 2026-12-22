@@ -9,6 +9,10 @@ import type { Method } from "./search";
 const TIMEOUT_MS = 5000;
 
 export type Category = components["schemas"]["LabelCategory"];
+export type MedicationFilters = Pick<
+  components["schemas"]["MedicationSearchRequest"],
+  "category" | "kind" | "form" | "manufacturer"
+>;
 export type MedicationList = components["schemas"]["MedicationList"];
 export type MedicationDetail = components["schemas"]["MedicationDetail"];
 export type LabelDetail = components["schemas"]["LabelDetail"];
@@ -33,9 +37,9 @@ const signal = () => AbortSignal.timeout(TIMEOUT_MS);
 
 export async function listMedications(
   search: string,
-  category?: Category,
+  filters: MedicationFilters = {},
 ): Promise<MedicationList> {
-  const body = { search: search.slice(0, 100), category, limit: 100 };
+  const body = { search: search.slice(0, 100), ...filters, limit: 100 };
   const list = read(
     await api.POST("/api/v1/medications/search", {
       body,
@@ -43,6 +47,11 @@ export async function listMedications(
     }),
   );
   return list ?? { items: [], total: 0 };
+}
+
+export async function listManufacturers() {
+  const result = await api.GET("/api/v1/manufacturers", { signal: signal() });
+  return read(result) ?? [];
 }
 
 // cache() lets a page and its title share one request.

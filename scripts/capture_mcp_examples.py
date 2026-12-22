@@ -78,6 +78,30 @@ SCENARIOS: list[dict[str, Any]] = [
 ]
 
 
+def describe_inputs(schema: dict[str, Any]) -> list[dict[str, Any]]:
+    """What the page needs to explain each input and to make a form field for it."""
+    inputs = []
+    for name, field in schema["properties"].items():
+        # An optional input is "this type or nothing", and shared types are kept apart.
+        kinds = [item for item in field.get("anyOf", [field]) if item.get("type") != "null"]
+        kind = kinds[0]
+        if "$ref" in kind:
+            kind = schema["$defs"][kind["$ref"].rsplit("/", 1)[-1]]
+        about = {
+            "name": name,
+            "required": name in schema.get("required", []),
+            "about": field.get("description", ""),
+            "type": "choice" if "enum" in kind else kind["type"],
+            "choices": kind.get("enum"),
+            "minimum": kind.get("minimum"),
+            "maximum": kind.get("maximum"),
+            "longest": kind.get("maxLength"),
+            "pattern": kind.get("pattern"),
+        }
+        inputs.append({key: value for key, value in about.items() if value is not None})
+    return inputs
+
+
 def trim(value: Any, depth: int = 0) -> Any:
     """Keep the shape of a result, and enough of it to read."""
     if isinstance(value, dict):
@@ -126,14 +150,7 @@ async def main() -> None:
                 "group": TOOLS[tool.name][0],
                 "summary": TOOLS[tool.name][1],
                 "outside": bool(tool.annotations and tool.annotations.open_world_hint),
-                "inputs": [
-                    {
-                        "name": key,
-                        "required": key in tool.input_schema.get("required", []),
-                        "about": schema.get("description", ""),
-                    }
-                    for key, schema in tool.input_schema["properties"].items()
-                ],
+                "inputs": describe_inputs(tool.input_schema),
                 "example": next(
                     {
                         "arguments": call["arguments"],

@@ -9,6 +9,8 @@ from rxassist_api.labels import router as labels_router
 from rxassist_api.search import router as search_router
 from rxassist_api.stores import router as stores_router
 from rxassist_api.suggestions import router as suggestions_router
+from rxassist_api.tools import open_tools
+from rxassist_api.tools import router as tools_router
 from rxassist_api.version import VERSION
 from rxassist_core.config import get_settings
 from rxassist_core.generation.claude import Claude, create_client
@@ -28,7 +30,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         # The Phase 8 workflow. The fixed steps stay as the baseline in the evaluation.
         app.state.answerer = Workflow(services.engine, services.searcher, claude)
         try:
-            yield
+            async with open_tools(settings, services.searcher) as app.state.tools:
+                yield
         finally:
             if claude_client:
                 await claude_client.close()
@@ -54,4 +57,5 @@ def create_app() -> FastAPI:
     app.include_router(answers_router)
     app.include_router(suggestions_router)
     app.include_router(stores_router)
+    app.include_router(tools_router)
     return app

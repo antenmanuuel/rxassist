@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from rxassist_api.dependencies import SessionDependency
 from rxassist_core import catalog
+from rxassist_core.facets import FormGroup, ProductKind
 from rxassist_core.models import LabelCategory, LabelVersion
 
 # Largest value PostgreSQL accepts for these columns and offsets.
@@ -46,7 +47,17 @@ class MedicationList(Response):
 class MedicationSearchRequest(BaseModel):
     search: str = Field(max_length=100, description="Part of an ingredient or product name")
     category: LabelCategory | None = None
+    kind: ProductKind | None = None
+    form: FormGroup | None = None
+    manufacturer: str | None = Field(
+        default=None, max_length=200, description="A name from the list of manufacturers"
+    )
     limit: int = Field(default=25, ge=1, le=100)
+
+
+class ManufacturerItem(Response):
+    name: str
+    label_count: int
 
 
 class ProductItem(Response):
@@ -125,13 +136,23 @@ async def list_medications(
         str | None, Query(max_length=100, description="Part of an ingredient or product name")
     ] = None,
     category: LabelCategory | None = None,
+    kind: ProductKind | None = None,
+    form: FormGroup | None = None,
+    manufacturer: Annotated[str | None, Query(max_length=200)] = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 25,
     offset: Annotated[int, Query(ge=0, le=MAX_INTEGER)] = 0,
 ) -> MedicationList:
     # PostgreSQL text cannot hold null characters.
     term = search.replace("\x00", "").strip() if search else None
     page = await catalog.search_medications(
-        session, term, category=category, limit=limit, offset=offset
+        session,
+        term,
+        category=category,
+        kind=kind,
+        form=form,
+        manufacturer=manufacturer.replace("\x00", "") if manufacturer else None,
+        limit=limit,
+        offset=offset,
     )
     return MedicationList.model_validate(page)
 
@@ -142,8 +163,19 @@ async def search_medications(
     request: MedicationSearchRequest, session: SessionDependency
 ) -> MedicationList:
     return await list_medications(
-        session, search=request.search, category=request.category, limit=request.limit
+        session,
+        search=request.search,
+        category=request.category,
+        kind=request.kind,
+        form=request.form,
+        manufacturer=request.manufacturer,
+        limit=request.limit,
     )
+
+
+@router.get("/manufacturers", summary="List the manufacturers of the current labels")
+async def list_manufacturers(session: SessionDependency) -> list[ManufacturerItem]:
+    return [ManufacturerItem.model_validate(item) for item in await catalog.list_companies(session)]
 
 
 @router.get(

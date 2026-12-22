@@ -300,3 +300,30 @@ and 11. No paid calls.
   without changing the page. Steps went off screen with smooth scrolling; fixed by scrolling
   to an absolute position
 - Checks: 90 frontend tests, tsc, eslint, prettier and the build passed
+- Added filters to the medications page: brand, generic or store brand; form; manufacturer.
+  One product has to meet every filter, and only matching labels are counted
+- Labels do not say whether a product is a brand. RxNorm brand names missed Excedrin,
+  NicoDerm CQ and Pepto Bismol, so the rule uses the company and the product name instead.
+  Read against every stored product, it sorted them as expected
+- Grouped 25 dosage forms into 9 and 53 manufacturer spellings into 37 companies
+- Checks: 262 Python and 94 frontend tests, Ruff, mypy, tsc, eslint and the build passed
+
+### Phase 9, 2026-12-22
+
+- Built forms on `/connect` that run the MCP tools. The API opens a real MCP connection to the
+  same server code in memory, on read-only connections, with 60 calls a minute for everyone
+- `resolve_medication` stays off on the website, because it would send names to RxNorm
+- The capture script now records the type and limits of every input, and the forms are made
+  from them. The test compares them with the server
+- Reading the first version showed that an input could be changed while a call was running, so
+  its result could stand next to a different call. Inputs are now locked during a call
+- Ran all ten tools in Chrome at 1440 and 390 px: results in 0.06 to 0.32 seconds on this
+  computer, no sideways scroll and no console errors
+- Checks: 267 Python and 102 frontend tests, Ruff, mypy, tsc, eslint and prettier passed
+- The user noticed that `docs/engineering-impact.md`, asked for in the requirements, was never
+  created. Added it from saved results and fresh counts, with draft resume bullets
+- Measured Python test coverage for the first time: 89%, lines and branches together. The
+  weakest parts are the evaluation commands (39% and 48%) and local model loading
+- The user asked whether the resume numbers were accurate. Two were not good enough: the search
+  scores came from 11 labels, and one bullet joined a Phase 6 score to the Phase 8 workflow.
+  Measured every search method again with 137 labels and corrected both

@@ -29,6 +29,7 @@ flowchart LR
     evidence --> claude
     api --> shared
     api -- readiness check --> pg
+    api -- forms on the connect page --> mcp
     orchestration --> shared
     orchestration --> claude[Claude API]
     mcp --> shared
@@ -57,7 +58,7 @@ flowchart LR
 |---|---|---|
 | Next.js | Rendering and interaction | Business logic, database access, API keys |
 | FastAPI service | HTTP contracts, validation, authentication | Retrieval or parsing logic |
-| MCP server | Tool contracts for AI assistants | Its own copy of retrieval logic |
+| MCP server | Tool contracts for AI assistants, also run by the API for the forms on `/connect` | Its own copy of retrieval logic |
 | Shared services | Medication, retrieval, evidence, symptom and store rules | Knowing whether HTTP or MCP called them |
 | Symptom rules | Emergency and "ask first" checks, products labeled for a symptom, danger signs copied from labels | Choosing a product or giving a dose |
 | Nearby stores | Closest CVS, Walgreens and Walmart from the browser's location, or a ZIP code over MCP | Stock, prices or opening hours |
