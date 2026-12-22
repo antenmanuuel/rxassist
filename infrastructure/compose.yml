@@ -1,6 +1,8 @@
 # The whole system on one server. Only the edge can be reached from outside.
 #
 #   docker compose -f infrastructure/compose.yml --env-file .env up -d --build
+#
+# The site is at http://127.0.0.1:8088. Its database starts empty.
 name: rxassist-public
 
 x-service: &service

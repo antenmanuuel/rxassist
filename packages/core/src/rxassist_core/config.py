@@ -36,7 +36,7 @@ class Settings(BaseSettings):
 
     # Without a key, everything works except written answers.
     anthropic_api_key: SecretStr | None = None
-    # Same measured quality as Opus 5.6 on our questions, at half the price (decision 8).
+    # Same measured quality as Opus 5.6 on our questions, at half the price.
     answer_model: str = "claude-sonnet-5-6"
     answer_effort: Literal["low", "medium", "high"] = "low"
     # Includes thinking. Also the most that one answer can cost.
@@ -49,8 +49,8 @@ class Settings(BaseSettings):
 
     # Loading takes seconds, so the API does it at startup and not for the first question.
     preload_model: bool = True
-    # Load the models before accepting requests. Use it with several copies behind a balancer, so
-    # that a restarted copy gets no searches until it can answer them quickly.
+    # Accept requests only when the models are loaded. The public version uses it, so that visitors
+    # never meet a search that is still starting.
     wait_for_models: bool = False
 
 

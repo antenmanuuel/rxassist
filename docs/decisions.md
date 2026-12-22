@@ -1,0 +1,12 @@
+# Main decisions
+
+| Decision | Why | What it costs |
+|---|---|---|
+| **Check every quote in code.** Claude returns statements with quotes, and code removes any whose quote or number is not in the label | A model can write a convincing sentence with a source that does not say it | Some correct statements are lost. A real quote still does not prove the sentence around it |
+| **Search by meaning and by words, then rerank** | Meaning misses exact terms, and words miss paraphrases | Slower, and only slightly better than meaning alone. The simpler search should win if a larger test does not confirm the gain |
+| **Fixed steps with LangGraph for label questions** | The order of the safety checks never depends on the model. Comparisons cite both labels | Cannot answer questions that nobody planned a path for |
+| **A separate LangChain assistant that chooses its own tools** | Answers questions with several parts, using the MCP tools | About three times the cost, and the steps can differ between runs |
+| **Fixed rules for symptoms and emergencies**, before any model | The app must not diagnose, recommend or give a dose | Knows 26 symptoms in English. No clinician has reviewed the rules |
+| **Never change a stored label version** | Old citations must stay checkable | More storage |
+| **Cache reranked searches in Redis for an hour** | Only search was slow with many users | New questions are not faster |
+| **Stay one application.** No message queue, copies or accounts | Loading is rare, and several copies on one computer were measured and not faster | If the computer stops, the site stops |

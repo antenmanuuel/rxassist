@@ -22,7 +22,7 @@ from rxassist_core.retrieval.word_index import Candidate, WordIndex, WordSearchU
 CANDIDATES = 50
 # How many combined sections the reranker reads. It takes most of the search time, so it reads fewer
 # where that finds as much: up to five results from chosen labels. In all labels it needs the full
-# number, or it misses more sections (decision 19).
+# number, or it misses more sections (docs/benchmark-results.md).
 RERANK_CANDIDATES = 20
 NARROW_CANDIDATES = 8
 NARROW_LIMIT = 5

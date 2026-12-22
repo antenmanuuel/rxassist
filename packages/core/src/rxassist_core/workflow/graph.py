@@ -1,4 +1,4 @@
-"""The answer workflow as a LangGraph graph. See decision 13.
+"""The answer workflow as a LangGraph graph. See docs/architecture.md.
 
 Plain code decides everything except the wording of the answer. Claude writes it, at most
 twice, and our checks decide what is shown.
@@ -113,7 +113,7 @@ class Workflow:
         self._searcher = searcher
         self._claude = claude
         # The reranker score below which a search found nothing useful. None: only an empty
-        # result is weak. No score separated the questions in our sets; see decision 13.
+        # result is weak. No score separated the questions in our sets.
         self._min_score = min_score
         self.graph = self._build()
 

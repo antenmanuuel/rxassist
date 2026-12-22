@@ -1,4 +1,4 @@
-"""An assistant that decides by itself which tools to use. See decision 16.
+"""An assistant that decides by itself which tools to use. See docs/decisions.md.
 
 LangChain runs the loop: Claude asks for tools, our MCP server runs them, and Claude reads the
 results, until it can answer. Plain code decides what comes before and after: emergencies never

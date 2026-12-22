@@ -121,12 +121,13 @@ async def _run() -> None:
     try:
         embedder = BgeEmbedder(settings, allow_download=True)
         print(f"Indexed {await index_labels(engine, embedder, settings)} label versions")
+        # The API never downloads models, so make sure that this one is here too. Before
+        # OpenSearch, which is optional and stops this command if it is not running.
+        await asyncio.to_thread(CrossEncoderReranker(settings, allow_download=True).load)
         print(f"Copied {await word_index.rebuild(engine)} passages to OpenSearch")
         # Results found while OpenSearch was still out of date must not stay.
         if not await cache.forget_all():
             print("Redis is not running, so there is no cache to clear")
-        # The API never downloads models, so make sure that this one is here too.
-        await asyncio.to_thread(CrossEncoderReranker(settings, allow_download=True).load)
     except WordSearchUnavailableError as error:
         raise SystemExit(f"{error}. Search by meaning still works.") from error
     finally:
