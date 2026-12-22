@@ -279,6 +279,286 @@
           "missed": []
         }
       ]
+    },
+    {
+      "source": "evaluation/results/2026-12-22-search-137-labels.json",
+      "date": "2026-12-22",
+      "phase": "search-137-labels",
+      "split": "dev",
+      "index": "BAAI/bge-small-en-v1.5@5c38ec7c/lines-256",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L6-v2@233902d2",
+      "methods": [
+        {
+          "method": "keyword",
+          "match_medication": false,
+          "answerable_questions": 27,
+          "recall_at_5": 0.627,
+          "precision_at_5": 0.341,
+          "hit_rate_at_5": 0.852,
+          "mrr_at_5": 0.722,
+          "ndcg_at_5": 0.604,
+          "median_ms": 8.3,
+          "p95_ms": 28,
+          "missed": ["dev-08", "dev-11", "dev-18", "dev-30"]
+        },
+        {
+          "method": "bm25",
+          "match_medication": false,
+          "answerable_questions": 27,
+          "recall_at_5": 0.525,
+          "precision_at_5": 0.296,
+          "hit_rate_at_5": 0.852,
+          "mrr_at_5": 0.781,
+          "ndcg_at_5": 0.56,
+          "median_ms": 5.3,
+          "p95_ms": 9.1,
+          "missed": ["dev-08", "dev-11", "dev-24", "dev-30"]
+        },
+        {
+          "method": "semantic",
+          "match_medication": false,
+          "answerable_questions": 27,
+          "recall_at_5": 0.869,
+          "precision_at_5": 0.489,
+          "hit_rate_at_5": 1,
+          "mrr_at_5": 0.906,
+          "ndcg_at_5": 0.83,
+          "median_ms": 17,
+          "p95_ms": 19.5,
+          "missed": []
+        },
+        {
+          "method": "hybrid",
+          "match_medication": false,
+          "answerable_questions": 27,
+          "recall_at_5": 0.724,
+          "precision_at_5": 0.415,
+          "hit_rate_at_5": 0.926,
+          "mrr_at_5": 0.896,
+          "ndcg_at_5": 0.761,
+          "median_ms": 16.6,
+          "p95_ms": 17.8,
+          "missed": ["dev-08", "dev-11"]
+        },
+        {
+          "method": "reranked",
+          "match_medication": false,
+          "answerable_questions": 27,
+          "recall_at_5": 0.832,
+          "precision_at_5": 0.496,
+          "hit_rate_at_5": 0.926,
+          "mrr_at_5": 0.926,
+          "ndcg_at_5": 0.862,
+          "median_ms": 165.6,
+          "p95_ms": 185.9,
+          "missed": ["dev-08", "dev-11"]
+        },
+        {
+          "method": "keyword",
+          "match_medication": true,
+          "answerable_questions": 27,
+          "recall_at_5": 0.676,
+          "precision_at_5": 0.378,
+          "hit_rate_at_5": 0.852,
+          "mrr_at_5": 0.753,
+          "ndcg_at_5": 0.667,
+          "median_ms": 6.3,
+          "p95_ms": 8.2,
+          "missed": ["dev-08", "dev-11", "dev-18", "dev-30"]
+        },
+        {
+          "method": "bm25",
+          "match_medication": true,
+          "answerable_questions": 27,
+          "recall_at_5": 0.625,
+          "precision_at_5": 0.356,
+          "hit_rate_at_5": 0.852,
+          "mrr_at_5": 0.824,
+          "ndcg_at_5": 0.649,
+          "median_ms": 6.2,
+          "p95_ms": 10.7,
+          "missed": ["dev-08", "dev-11", "dev-24", "dev-30"]
+        },
+        {
+          "method": "semantic",
+          "match_medication": true,
+          "answerable_questions": 27,
+          "recall_at_5": 0.897,
+          "precision_at_5": 0.504,
+          "hit_rate_at_5": 1,
+          "mrr_at_5": 0.915,
+          "ndcg_at_5": 0.859,
+          "median_ms": 11.5,
+          "p95_ms": 15.1,
+          "missed": []
+        },
+        {
+          "method": "hybrid",
+          "match_medication": true,
+          "answerable_questions": 27,
+          "recall_at_5": 0.761,
+          "precision_at_5": 0.444,
+          "hit_rate_at_5": 0.926,
+          "mrr_at_5": 0.926,
+          "ndcg_at_5": 0.804,
+          "median_ms": 11.8,
+          "p95_ms": 17.2,
+          "missed": ["dev-08", "dev-11"]
+        },
+        {
+          "method": "reranked",
+          "match_medication": true,
+          "answerable_questions": 27,
+          "recall_at_5": 0.838,
+          "precision_at_5": 0.496,
+          "hit_rate_at_5": 0.926,
+          "mrr_at_5": 0.926,
+          "ndcg_at_5": 0.869,
+          "median_ms": 158.9,
+          "p95_ms": 173.5,
+          "missed": ["dev-08", "dev-11"]
+        }
+      ]
+    },
+    {
+      "source": "evaluation/results/2026-12-22-search-137-labels.json",
+      "date": "2026-12-22",
+      "phase": "search-137-labels",
+      "split": "validation",
+      "index": "BAAI/bge-small-en-v1.5@5c38ec7c/lines-256",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L6-v2@233902d2",
+      "methods": [
+        {
+          "method": "keyword",
+          "match_medication": false,
+          "answerable_questions": 27,
+          "recall_at_5": 0.596,
+          "precision_at_5": 0.267,
+          "hit_rate_at_5": 0.852,
+          "mrr_at_5": 0.691,
+          "ndcg_at_5": 0.567,
+          "median_ms": 7.6,
+          "p95_ms": 19.8,
+          "missed": ["val-01", "val-13", "val-18", "val-24"]
+        },
+        {
+          "method": "bm25",
+          "match_medication": false,
+          "answerable_questions": 27,
+          "recall_at_5": 0.651,
+          "precision_at_5": 0.304,
+          "hit_rate_at_5": 0.889,
+          "mrr_at_5": 0.685,
+          "ndcg_at_5": 0.596,
+          "median_ms": 3.1,
+          "p95_ms": 4.1,
+          "missed": ["val-01", "val-18", "val-24"]
+        },
+        {
+          "method": "semantic",
+          "match_medication": false,
+          "answerable_questions": 27,
+          "recall_at_5": 0.765,
+          "precision_at_5": 0.356,
+          "hit_rate_at_5": 0.926,
+          "mrr_at_5": 0.85,
+          "ndcg_at_5": 0.747,
+          "median_ms": 16.1,
+          "p95_ms": 21,
+          "missed": ["val-06", "val-25"]
+        },
+        {
+          "method": "hybrid",
+          "match_medication": false,
+          "answerable_questions": 27,
+          "recall_at_5": 0.707,
+          "precision_at_5": 0.326,
+          "hit_rate_at_5": 0.926,
+          "mrr_at_5": 0.843,
+          "ndcg_at_5": 0.699,
+          "median_ms": 15.9,
+          "p95_ms": 16.9,
+          "missed": ["val-01", "val-18"]
+        },
+        {
+          "method": "reranked",
+          "match_medication": false,
+          "answerable_questions": 27,
+          "recall_at_5": 0.904,
+          "precision_at_5": 0.415,
+          "hit_rate_at_5": 1,
+          "mrr_at_5": 0.915,
+          "ndcg_at_5": 0.838,
+          "median_ms": 165.2,
+          "p95_ms": 185,
+          "missed": []
+        },
+        {
+          "method": "keyword",
+          "match_medication": true,
+          "answerable_questions": 27,
+          "recall_at_5": 0.651,
+          "precision_at_5": 0.296,
+          "hit_rate_at_5": 0.889,
+          "mrr_at_5": 0.793,
+          "ndcg_at_5": 0.635,
+          "median_ms": 6.9,
+          "p95_ms": 12.7,
+          "missed": ["val-01", "val-18", "val-24"]
+        },
+        {
+          "method": "bm25",
+          "match_medication": true,
+          "answerable_questions": 27,
+          "recall_at_5": 0.713,
+          "precision_at_5": 0.333,
+          "hit_rate_at_5": 0.889,
+          "mrr_at_5": 0.772,
+          "ndcg_at_5": 0.663,
+          "median_ms": 6.4,
+          "p95_ms": 9.2,
+          "missed": ["val-01", "val-18", "val-24"]
+        },
+        {
+          "method": "semantic",
+          "match_medication": true,
+          "answerable_questions": 27,
+          "recall_at_5": 0.806,
+          "precision_at_5": 0.378,
+          "hit_rate_at_5": 0.926,
+          "mrr_at_5": 0.896,
+          "ndcg_at_5": 0.793,
+          "median_ms": 11.5,
+          "p95_ms": 20.2,
+          "missed": ["val-06", "val-25"]
+        },
+        {
+          "method": "hybrid",
+          "match_medication": true,
+          "answerable_questions": 27,
+          "recall_at_5": 0.75,
+          "precision_at_5": 0.341,
+          "hit_rate_at_5": 0.926,
+          "mrr_at_5": 0.841,
+          "ndcg_at_5": 0.725,
+          "median_ms": 11.6,
+          "p95_ms": 18.7,
+          "missed": ["val-01", "val-06"]
+        },
+        {
+          "method": "reranked",
+          "match_medication": true,
+          "answerable_questions": 27,
+          "recall_at_5": 0.867,
+          "precision_at_5": 0.415,
+          "hit_rate_at_5": 0.963,
+          "mrr_at_5": 0.926,
+          "ndcg_at_5": 0.843,
+          "median_ms": 161.6,
+          "p95_ms": 173.4,
+          "missed": ["val-18"]
+        }
+      ]
     }
   ],
   "answerRuns": [
@@ -786,6 +1066,38 @@
       }
     }
   ],
+  "assistantRun": {
+    "source": "evaluation/results/2026-12-22-assistant.json",
+    "date": "2026-12-22",
+    "model": "Sonnet 5.6",
+    "summary": {
+      "questions": 24,
+      "completed": 24,
+      "right_tools": 22,
+      "right_decision": 24,
+      "statements_shown": 72,
+      "statements_removed": 1,
+      "tool_calls": 46,
+      "failed_tool_calls": 0,
+      "median_seconds": 6.7,
+      "mean_cost_usd": 0.0345,
+      "total_cost_usd": 0.7945
+    },
+    "misses": [
+      {
+        "id": "compare-warfarin-ibuprofen",
+        "question": "Put the contraindications of warfarin and prescription ibuprofen side by side.",
+        "missing": ["compare_drug_labels"],
+        "wrong": []
+      },
+      {
+        "id": "symptom-allergies",
+        "question": "What is sold for seasonal allergies, and what do the labels warn about?",
+        "missing": [],
+        "wrong": ["compare_drug_labels"]
+      }
+    ]
+  },
   "failures": [
     {
       "run": "phase-6/claude-opus-5-6/fixed/dev",
@@ -1191,8 +1503,10 @@
     "dev-11": "Can I take ibuprofen together with lisinopril?",
     "dev-18": "What happens if I quit sertraline cold turkey?",
     "dev-24": "Why shouldn't amoxicillin be given to someone with mono?",
+    "dev-30": "What is the right dose of ibuprofen for a headache?",
     "val-01": "Can I breastfeed while taking metformin?",
     "val-06": "Can I use a salt substitute with lisinopril?",
+    "val-13": "Can sertraline cause low sodium in older adults?",
     "val-18": "Will amoxicillin stop my birth control from working?",
     "val-24": "Is albuterol safe for someone with an irregular heartbeat?",
     "val-25": "Which thyroid medicine must be taken on an empty stomach?",

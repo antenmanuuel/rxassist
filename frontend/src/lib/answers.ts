@@ -12,9 +12,9 @@ export type AnswerStreamEvent =
   | components["schemas"]["FailedEvent"];
 
 /** Reads server-sent events, however the network splits them. */
-export async function* readEvents(
+export async function* readEvents<Event = AnswerStreamEvent>(
   body: ReadableStream<Uint8Array>,
-): AsyncGenerator<AnswerStreamEvent> {
+): AsyncGenerator<Event> {
   const reader = body.getReader();
   const decoder = new TextDecoder();
   let waiting = "";

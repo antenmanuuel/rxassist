@@ -35,8 +35,8 @@ and we need both.
   label says "half an hour". We prefer that to showing a number that is not in the label.
 - A call that is stopped, or whose connection breaks, keeps its highest cost, about $0.20 with
   Opus. The total can only be too high, never too low.
-- The limit protects the whole app, not each user. Limits for each user need sign-in
-  (Phase 12), and must exist before any deployment.
+- The limit protects the whole app, not each visitor. Limits for each
+  visitor come in Phase 12 ([decision 17](0017-no-accounts-and-no-question-history.md)), and must exist before any deployment.
 
 ## Alternatives
 

@@ -25,7 +25,8 @@ computer, and over HTTP it needs a secret token and refuses requests from web pa
 - The page shows exactly what an assistant sends and receives
 - No token in the browser, no new port and no new JavaScript library
 - The API now depends on the MCP package. Both still hold no search logic of their own
-- One visitor can use up the shared limit. Limits for each user come with sign-in (Phase 12)
+- One visitor can use up the shared limit. Limits for each visitor come in Phase 12
+  ([decision 17](0017-no-accounts-and-no-question-history.md))
 
 ## Alternatives
 

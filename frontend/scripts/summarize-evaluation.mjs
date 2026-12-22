@@ -29,12 +29,31 @@ const modelName = (id) =>
 const searchRuns = [];
 const answerRuns = [];
 const failures = [];
+let assistantRun = null;
 
 for (const name of readdirSync(join(root, "results")).sort()) {
   const [, date, phase] = name.match(/^(\d{4}-\d{2}-\d{2})-(.+)\.json$/) ?? [];
   if (!date) continue;
   const source = `evaluation/results/${name}`;
-  for (const run of read(join(root, "results", name))) {
+  const saved = read(join(root, "results", name));
+  if (phase === "assistant") {
+    assistantRun = {
+      source,
+      date,
+      model: modelName(saved.model),
+      summary: saved.summary,
+      misses: saved.questions
+        .filter((question) => question.missing.length || question.wrong.length)
+        .map(({ id, question, missing, wrong }) => ({
+          id,
+          question,
+          missing,
+          wrong,
+        })),
+    };
+    continue;
+  }
+  for (const run of saved) {
     if (run.results) {
       searchRuns.push({
         source,
@@ -103,7 +122,7 @@ const missedText = Object.fromEntries(
 
 writeFileSync(
   output,
-  `${JSON.stringify({ searchRuns, answerRuns, failures, missedText }, null, 1)}\n`,
+  `${JSON.stringify({ searchRuns, answerRuns, assistantRun, failures, missedText }, null, 1)}\n`,
 );
 console.log(
   `${searchRuns.length} search runs, ${answerRuns.length} answer runs, ${failures.length} failures`,

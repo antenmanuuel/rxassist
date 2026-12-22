@@ -194,6 +194,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/assistant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Answer a question with tools that the assistant chooses
+         * @description Send each tool call, then one answer or one failure. Unchecked text is never sent.
+         */
+        post: operations["ask_api_v1_assistant_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/suggestions": {
         parameters: {
             query?: never;
@@ -295,6 +315,37 @@ export interface components {
              */
             match_medication: boolean;
         };
+        /** AssistantAnswerEvent */
+        AssistantAnswerEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "assistant_answer";
+            /** @description Set by fixed rules. An emergency never reaches the assistant */
+            need: components["schemas"]["Need"];
+            answer: components["schemas"]["AnswerEvent"];
+            /**
+             * Stores
+             * @description Copied from the tool result
+             */
+            stores: components["schemas"]["NearbyStore"][];
+            /**
+             * Histories
+             * @description Copied from the tool result
+             */
+            histories: components["schemas"]["StoredHistory"][];
+            /**
+             * Danger Signs
+             * @description Copied from the labels
+             */
+            danger_signs: components["schemas"]["DangerSignText"][];
+        };
+        /** AssistantRequest */
+        AssistantRequest: {
+            /** Question */
+            question: string;
+        };
         /** CitationItem */
         CitationItem: {
             /** Source */
@@ -311,6 +362,22 @@ export interface components {
         };
         /** DangerSignItem */
         DangerSignItem: {
+            /** Text */
+            text: string;
+            /** Label Title */
+            label_title: string;
+            /**
+             * Set Id
+             * Format: uuid
+             */
+            set_id: string;
+            /** Version */
+            version: number;
+            /** Section Position */
+            section_position: number;
+        };
+        /** DangerSignText */
+        DangerSignText: {
             /** Text */
             text: string;
             /** Label Title */
@@ -477,6 +544,21 @@ export interface components {
              * @default 25
              */
             limit: number;
+        };
+        /** NearbyStore */
+        NearbyStore: {
+            /** Chain */
+            chain: string;
+            /** Name */
+            name: string;
+            /** Address */
+            address: string;
+            /** Phone */
+            phone: string | null;
+            /** Website */
+            website: string | null;
+            /** Miles */
+            miles: number;
         };
         /**
          * Need
@@ -733,6 +815,26 @@ export interface components {
             /** Items */
             items: components["schemas"]["StoreItem"][];
         };
+        /** StoredHistory */
+        StoredHistory: {
+            /**
+             * Set Id
+             * Format: uuid
+             */
+            set_id: string;
+            /** Versions */
+            versions: components["schemas"]["StoredVersion"][];
+        };
+        /** StoredVersion */
+        StoredVersion: {
+            /** Version */
+            version: number;
+            /**
+             * Effective Date
+             * Format: date
+             */
+            effective_date: string;
+        };
         /** SuggestionList */
         SuggestionList: {
             need: components["schemas"]["Need"];
@@ -763,6 +865,18 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** ToolFinishedEvent */
+        ToolFinishedEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "tool_finished";
+            /** Id */
+            id: string;
+            /** Ok */
+            ok: boolean;
+        };
         /** ToolReply */
         ToolReply: {
             /**
@@ -782,6 +896,22 @@ export interface components {
             data: {
                 [key: string]: unknown;
             } | null;
+        };
+        /** ToolStartedEvent */
+        ToolStartedEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "tool_started";
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Arguments */
+            arguments: {
+                [key: string]: unknown;
+            };
         };
         /** ValidationError */
         ValidationError: {
@@ -1180,6 +1310,39 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["AnswerRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_api_v1_assistant_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssistantRequest"];
             };
         };
         responses: {

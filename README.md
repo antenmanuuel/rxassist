@@ -6,26 +6,36 @@ answers that link back to the original drug label.
 > **Educational project.** RxAssist retrieves public documentation. It does not give
 > medical advice and is not clinically validated, FDA approved or HIPAA compliant.
 
+## What it does
+
+- **Search in plain English** across 137 drug labels, by words and by meaning
+- **Written answers** from Claude, where code finds every quote in the label before you see it
+- **An assistant for questions with several parts**, such as "Compare the warnings of Advil and
+  Tylenol, and where can I buy them near 60603?" It chooses its own steps and shows them
+- **Compare labels** side by side, and see what changed between two versions of a label
+- **Help with a symptom:** products whose label names it, the warnings to read first, and nearby CVS,
+  Walgreens and Walmart stores. Emergencies get a number to call, not an answer
+- **An MCP server** with 11 read-only tools, so assistants such as Claude can use the same labels
+
+## Results
+
+| What | Result | Measured on |
+|---|---|---|
+| Relevant sections found in the first five results | 85%, against 66% with keyword search | 54 questions |
+| Search time, P95 | 173 ms, one search at a time on a laptop | Same |
+| Answers that cite an expected section | 52 of 52. It declined 6 other answerable questions | 58 answerable questions |
+| Questions it should not answer | 15 of 17 declined. Labels added later answer the other two | 17 questions |
+| Right tools chosen by the assistant | 22 of 24 | 24 questions |
+| Mean cost of an answer | $0.011, or $0.035 with the assistant | Same runs |
+
+The question sets are small, written by Claude and not yet reviewed by a person. Embeddings alone find
+as many sections as the full pipeline. See the [methods and limits](docs/benchmark-results.md).
+
 ## Status
 
-In early development. Working today: loading real drug labels from DailyMed with their
-version history, finding a medication by name, reading any stored label version,
-searching inside labels with a plain question, and answers written by Claude in which every
-quote has been found in the label. An MCP server gives AI assistants eleven read-only tools for
-the same labels. Common over-the-counter products are included: a question such as "I have a
-headache" lists products whose label names that use, with warnings and links to stores. See the
-[roadmap](ROADMAP.md) and
+In development. Phases 1 to 9 and the assistant are built. Next are Redis caching and Kafka workers,
+then security, evaluation, tracing and Kubernetes. See the [roadmap](ROADMAP.md) and
 [current progress](docs/current-progress.md).
-
-Search combines BM25 and embeddings and reorders the results with a cross-encoder. On 53
-answerable test questions it had a correct section in its first five results for 50, with 137
-labels loaded. The sets
-are small and not yet reviewed by a person; see the
-[method and limits](docs/benchmark-results.md).
-
-On the same questions, when 11 labels were loaded, Claude Opus 5.6 answered 51, always citing an expected section, and
-declined all 17 questions that it should not answer. A second Claude check found 188 of 191
-statements fully supported by their sources and none unsupported.
 
 ## The problem
 
@@ -36,13 +46,40 @@ designed to retrieve the source first, answer only from it, and check each citat
 
 ## Architecture
 
-The web API and the MCP server for AI assistants share the same retrieval and
-verification services, backed by PostgreSQL and OpenSearch. Document processing will move to Kafka
-workers once there is a synchronous baseline to compare with.
+```mermaid
+flowchart LR
+    user([User]) --> web[Next.js web app]
+    web --> api[FastAPI service]
+    ai([AI assistant]) --> mcp[MCP server]
+    api --> workflow[LangGraph workflow]
+    api --> agent[LangChain assistant]
+    agent --> mcp
+    workflow --> services[Shared Python services]
+    api --> services
+    mcp --> services
+    workflow --> claude[Claude API]
+    agent --> claude
+    services --> pg[(PostgreSQL + pgvector)]
+    services --> search[(OpenSearch)]
+    services --> redis[(Redis)]
+    kafka[[Kafka]] --> workers[Label workers]
+    workers --> pg
+    workers --> search
+    classDef planned stroke-dasharray: 5 5
+    class redis,kafka,workers planned
+```
+
+Dashed parts are planned. The core stays one application, because search, answers and comparison share
+the same data and code. Only label processing moves to separate workers: it is slow, runs in the
+background and can fail halfway.
+
+Two ways to answer exist on purpose. The LangGraph workflow follows fixed steps and is cheaper. The
+LangChain assistant lets Claude choose the steps, for questions that no fixed path covers.
 
 - [System overview and diagram](docs/architecture/system-overview.md)
 - [How a question becomes a list of passages](docs/architecture/hybrid-rag-pipeline.md)
-- [Decision records](docs/decisions)
+- [Decision records](docs/decisions), such as
+  [why there are two ways to answer](docs/decisions/0016-let-claude-choose-tools-with-langchain.md)
 
 ## Run it locally
 
@@ -80,8 +117,8 @@ prepares them for search, and downloads the two search models the first time. `r
 loads the CVS, Walgreens and Walmart locations from All the Places, for "Use my location". All
 are safe to run again.
 
-Written answers need a Claude API key in `.env`, and cost about 1.2 cents each with the
-default model, Sonnet 5.6, and about 4 cents for a symptom. Set `RXASSIST_ANSWER_MODEL` to use
+Written answers and the assistant need a Claude API key in `.env`. With the default model, Sonnet
+5.6, an answer costs about 1.2 cents, or about 4 cents for a symptom or with the assistant. Set `RXASSIST_ANSWER_MODEL` to use
 another. Calls stop at a monthly limit of $5 unless you change it. Everything else works without a
 key.
 
@@ -111,7 +148,9 @@ the [MCP setup](docs/mcp-setup.md), [tools](docs/mcp-tools.md) and
 [security](docs/mcp-security.md).
 
 To compare Claude models on written answers, see the
-[method](docs/benchmark-results.md#phase-6-written-answers). It makes paid calls.
+[method](docs/benchmark-results.md#phase-6-written-answers). To measure which tools the assistant
+chooses, see [this one](docs/benchmark-results.md#which-tools-the-assistant-chooses-2026-12-22). Both
+make paid calls.
 
 After changing the API, update the frontend types:
 
@@ -135,6 +174,8 @@ pnpm --dir frontend generate:api
 | BGE small English v1.5 | Embedding model | [Model card](https://huggingface.co/BAAI/bge-small-en-v1.5) | |
 | Claude API | Written answers | [Docs](https://platform.claude.com/docs) | Sonnet 5.6 |
 | Anthropic Python SDK | Claude API client | [Docs](https://platform.claude.com/docs/en/cli-sdks-libraries/overview) | 2.23.0 |
+| LangGraph | The fixed steps of a written answer | [Docs](https://docs.langchain.com/oss/python/langgraph/overview) | 1.3.5 |
+| LangChain | The assistant that chooses its own tools | [Docs](https://docs.langchain.com/oss/python/langchain/overview) | 1.7.1 |
 | MCP Python SDK | Tools for AI assistants | [Docs](https://py.sdk.modelcontextprotocol.io/) | 2.4.0 |
 | Pydantic Settings | Configuration | [Docs](https://docs.pydantic.dev/) | 2.16.4 |
 | DailyMed web services | Source of drug labels | [Docs](https://dailymed.nlm.nih.gov/dailymed/app-support-web-services.cfm) | v2 |

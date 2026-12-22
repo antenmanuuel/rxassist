@@ -654,6 +654,93 @@
         }
       }
     },
+    "/api/v1/assistant": {
+      "post": {
+        "tags": [
+          "assistant"
+        ],
+        "summary": "Answer a question with tools that the assistant chooses",
+        "description": "Send each tool call, then one answer or one failure. Unchecked text is never sent.",
+        "operationId": "ask_api_v1_assistant_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssistantRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/event-stream": {
+                "itemSchema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "string",
+                      "contentMediaType": "application/json",
+                      "contentSchema": {
+                        "oneOf": [
+                          {
+                            "$ref": "#/components/schemas/ToolStartedEvent"
+                          },
+                          {
+                            "$ref": "#/components/schemas/ToolFinishedEvent"
+                          },
+                          {
+                            "$ref": "#/components/schemas/AssistantAnswerEvent"
+                          },
+                          {
+                            "$ref": "#/components/schemas/FailedEvent"
+                          }
+                        ],
+                        "discriminator": {
+                          "propertyName": "type",
+                          "mapping": {
+                            "tool_started": "#/components/schemas/ToolStartedEvent",
+                            "tool_finished": "#/components/schemas/ToolFinishedEvent",
+                            "assistant_answer": "#/components/schemas/AssistantAnswerEvent",
+                            "failed": "#/components/schemas/FailedEvent"
+                          }
+                        },
+                        "title": "Streamitem Ask Api V1 Assistant Post"
+                      }
+                    },
+                    "event": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "retry": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/suggestions": {
       "post": {
         "tags": [
@@ -874,6 +961,71 @@
         ],
         "title": "AnswerRequest"
       },
+      "AssistantAnswerEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "assistant_answer",
+            "title": "Type",
+            "default": "assistant_answer"
+          },
+          "need": {
+            "$ref": "#/components/schemas/Need",
+            "description": "Set by fixed rules. An emergency never reaches the assistant"
+          },
+          "answer": {
+            "$ref": "#/components/schemas/AnswerEvent"
+          },
+          "stores": {
+            "items": {
+              "$ref": "#/components/schemas/NearbyStore"
+            },
+            "type": "array",
+            "title": "Stores",
+            "description": "Copied from the tool result"
+          },
+          "histories": {
+            "items": {
+              "$ref": "#/components/schemas/StoredHistory"
+            },
+            "type": "array",
+            "title": "Histories",
+            "description": "Copied from the tool result"
+          },
+          "danger_signs": {
+            "items": {
+              "$ref": "#/components/schemas/DangerSignText"
+            },
+            "type": "array",
+            "title": "Danger Signs",
+            "description": "Copied from the labels"
+          }
+        },
+        "type": "object",
+        "required": [
+          "need",
+          "answer",
+          "stores",
+          "histories",
+          "danger_signs"
+        ],
+        "title": "AssistantAnswerEvent"
+      },
+      "AssistantRequest": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Question"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "title": "AssistantRequest"
+      },
       "CitationItem": {
         "properties": {
           "source": {
@@ -936,6 +1088,40 @@
           "section_position"
         ],
         "title": "DangerSignItem"
+      },
+      "DangerSignText": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "label_title": {
+            "type": "string",
+            "title": "Label Title"
+          },
+          "set_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Set Id"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "section_position": {
+            "type": "integer",
+            "title": "Section Position"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "label_title",
+          "set_id",
+          "version",
+          "section_position"
+        ],
+        "title": "DangerSignText"
       },
       "Decision": {
         "type": "string",
@@ -1325,6 +1511,58 @@
           "search"
         ],
         "title": "MedicationSearchRequest"
+      },
+      "NearbyStore": {
+        "properties": {
+          "chain": {
+            "type": "string",
+            "title": "Chain"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "address": {
+            "type": "string",
+            "title": "Address"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website"
+          },
+          "miles": {
+            "type": "number",
+            "title": "Miles"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chain",
+          "name",
+          "address",
+          "phone",
+          "website",
+          "miles"
+        ],
+        "title": "NearbyStore"
       },
       "Need": {
         "type": "string",
@@ -1990,6 +2228,47 @@
         ],
         "title": "StoreList"
       },
+      "StoredHistory": {
+        "properties": {
+          "set_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Set Id"
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/StoredVersion"
+            },
+            "type": "array",
+            "title": "Versions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "set_id",
+          "versions"
+        ],
+        "title": "StoredHistory"
+      },
+      "StoredVersion": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "effective_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Effective Date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "effective_date"
+        ],
+        "title": "StoredVersion"
+      },
       "SuggestionList": {
         "properties": {
           "need": {
@@ -2063,6 +2342,30 @@
         ],
         "title": "ToolCall"
       },
+      "ToolFinishedEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "tool_finished",
+            "title": "Type",
+            "default": "tool_finished"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "ok"
+        ],
+        "title": "ToolFinishedEvent"
+      },
       "ToolReply": {
         "properties": {
           "is_error": {
@@ -2096,6 +2399,36 @@
           "data"
         ],
         "title": "ToolReply"
+      },
+      "ToolStartedEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "tool_started",
+            "title": "Type",
+            "default": "tool_started"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "arguments": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Arguments"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "arguments"
+        ],
+        "title": "ToolStartedEvent"
       },
       "ValidationError": {
         "properties": {

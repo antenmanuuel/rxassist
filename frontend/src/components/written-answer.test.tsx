@@ -1,9 +1,8 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import type { Answer, AnswerStreamEvent } from "@/lib/answers";
-import { record, setEnabled } from "@/lib/history";
 
 import { WrittenAnswer } from "./written-answer";
 
@@ -159,21 +158,4 @@ test("a statement about one product shows which one, and that more warnings exis
   ).toBeVisible();
   expect(screen.getByText(/such as Excedrin/)).toBeVisible();
   expect(screen.getByText(/not all the warnings/)).toBeVisible();
-});
-
-test("a saved answer is shown again without being paid for twice", async () => {
-  setEnabled(true);
-  record("rash?");
-  await write(answer);
-  cleanup();
-
-  render(<WrittenAnswer question="rash?" matchMedication />);
-  await userEvent.click(
-    screen.getByRole("button", { name: /Show the answer from/ }),
-  );
-  expect(fetchMock).toHaveBeenCalledOnce();
-  expect(
-    screen.getByRole("region", { name: "Written answer" }),
-  ).toHaveTextContent(answer.statements[0]!.text);
-  setEnabled(false);
 });

@@ -17,20 +17,21 @@ Counted on 2026-12-22 on the running system, unless a source is named.
 | Medications (active ingredients) / products | 88 / 300 | Database |
 | Stores | 19,750 | Database |
 | Database tables | 10, without the migration table | Database |
-| REST endpoints | 14 | API schema |
+| REST endpoints | 15 | API schema |
 | MCP tools / resources / prompts | 11 / 5 / 6 | `test_reference.py` |
-| Evaluation questions | 76: 30 development, 30 validation, 10 safety, 6 comparison | `evaluation/` |
-| Automated tests | 267 Python, 102 frontend | Test runs |
-| Python test coverage | 89%, lines and branches together | `pytest --cov --cov-branch` |
+| Evaluation questions | 100: 30 development, 30 validation, 10 safety, 6 comparison, 24 tool choice | `evaluation/` |
+| Automated tests | 381: 281 Python, 100 frontend | Test runs |
+| Python test coverage | 88%, lines and branches together, without the test files | `pytest --cov --cov-branch` |
 | Recall@5 / MRR@5, 137 labels, 54 questions | 0.852 / 0.926 | Search results of 2026-12-22 |
 | Citation: answers citing an expected section | All, 3 models, 70 questions | Phase 6 results |
 | Faithfulness: statements judged fully supported | 97% (155 of 159), Sonnet | Phase 6 results, judged by Claude |
 | Unsupported statements | 0 of 159, Sonnet. The other 4 were partly supported | Same |
 | Mean cost of an answer | $0.012, Sonnet | Phase 6 results |
-| Claude use so far | 671 calls, 2.18 million input and 275,000 output tokens, $10.02 | Spending ledger |
+| Tool selection: right tools / right decision | 22 of 24 / 24 of 24 | Assistant results |
+| Claude use so far | 748 calls, 2.57 million input and 307,000 output tokens, $11.11 | Spending ledger |
 
 **Not measured yet:** Kafka latency and ingestion throughput (Phase 10), API latency under load and
-cache effect (Phase 11), tool selection by a real assistant, answer completion rate and error rates
+cache effect (Phase 11), answer completion rate and error rates
 (Phases 13 and 14), recovery time (Phase 14), frontend test coverage.
 
 ## Improvements with a before and after
@@ -100,33 +101,41 @@ fully supported (98% before), by comparing three Claude models on 70 questions.
 | Search keeps working when OpenSearch is down, and says so | Stopped it on the running system: an answer in 0.17 s |
 | The API recovers by itself after a database outage | Stopped and started the database. The time was not measured |
 | A spending limit reserves the highest possible cost before each call | It stopped an evaluation that came too close to the limit |
+| A LangChain assistant answers questions with several parts by choosing among 8 MCP tools | Right tools for 22 of 24 questions, which were written before the first run |
 | MCP tools cannot change data, in our code or in PostgreSQL | Tests, and read-only connections |
 | Questions do not reach the logs | Tests, and reading the logs of the production build |
 
 ## Resume bullets
 
-Drafts in the style of the requirements: action verb, what was built, technology, purpose and
-measured outcome. They hold only what is true today. The final versions come in Phase 16.
+The user's chosen style: action verb, what was built and with which technology, purpose, then the
+measured result. They hold only what is true today. The final versions come in Phase 16.
 
-- Built a full-stack medication documentation platform using Next.js, TypeScript, FastAPI, and a
-  10-table PostgreSQL schema, enabling natural-language search, label comparison, version tracking, and
-  citation-backed answers across 137 public drug labels
+- Built a full-stack medication search platform using Next.js, TypeScript, FastAPI, and PostgreSQL,
+  turning 137 lengthy drug labels into 4,392 sections searchable in plain English with a P95 search
+  latency under 200 ms
 - Developed a hybrid RAG pipeline using pgvector, OpenSearch BM25, Reciprocal Rank Fusion, and
-  cross-encoder reranking, improving Recall@5 from 66% with keyword search to 85% on a 54-question
-  evaluation set
-- Implemented a LangGraph workflow with query planning, parallel retrieval, and code-verified citations
-  to ground answers in label text, and selected Claude Sonnet through a 70-question model evaluation,
-  reducing cost per answer by 52%
+  cross-encoder reranking, reducing relevant label sections missed in the top 5 results by 56% compared
+  with keyword search
+- Mitigated hallucination risk with a LangGraph workflow that verifies every quote in code, with 100% of
+  52 benchmark answers citing an expected source section, and reduced cost per answer by 52% through
+  Claude model evaluation
 - *Distributed systems: written after Kafka is built and measured (Phase 10)*
-- Engineered a Model Context Protocol server exposing 11 read-only tools for medication search, label
-  comparison, and citation verification, validating workflows with 360+ automated tests and 89% Python
-  code coverage
+- Automated multi-step medication research by engineering an 11-tool MCP server and a LangChain agent,
+  achieving correct tool selection on 22 of 24 benchmark questions and validating the platform with 381
+  automated tests
 
-Know the limits above before using them:
+Know these limits before using them:
 
-- The 85% is compared with keyword search. Embeddings alone reach the same recall; reranking only
-  improves the order a little
-- The 52% comes from choosing Sonnet over Opus in Phase 6, not from the workflow
-- The 97% of statements judged fully supported is left out: it was measured before the workflow, and
-  Claude was the judge. Measure it again in Phase 13
+- P95 was 173 ms for each question set, one search at a time on one laptop, without the web request.
+  Replace it with a load test in Phase 11
+- The 56% is the same result as Recall@5 from 66% to 85% on 54 questions: the missed share fell from
+  33.6% to 14.8%. Embeddings alone reach the same recall; reranking only improves the order a little
+- "100% of 52" are the answers of the Phase 8 workflow to answerable questions. It means that each cites
+  at least one expected section, not that every sentence is right. It declined 6 other answerable ones.
+  The steps before LangGraph also reached 100%, so LangGraph is not the cause
+- The 52% compares Claude Sonnet with Claude Opus in Phase 6, before the LangGraph workflow. Sonnet
+  answered 49 of 53 answerable questions and Opus 51
+- The 22 of 24 is one run on questions that Claude wrote. The agent is offered 8 of the 11 tools
+- The 97% of statements judged fully supported is left out: Claude was the judge. Measure it again in
+  Phase 13
 - GitHub Actions can be named only after Phase 15

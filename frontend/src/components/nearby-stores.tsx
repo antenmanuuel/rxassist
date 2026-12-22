@@ -126,7 +126,7 @@ const closestOfEach = (stores: NearbyStore[]) =>
       stores.findIndex(({ chain }) => chain === store.chain) === index,
   );
 
-function StoreCard({ store }: { store: NearbyStore }) {
+export function StoreCard({ store }: { store: NearbyStore }) {
   const link = "font-semibold text-accent hover:underline";
   return (
     <>

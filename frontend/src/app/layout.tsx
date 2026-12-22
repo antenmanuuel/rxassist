@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { HeaderSearch } from "@/components/header-search";
+import { SiteNav } from "@/components/site-nav";
 
 import "./globals.css";
 
@@ -47,36 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <HeaderSearch />
               </Suspense>
             </div>
-            <Link
-              href="/search"
-              className="ml-auto font-semibold hover:text-accent sm:ml-0"
-            >
-              Search
-            </Link>
-            <Link
-              href="/medications"
-              className="font-semibold hover:text-accent"
-            >
-              Medications
-            </Link>
-            <Link
-              href="/history"
-              className="hidden font-semibold hover:text-accent sm:block"
-            >
-              History
-            </Link>
-            <Link
-              href="/compare"
-              className="hidden font-semibold hover:text-accent sm:block"
-            >
-              Compare
-            </Link>
-            <Link
-              href="/connect"
-              className="hidden font-semibold hover:text-accent sm:block"
-            >
-              Connect
-            </Link>
+            <SiteNav />
           </div>
         </header>
         {children}
@@ -87,8 +59,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               Ask a pharmacist or doctor about your own medications.
             </p>
             <div className="flex shrink-0 flex-wrap gap-x-6 gap-y-2 font-semibold text-ink">
-              <Link href="/history" className="hover:text-accent">
-                Your questions
+              <Link href="/assistant" className="hover:text-accent">
+                Assistant
               </Link>
               <Link href="/compare" className="hover:text-accent">
                 Compare labels

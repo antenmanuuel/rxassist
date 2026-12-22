@@ -4,7 +4,7 @@
 
 The parts of RxAssist existed, but a reader could not do much with them side by side. Phase 9
 added the missing screens: compare two labels, see what changed between versions, find words in a
-label, filter medications, keep a private history, see how well the search and answers did, and
+label, filter medications, see how well the search and answers did, and
 run the MCP tools without an assistant. None of these screens needs a paid Claude call.
 
 ## Words to know
@@ -12,9 +12,8 @@ run the MCP tools without an assistant. None of these screens needs a paid Claud
 - **Server component:** React code that runs on the server and sends finished HTML. It is the
   default in Next.js. Most pages here are server components.
 - **Client component:** code that also runs in the browser, marked `"use client"`. Needed for
-  typing, clicking and browser storage.
+  typing and clicking.
 - **Suspense:** shows a placeholder for a slow part of a page while the rest appears.
-- **`localStorage`:** a small store in one browser. The server never sees it.
 - **Longest common subsequence (LCS):** the longest list of words that two texts share in the
   same order. Everything else was added or removed. This is how a diff works.
 - **Facet:** a filter with counts, such as "store brand (30)".
@@ -26,7 +25,6 @@ run the MCP tools without an assistant. None of these screens needs a paid Claud
 | Screen | Main files in `frontend/src` | Idea |
 |---|---|---|
 | `/compare` | `components/label-comparison.tsx`, `lib/topics.ts` | Same topic from two labels, side by side |
-| `/history` | `lib/history.ts`, `components/history-list.tsx` | Kept in the browser only, off by default |
 | `/evaluation` | `lib/evaluation.ts`, `scripts/summarize-evaluation.mjs` | Numbers copied from saved results, with every failure |
 | `/labels/<id>/changes` | `lib/diff.ts`, `components/label-changes.tsx` | Word-by-word changes between versions |
 | "Find in this label" | `lib/find.ts`, `components/label-finder.tsx` | Highlights without changing the page |
@@ -50,8 +48,6 @@ assistants, so there is one description of each input and not two.
 
 ## Why each choice
 
-- **History in the browser.** Questions can be about someone's health. Not storing them on the
-  server is safer than protecting them there.
 - **Our own diff.** We needed words, not lines, and to pair label sections first. The method
   is short enough to explain. Very large rewrites show both texts instead of freezing the page.
 - **Showing failures.** The evaluation page lists every failed question. A score without its
@@ -68,7 +64,6 @@ assistants, so there is one description of each input and not two.
 | The API is down | The form says so and keeps what was typed |
 | A wrong input | The browser stops most of them; the server explains the rest |
 | Too many calls | "Too many calls. Wait a minute", shared by all visitors |
-| Browser storage is cleared | The history is gone, and there is no copy |
 | The page and the server disagree on inputs | A test fails |
 
 ## Interview questions
@@ -82,7 +77,7 @@ assistants, so there is one description of each input and not two.
    longest common list of words in the rest, and mark everything else as added or removed.*
 4. What does it cost? *Memory and time grow with the product of the two lengths, so there is a
    limit, and past it both texts are shown.*
-5. Why is the history not on the server? *It is about health, there is no sign-in yet, and the
-   safest data is data we never receive.*
+5. Why are there no accounts and no history? *Questions here can be about someone's health, and the
+   safest data is data we never keep. A history in the browser was built and removed again.*
 6. What is missing? *Browser tests that run by themselves; pages were checked with scripts and by
    eye. They fit in Phase 15.*

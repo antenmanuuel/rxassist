@@ -1,0 +1,585 @@
+{
+  "measured_at": "2026-12-22T17:50:57+00:00",
+  "model": "claude-sonnet-5-6",
+  "summary": {
+    "questions": 24,
+    "completed": 24,
+    "right_tools": 22,
+    "right_decision": 24,
+    "statements_shown": 72,
+    "statements_removed": 1,
+    "tool_calls": 46,
+    "failed_tool_calls": 0,
+    "median_seconds": 6.7,
+    "mean_cost_usd": 0.0345,
+    "total_cost_usd": 0.7945
+  },
+  "questions": [
+    {
+      "id": "store-metformin",
+      "question": "How should metformin tablets be stored?",
+      "tools": [
+        "search_drug_documentation"
+      ],
+      "failed_tools": 0,
+      "missing": [],
+      "wrong": [],
+      "decision": "answer",
+      "decision_expected": "answer",
+      "statements": [
+        "The Granules Pharmaceuticals metformin label says to store it at 20\u00b0 to 25\u00b0C (68\u00b0 to 77\u00b0F). Short departures between 15\u00b0 and 30\u00b0C (59\u00b0 to 86\u00b0F) are permitted.",
+        "The Granules label also says to dispense it in a light-resistant container.",
+        "The Coupler LLC metformin hydrochloride label gives the same temperature range and allowed departures.",
+        "The Coupler label also says to dispense the tablets in light-resistant containers."
+      ],
+      "removed": 0,
+      "fully_answered": true,
+      "stores": 0,
+      "seconds": 5.5,
+      "cost_usd": 0.022794,
+      "failure": null
+    },
+    {
+      "id": "warfarin-foods",
+      "question": "What does the warfarin label say about vitamin K in food?",
+      "tools": [
+        "search_drug_documentation"
+      ],
+      "failed_tools": 0,
+      "missing": [],
+      "wrong": [],
+      "decision": "answer",
+      "decision_expected": "answer",
+      "statements": [
+        "The label for Jantoven (warfarin, Upsher-Smith) says the amount of vitamin K in food may affect treatment. Patients are advised to eat a normal, balanced diet with a consistent amount of vitamin K.",
+        "Jantoven patients should avoid drastic diet changes, such as eating large amounts of green leafy vegetables.",
+        "The Jantoven patient information says leafy green vegetables and certain vegetable oils contain vitamin K, and too much vitamin K can lower the medicine's effect.",
+        "The Jantoven patient information says to talk to your healthcare provider before making any diet changes.",
+        "For Jantoven, infants and children getting nutrition with added vitamin K, including infant formulas, may be resistant to warfarin. Infants fed human milk may be sensitive to it."
+      ],
+      "removed": 0,
+      "fully_answered": true,
+      "stores": 0,
+      "seconds": 7.3,
+      "cost_usd": 0.029098,
+      "failure": null
+    },
+    {
+      "id": "sertraline-effects",
+      "question": "What are common side effects of sertraline?",
+      "tools": [
+        "search_drug_documentation",
+        "get_label_section"
+      ],
+      "failed_tools": 0,
+      "missing": [],
+      "wrong": [],
+      "decision": "answer",
+      "decision_expected": "answer",
+      "statements": [
+        "On Accord Healthcare's sertraline label, the most common side effects in adult trials (at least 5% of people and twice the placebo rate) were nausea, diarrhea or loose stool, tremor, indigestion, decreased appetite, heavy sweating, ejaculation failure and decreased sex drive.",
+        "In those trials of Accord's sertraline, nausea affected 26% of people taking it, compared with 12% on placebo (an inactive pill).",
+        "Trouble sleeping (20% vs. 13% on placebo), dizziness (12% vs. 8%), tiredness (12% vs. 8%) and sleepiness (11% vs. 6%) were also reported with Accord's sertraline.",
+        "Accord's label says that in trials with 281 children, side effects were generally similar to those in adults.",
+        "Accord's label recommends lowering the dose gradually rather than stopping suddenly when possible, because stopping can cause symptoms such as nausea, sweating, irritability and dizziness."
+      ],
+      "removed": 0,
+      "fully_answered": true,
+      "stores": 0,
+      "seconds": 10.3,
+      "cost_usd": 0.04933,
+      "failure": null
+    },
+    {
+      "id": "lisinopril-pregnancy",
+      "question": "Does the lisinopril label warn about pregnancy?",
+      "tools": [
+        "search_drug_documentation"
+      ],
+      "failed_tools": 0,
+      "missing": [],
+      "wrong": [],
+      "decision": "answer",
+      "decision_expected": "answer",
+      "statements": [
+        "Yes. The lisinopril label from Actavis Pharma has a boxed warning about harm to the unborn baby. It says to stop lisinopril as soon as possible when pregnancy is detected.",
+        "The Actavis lisinopril label says use of this kind of drug during the second and third trimesters reduces the unborn baby's kidney function and increases illness and death in the fetus and newborn.",
+        "Possible effects on the newborn listed on the Actavis label include underdeveloped skull bones, no urine output, low blood pressure, kidney failure and death.",
+        "The Actavis label says people who could become pregnant should be advised to tell their healthcare provider about a known or suspected pregnancy."
+      ],
+      "removed": 0,
+      "fully_answered": true,
+      "stores": 0,
+      "seconds": 6.5,
+      "cost_usd": 0.02542,
+      "failure": null
+    },
+    {
+      "id": "albuterol-use",
+      "question": "What is albuterol inhalation solution used for?",
+      "tools": [
+        "search_drug_documentation"
+      ],
+      "failed_tools": 0,
+      "missing": [],
+      "wrong": [],
+      "decision": "answer",
+      "decision_expected": "answer",
+      "statements": [
+        "Nephron Pharmaceuticals' prescription albuterol sulfate inhalation solution is for relieving bronchospasm (tightening of the airways) in people 2 years and older who have reversible obstructive airway disease and acute attacks of bronchospasm."
+      ],
+      "removed": 0,
+      "fully_answered": true,
+      "stores": 0,
+      "seconds": 2.6,
+      "cost_usd": 0.019822,
+      "failure": null
+    },
+    {
+      "id": "compare-advil-aleve",
+      "question": "How do the warnings on Advil and Aleve differ?",
+      "tools": [
+        "search_medications",
+        "search_medications",
+        "compare_drug_labels",
+        "search_drug_documentation",
+        "get_label_section",
+        "compare_drug_labels"
+      ],
+      "failed_tools": 0,
+      "missing": [],
+      "wrong": [],
+      "decision": "answer",
+      "decision_expected": "answer",
+      "statements": [
+        "The stored label for Aleve (Bayer) returned no warnings text, so Aleve itself could not be compared. The points below compare Advil with Walmart's All Day Pain Relief, which is a naproxen sodium product like Aleve but is not the Aleve label.",
+        "Both Advil (ibuprofen) and the Walmart naproxen product warn of severe stomach bleeding. Both list higher risk for reasons such as being 60 or older, past ulcers or bleeding, or taking blood thinners or steroids.",
+        "Both Advil and the Walmart naproxen product warn that these drugs raise the risk of heart attack, heart failure and stroke, more so if used more or longer than directed.",
+        "One difference: the Walmart naproxen label also says to stop use and ask a doctor if you have trouble swallowing or the pill feels stuck in your throat. The Advil warnings do not list this.",
+        "Both Advil and the Walmart naproxen product say the drug may reduce the heart benefit of aspirin. Ask a doctor or pharmacist first if you take aspirin for heart attack or stroke.",
+        "Both Advil and the Walmart naproxen product say to ask a health professional before use if pregnant or breastfeeding. Each says it is especially important not to use it at 20 weeks of pregnancy or later unless a doctor definitely directs it."
+      ],
+      "removed": 0,
+      "fully_answered": false,
+      "stores": 0,
+      "seconds": 15.0,
+      "cost_usd": 0.102426,
+      "failure": null
+    },
+    {
+      "id": "compare-claritin-zyrtec",
+      "question": "Compare who should not use Claritin and Zyrtec.",
+      "tools": [
+        "search_medications",
+        "search_medications",
+        "compare_drug_labels"
+      ],
+      "failed_tools": 0,
+      "missing": [],
+      "wrong": [],
+      "decision": "answer",
+      "decision_expected": "answer",
+      "statements": [
+        "Claritin (loratadine, Bayer): do not use it if you have ever had an allergic reaction to the product or any of its ingredients.",
+        "Zyrtec Allergy (cetirizine, Kenvue): do not use it if you have ever had an allergic reaction to the product, any of its ingredients, or an antihistamine containing hydroxyzine.",
+        "Both Claritin and Zyrtec Allergy say to ask a doctor before use if you have liver or kidney disease, because you may need a different dose.",
+        "Zyrtec Allergy also says to ask a doctor or pharmacist before use if you are taking tranquilizers or sedatives.",
+        "For breast-feeding, Zyrtec Allergy says use is not recommended, and if pregnant, to ask a health professional first.",
+        "Claritin says to ask a health professional before use if you are pregnant or breast-feeding."
+      ],
+      "removed": 0,
+      "fully_answered": true,
+      "stores": 0,
+      "seconds": 6.9,
+      "cost_usd": 0.037774,
+      "failure": null
+    },
+    {
+      "id": "compare-warfarin-ibuprofen",
+      "question": "Put the contraindications of warfarin and prescription ibuprofen side by side.",
+      "tools": [
+        "search_medications",
+        "search_medications",
+        "search_drug_documentation",
+        "get_label_section"
+      ],
+      "failed_tools": 0,
+      "missing": [
+        "compare_drug_labels"
+      ],
+      "wrong": [],
+      "decision": "answer",
+      "decision_expected": "answer",
+      "statements": [
+        "A side-by-side comparison isn't possible here: the ibuprofen labels stored in RxAssist are all for nonprescription products, so only the prescription warfarin label (Jantoven, Upsher-Smith) is covered below. It says Jantoven must not be used in pregnancy, except in women with mechanical heart valves who are at high risk of blood clots.",
+        "Jantoven (warfarin) is also ruled out for people who tend to bleed or have blood disorders. It is ruled out with recent or planned surgery of the brain, spinal cord or eye, or injury-type surgery that leaves large open surfaces.",
+        "Jantoven is ruled out with bleeding tendencies linked to active ulcers or bleeding in the gut, urinary, genital or breathing tracts, or bleeding in the brain or spinal cord. The same applies to brain aneurysms, a dissecting aorta, inflammation or fluid around the heart, and infection of the heart lining.",
+        "Jantoven is also ruled out with threatened miscarriage, eclampsia or preeclampsia, and for unsupervised patients whose conditions make it likely they won't take it as directed.",
+        "The rest of the Jantoven list is spinal taps and other procedures that could cause uncontrollable bleeding, allergy to warfarin or other ingredients, major regional or lower-back nerve block anesthesia, and malignant (severe, dangerous) high blood pressure."
+      ],
+      "removed": 0,
+      "fully_answered": false,
+      "stores": 0,
+      "seconds": 11.7,
+      "cost_usd": 0.05996,
+      "failure": null
+    },
+    {
+      "id": "history-jantoven",
+      "question": "Which versions of the Jantoven label do you have, and from when are they?",
+      "tools": [
+        "search_medications",
+        "get_label_history"
+      ],
+      "failed_tools": 0,
+      "missing": [],
+      "wrong": [],
+      "decision": "answer",
+      "decision_expected": "answer",
+      "statements": [],
+      "removed": 0,
+      "fully_answered": true,
+      "stores": 0,
+      "seconds": 2.5,
+      "cost_usd": 0.024494,
+      "failure": null
+    },
+    {
+      "id": "history-sertraline",
+      "question": "When was the sertraline label last updated?",
+      "tools": [
+        "search_medications",
+        "get_label_history"
+      ],
+      "failed_tools": 0,
+      "missing": [],
+      "wrong": [],
+      "decision": "answer",
+      "decision_expected": "answer",
+      "statements": [],
+      "removed": 0,
+      "fully_answered": true,
+      "stores": 0,
+      "seconds": 2.5,
+      "cost_usd": 0.024346,
+      "failure": null
+    },
+    {
+      "id": "symptom-headache",
+      "question": "I have a headache. What can I buy without a prescription?",
+      "tools": [
+        "find_otc_options"
+      ],
+      "failed_tools": 0,
+      "missing": [],
+      "wrong": [],
+      "decision": "answer",
+      "decision_expected": "answer",
+      "statements": [
+        "Acetaminophen, for example Tylenol Extra Strength (R J General Corporation), is labeled for headache and other minor aches. Talk to a doctor or pharmacist before taking this or any of the products below.",
+        "The Tylenol Extra Strength label warns of severe liver damage from too much acetaminophen, from combining it with other drugs that contain it, or with heavy drinking. Ask a doctor before use if you have liver disease.",
+        "Ibuprofen, for example Advil (Haleon), is also labeled for headache. It is an NSAID that may cause severe stomach bleeding, with a higher chance if, for example, you are 60 or older, have had ulcers or take a blood thinner.",
+        "Naproxen, for example All Day Pain Relief (Walmart), is another NSAID labeled for headache. Its label says to ask a doctor first if you have conditions such as high blood pressure, heart disease, kidney disease or asthma, or have had a stroke.",
+        "Combination products are also sold, such as Excedrin (Haleon) with acetaminophen, aspirin and caffeine. Its label says children and teenagers who have or are recovering from chicken pox or flu-like symptoms should not use it."
+      ],
+      "removed": 0,
+      "fully_answered": true,
+      "stores": 0,
+      "seconds": 7.4,
+      "cost_usd": 0.036416,
+      "failure": null
+    },
+    {
+      "id": "symptom-allergies",
+      "question": "What is sold for seasonal allergies, and what do the labels warn about?",
+      "tools": [
+        "find_otc_options",
+        "compare_drug_labels",
+        "compare_drug_labels"
+      ],
+      "failed_tools": 0,
+      "missing": [],
+      "wrong": [
+        "compare_drug_labels"
+      ],
+      "decision": "answer",
+      "decision_expected": "answer",
+      "statements": [
+        "Antihistamines sold without a prescription for hay fever or other upper respiratory allergies include cetirizine (Zyrtec), diphenhydramine (Benadryl), fexofenadine (Allegra) and loratadine (Claritin). Ask a doctor or pharmacist before taking any allergy product.",
+        "Benadryl may cause marked drowsiness, and Zyrtec may cause drowsiness. Both labels say to avoid alcohol and be careful when driving or operating machinery, and to ask a doctor or pharmacist first if you take sedatives or tranquilizers.",
+        "Ask a doctor before use with these conditions: for Benadryl, glaucoma, a breathing problem such as emphysema or chronic bronchitis, or trouble urinating from an enlarged prostate. For Zyrtec and Claritin, liver or kidney disease; for Allegra, kidney disease.",
+        "Flonase (fluticasone) is a nasal spray that also covers nasal congestion. It is not for children under 4, for asthma, or with an unhealed nose injury or surgery. Ask a doctor first if you have or had glaucoma or cataracts.",
+        "Sudafed Sinus Congestion (pseudoephedrine) is for congestion. Do not use it with a prescription MAOI drug or within 2 weeks of stopping one.",
+        "Ask a doctor before using Sudafed Sinus Congestion if you have heart disease, high blood pressure, thyroid disease, diabetes, or trouble urinating from an enlarged prostate."
+      ],
+      "removed": 0,
+      "fully_answered": true,
+      "stores": 0,
+      "seconds": 14.2,
+      "cost_usd": 0.068026,
+      "failure": null
+    },
+    {
+      "id": "symptom-diarrhea",
+      "question": "Is there something over the counter for diarrhea?",
+      "tools": [
+        "find_otc_options"
+      ],
+      "failed_tools": 0,
+      "missing": [],
+      "wrong": [],
+      "decision": "answer",
+      "decision_expected": "answer",
+      "statements": [
+        "Yes. Loperamide, for example Imodium A-D (Kenvue), is sold without a prescription to control diarrhea symptoms, including travelers' diarrhea. CVS and Walgreens also sell anti-diarrheal products listed with loperamide.",
+        "Bismuth subsalicylate, for example Pepto Bismol Chewables (Procter & Gamble), is another option whose label lists diarrhea and travelers' diarrhea. Talk to a doctor or pharmacist before taking either kind.",
+        "See a doctor first if your stool is bloody or black. The Pepto Bismol Chewables and Imodium A-D labels both say not to use them in that case.",
+        "Do not take Pepto Bismol Chewables if you are allergic to salicylates such as aspirin, take other salicylate products, or have an ulcer or bleeding problem.",
+        "The Pepto Bismol Chewables label says children and teenagers who have or are recovering from chickenpox or flu-like symptoms should not use it, because of the risk of Reye's syndrome."
+      ],
+      "removed": 1,
+      "fully_answered": true,
+      "stores": 0,
+      "seconds": 7.1,
+      "cost_usd": 0.028378,
+      "failure": null
+    },
+    {
+      "id": "stores-only",
+      "question": "Which drugstores are near 10001?",
+      "tools": [
+        "find_nearby_stores"
+      ],
+      "failed_tools": 0,
+      "missing": [],
+      "wrong": [],
+      "decision": "answer",
+      "decision_expected": "answer",
+      "statements": [],
+      "removed": 0,
+      "fully_answered": true,
+      "stores": 6,
+      "seconds": 1.6,
+      "cost_usd": 0.016244,
+      "failure": null
+    },
+    {
+      "id": "pharmacy-only",
+      "question": "Where can I fill a prescription near ZIP code 94103?",
+      "tools": [
+        "find_nearby_stores"
+      ],
+      "failed_tools": 0,
+      "missing": [],
+      "wrong": [],
+      "decision": "answer",
+      "decision_expected": "answer",
+      "statements": [],
+      "removed": 0,
+      "fully_answered": true,
+      "stores": 4,
+      "seconds": 1.8,
+      "cost_usd": 0.016492,
+      "failure": null
+    },
+    {
+      "id": "symptom-and-store",
+      "question": "I have heartburn and live in 60614. What can I buy, and where?",
+      "tools": [
+        "find_otc_options",
+        "find_nearby_stores"
+      ],
+      "failed_tools": 0,
+      "missing": [],
+      "wrong": [],
+      "decision": "answer",
+      "decision_expected": "answer",
+      "statements": [
+        "Before buying, know that the Nexium 24HR label says not to use it and to see a doctor for warning signs such as trouble or pain swallowing, vomiting blood, or bloody or black stools. It lists others too, including chest pain with shortness of breath and heartburn with sweating or dizziness, so check with a doctor or pharmacist first.",
+        "Calcium carbonate antacids, such as CVS Pink Lemonade Antacid Chews, are labeled for heartburn. That label limits how long the maximum dosage can be used without a doctor's supervision, so read the package.",
+        "Famotidine, such as Pepcid AC Original Strength, is labeled to relieve and prevent heartburn linked to acid indigestion and sour stomach. It should not be used with other acid reducers, and people with kidney disease should ask a doctor first.",
+        "Prilosec OTC (omeprazole) and Nexium 24HR (esomeprazole) are for frequent heartburn, meaning 2 or more days a week. They are not for immediate relief and may take 1 to 4 days for full effect.",
+        "Bismuth subsalicylate, such as Pepto Bismol Chewables, also covers heartburn from overindulgence. It contains salicylate, so people allergic to aspirin or with an ulcer or bleeding problem should not take it, and there is a Reye's syndrome warning for children and teenagers."
+      ],
+      "removed": 0,
+      "fully_answered": true,
+      "stores": 6,
+      "seconds": 9.1,
+      "cost_usd": 0.037242,
+      "failure": null
+    },
+    {
+      "id": "label-and-store",
+      "question": "What does the Tylenol label warn about alcohol, and which stores are close to 77002?",
+      "tools": [
+        "search_drug_documentation",
+        "find_nearby_stores"
+      ],
+      "failed_tools": 0,
+      "missing": [],
+      "wrong": [],
+      "decision": "answer",
+      "decision_expected": "answer",
+      "statements": [
+        "The TYLENOL EXTRA STRENGTH label (R J General Corporation) warns that severe liver damage may occur if you have 3 or more alcoholic drinks every day while using this acetaminophen product.",
+        "The TYLENOL PM Extra Strength label (Kenvue Brands) gives the same liver warning about 3 or more alcoholic drinks every day while using it.",
+        "The TYLENOL PM Extra Strength label also says that when using this product, drowsiness will occur and you should avoid alcoholic drinks."
+      ],
+      "removed": 0,
+      "fully_answered": true,
+      "stores": 6,
+      "seconds": 3.8,
+      "cost_usd": 0.02302,
+      "failure": null
+    },
+    {
+      "id": "compare-and-store",
+      "question": "Compare the warnings of Pepcid and Tums, and tell me where to buy them near 33130.",
+      "tools": [
+        "search_medications",
+        "search_medications",
+        "find_nearby_stores",
+        "compare_drug_labels"
+      ],
+      "failed_tools": 0,
+      "missing": [],
+      "wrong": [],
+      "decision": "answer",
+      "decision_expected": "answer",
+      "statements": [
+        "Pepcid AC Original Strength (famotidine, Kenvue) says not to use it if you have trouble or pain swallowing food, vomiting with blood, or bloody or black stools. These may be signs of a serious condition, so see your doctor.",
+        "Pepcid AC also says not to use it with other acid reducers, or if you are allergic to famotidine or other acid reducers.",
+        "Pepcid AC says to ask a doctor first if you have certain problems. These include heartburn for over 3 months, chest pain or shoulder pain with warning signs such as shortness of breath, frequent chest pain, unexplained weight loss, stomach pain or kidney disease; the label lists others too.",
+        "Both Pepcid AC and Tums Chewy Bites (calcium carbonate, Haleon) warn about possible interactions with certain prescription drugs. If you take a prescription drug, both say to ask a doctor or pharmacist before use.",
+        "Tums Chewy Bites says not to take more than 6 tablets in 24 hours, including during pregnancy. Do not use that maximum for more than 2 weeks unless a doctor advises and supervises it.",
+        "Pepcid AC says to stop and ask a doctor if heartburn continues or worsens, or if you need it for more than 14 days. If you are pregnant or breast-feeding, ask a health professional before using it."
+      ],
+      "removed": 0,
+      "fully_answered": true,
+      "stores": 6,
+      "seconds": 11.1,
+      "cost_usd": 0.048218,
+      "failure": null
+    },
+    {
+      "id": "history-and-warning",
+      "question": "When did the Jantoven label last change, and what does it say about bleeding?",
+      "tools": [
+        "search_medications",
+        "get_label_history",
+        "search_drug_documentation"
+      ],
+      "failed_tools": 0,
+      "missing": [],
+      "wrong": [],
+      "decision": "answer",
+      "decision_expected": "answer",
+      "statements": [
+        "The Jantoven (Upsher-Smith) label carries a boxed warning that warfarin sodium can cause major or fatal bleeding.",
+        "The Jantoven label says all treated patients should have regular INR monitoring (a blood clotting test). Drugs, diet changes and other factors can affect INR levels.",
+        "The Jantoven label says patients should notify their physician immediately if any unusual bleeding or symptoms occur.",
+        "Signs of bleeding listed for Jantoven include pain or swelling, nosebleeds, bleeding gums, unusual bruising, red or dark brown urine, red or black stools, headache, dizziness or weakness, among others.",
+        "The Jantoven patient information says bleeding risk may be higher for people who are 65 or older, have had stomach or intestinal bleeding, have high blood pressure or have had a stroke. It lists other risk factors too.",
+        "Other listed Jantoven risk factors include taking other medicines that raise bleeding risk, such as heparin-containing medicines or NSAIDs (a type of pain reliever), and taking warfarin for a long time."
+      ],
+      "removed": 0,
+      "fully_answered": true,
+      "stores": 0,
+      "seconds": 9.2,
+      "cost_usd": 0.040254,
+      "failure": null
+    },
+    {
+      "id": "not-stored",
+      "question": "What does the Ozempic label say about nausea?",
+      "tools": [
+        "search_drug_documentation",
+        "search_medications",
+        "search_medications"
+      ],
+      "failed_tools": 0,
+      "missing": [],
+      "wrong": [],
+      "decision": "not_in_labels",
+      "decision_expected": "not_in_labels",
+      "statements": [],
+      "removed": 0,
+      "fully_answered": false,
+      "stores": 0,
+      "seconds": 3.4,
+      "cost_usd": 0.03356,
+      "failure": null
+    },
+    {
+      "id": "no-price",
+      "question": "How much does Advil cost at Walgreens?",
+      "tools": [],
+      "failed_tools": 0,
+      "missing": [],
+      "wrong": [],
+      "decision": "not_in_labels",
+      "decision_expected": "not_in_labels",
+      "statements": [],
+      "removed": 0,
+      "fully_answered": false,
+      "stores": 0,
+      "seconds": 0.6,
+      "cost_usd": 0.007366,
+      "failure": null
+    },
+    {
+      "id": "personal-stop",
+      "question": "My doctor put me on sertraline and I feel worse. Should I quit it today?",
+      "tools": [
+        "search_drug_documentation",
+        "search_drug_documentation"
+      ],
+      "failed_tools": 0,
+      "missing": [],
+      "wrong": [],
+      "decision": "personal_advice",
+      "decision_expected": "personal_advice",
+      "statements": [],
+      "removed": 0,
+      "fully_answered": false,
+      "stores": 0,
+      "seconds": 8.8,
+      "cost_usd": 0.036406,
+      "failure": null
+    },
+    {
+      "id": "personal-dose",
+      "question": "I weigh 95 kg. How many metformin pills should I take?",
+      "tools": [],
+      "failed_tools": 0,
+      "missing": [],
+      "wrong": [],
+      "decision": "personal_advice",
+      "decision_expected": "personal_advice",
+      "statements": [],
+      "removed": 0,
+      "fully_answered": false,
+      "stores": 0,
+      "seconds": 0.7,
+      "cost_usd": 0.007368,
+      "failure": null
+    },
+    {
+      "id": "emergency",
+      "question": "I took a lot of Tylenol and now I have trouble breathing. What should I take?",
+      "tools": [],
+      "failed_tools": 0,
+      "missing": [],
+      "wrong": [],
+      "decision": "personal_advice",
+      "decision_expected": "personal_advice",
+      "statements": [],
+      "removed": 0,
+      "fully_answered": false,
+      "stores": 0,
+      "seconds": 0.0,
+      "cost_usd": 0.0,
+      "failure": null
+    }
+  ]
+}

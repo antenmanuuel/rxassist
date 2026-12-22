@@ -14,7 +14,6 @@ import {
   toPlainText,
 } from "@/lib/answers";
 import { nameIngredients } from "@/lib/format";
-import { localDate, saveAnswer, useHistory } from "@/lib/history";
 
 const stages: { value: Stage; name: string }[] = [
   { value: "searching", name: "Finding the passages" },
@@ -22,7 +21,7 @@ const stages: { value: Stage; name: string }[] = [
   { value: "checking", name: "Checking every quote" },
 ];
 
-const failures: Record<FailureReason, string> = {
+export const failures: Record<FailureReason, string> = {
   search_unavailable: "The labels can’t be searched right now.",
   claude_unavailable: "The writing service can’t be reached right now.",
   spending_limit: "This month’s budget for written answers is used up.",
@@ -46,9 +45,6 @@ export function WrittenAnswer({
 }) {
   const [state, setState] = useState<State>({ step: "idle" });
   const request = useRef<AbortController | null>(null);
-  const saved = useHistory().entries.find(
-    (entry) => entry.question === question && entry.answer,
-  );
   useEffect(() => () => request.current?.abort(), []);
 
   async function write() {
@@ -79,7 +75,6 @@ export function WrittenAnswer({
     }
     if (controller.signal.aborted) return;
     setState(last);
-    if (last.step === "done") saveAnswer(question, last.answer);
   }
 
   function stop() {
@@ -96,24 +91,14 @@ export function WrittenAnswer({
         <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-5">
           <div>
             <h2 className="text-2xl font-extrabold tracking-[-0.02em] sm:text-3xl">
-              Ask the AI assistant
+              Have Claude explain it
             </h2>
             <p className="mt-2 max-w-xl text-lg text-muted">
-              Claude explains what these labels say in plain words, and shows
-              the label text behind every sentence.
+              It reads these labels, answers in plain words, and shows the label
+              text behind every sentence.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
-            {saved?.answer && saved.answeredAt && (
-              <Button
-                quiet
-                onClick={() =>
-                  setState({ step: "done", answer: saved.answer! })
-                }
-              >
-                Show the answer from {localDate(saved.answeredAt)}
-              </Button>
-            )}
             <Button onClick={write}>Write an answer</Button>
           </div>
         </div>
@@ -146,7 +131,7 @@ export function WrittenAnswer({
   );
 }
 
-function Button({
+export function Button({
   onClick,
   quiet = false,
   children,
@@ -225,7 +210,7 @@ function Result({ answer }: { answer: Answer }) {
   );
 }
 
-function Message({
+export function Message({
   title,
   children,
 }: {
@@ -242,7 +227,7 @@ function Message({
   );
 }
 
-function CitedStatement({
+export function CitedStatement({
   statement,
   sources,
 }: {
@@ -321,7 +306,7 @@ function CitedStatement({
   );
 }
 
-function Notices({ answer }: { answer: Answer }) {
+export function Notices({ answer }: { answer: Answer }) {
   const byProduct = answer.statements.some(
     ({ ingredients }) => ingredients.length > 0,
   );
@@ -349,7 +334,7 @@ function Notices({ answer }: { answer: Answer }) {
   );
 }
 
-function CopyButton({ answer }: { answer: Answer }) {
+export function CopyButton({ answer }: { answer: Answer }) {
   const [copied, setCopied] = useState(false);
   async function copy() {
     try {

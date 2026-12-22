@@ -1,6 +1,6 @@
 # System overview
 
-Status on 2026-12-21: labels are loaded from DailyMed and RxNorm by a command, stored in
+Status on 2026-12-22: labels are loaded from DailyMed and RxNorm by a command, stored in
 PostgreSQL, searched by words and by meaning together, and shown in the web app through
 the API. Claude writes answers from the passages found, and code checks each quote. AI assistants
 read the same labels through an MCP server. The [retrieval pipeline](hybrid-rag-pipeline.md) has its own diagram.
@@ -30,6 +30,9 @@ flowchart LR
     api --> shared
     api -- readiness check --> pg
     api -- forms on the connect page --> mcp
+    api --> agent[LangChain assistant]
+    agent -- tools --> mcp
+    agent --> claude
     orchestration --> shared
     orchestration --> claude[Claude API]
     mcp --> shared
@@ -49,7 +52,7 @@ flowchart LR
     workers --> search
 
     classDef planned stroke-dasharray: 5 5
-    class orchestration,cache,kafka,workers planned
+    class cache,kafka,workers planned
 ```
 
 ## Responsibilities
@@ -57,12 +60,13 @@ flowchart LR
 | Component | Owns | Does not do |
 |---|---|---|
 | Next.js | Rendering and interaction | Business logic, database access, API keys |
-| FastAPI service | HTTP contracts, validation, authentication | Retrieval or parsing logic |
+| FastAPI service | HTTP contracts, validation, limits | Retrieval or parsing logic |
 | MCP server | Tool contracts for AI assistants, also run by the API for the forms on `/connect` | Its own copy of retrieval logic |
 | Shared services | Medication, retrieval, evidence, symptom and store rules | Knowing whether HTTP or MCP called them |
 | Symptom rules | Emergency and "ask first" checks, products labeled for a symptom, danger signs copied from labels | Choosing a product or giving a dose |
 | Nearby stores | Closest CVS, Walgreens and Walmart from the browser's location, or a ZIP code over MCP | Stock, prices or opening hours |
 | LangGraph workflow | Order of steps, limits, abstention | Checks that plain code can do |
+| LangChain assistant | Letting Claude choose among 8 MCP tools, within fixed limits | Safety rules, quote checks, store addresses and dates |
 | Ingestion and workers | Fetching, parsing, chunking, indexing | Serving users |
 | PostgreSQL | The source of truth | |
 | OpenSearch, Redis | Copies that can be rebuilt from PostgreSQL | Holding data that exists nowhere else |

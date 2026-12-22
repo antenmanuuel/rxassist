@@ -4,6 +4,7 @@ import data from "@/content/evaluation.json";
 export type Evaluation = {
   searchRuns: SearchRun[];
   answerRuns: AnswerRun[];
+  assistantRun: AssistantRun;
   failures: Failure[];
   missedText: Record<string, string>;
 };
@@ -56,6 +57,30 @@ export type AnswerRun = {
     median_ms: number;
     p95_ms: number;
   };
+};
+
+export type AssistantRun = {
+  source: string;
+  date: string;
+  model: string;
+  summary: {
+    questions: number;
+    completed: number;
+    right_tools: number;
+    right_decision: number;
+    statements_shown: number;
+    statements_removed: number;
+    tool_calls: number;
+    failed_tool_calls: number;
+    median_seconds: number;
+    mean_cost_usd: number;
+  };
+  misses: {
+    id: string;
+    question: string;
+    missing: string[];
+    wrong: string[];
+  }[];
 };
 
 export type FailureKind =
@@ -122,6 +147,10 @@ export const dollars = (value: number) =>
   value < 0.01 ? `$${value.toFixed(4)}` : `$${value.toFixed(3)}`;
 
 export const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
+
+/** The latest search measurement of a question set. */
+export const currentSearch = (split: string) =>
+  evaluation.searchRuns.findLast((run) => run.split === split);
 
 /** The answer runs of one measurement, for one question set. */
 export function runsFor(phase: string, split: string) {

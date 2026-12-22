@@ -99,7 +99,7 @@ async def answer(
             request.question, match_medication=request.match_medication
         ):
             if isinstance(event, Answer):
-                yield _present(event)
+                yield present(event)
             else:
                 yield ProgressEvent(stage=event)
     except (IndexNotReadyError, ModelNotAvailableError):
@@ -110,11 +110,11 @@ async def answer(
         yield FailedEvent(reason="spending_limit")
     except ClaudeRefusedError:
         yield FailedEvent(reason="refused")
-    except UnusableOutputError:
+    except (UnusableOutputError, TimeoutError):
         yield FailedEvent(reason="unusable")
 
 
-def _present(answer: Answer) -> AnswerEvent:
+def present(answer: Answer) -> AnswerEvent:
     """Number the cited passages in the order in which the reader meets them."""
     numbers: dict[int, int] = {}
     for statement in answer.statements:

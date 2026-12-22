@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 import type { Passage, SearchResults } from "@/lib/labels";
-import { record } from "@/lib/history";
 import { type Method, readQuestion, searchPath } from "@/lib/search";
 
 import { MedicationSearch } from "./medication-search";
@@ -58,9 +57,6 @@ export function LabelSearch() {
   const [attempt, setAttempt] = useState(0);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const key = `${attempt} ${method} ${matchMedication} ${question}`;
-
-  // Kept only in this browser, and only if the reader turned the history on.
-  useEffect(() => record(question), [question]);
 
   useEffect(() => {
     if (!question) return;

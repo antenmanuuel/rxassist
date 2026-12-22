@@ -69,6 +69,7 @@ export default function HomePage() {
       </div>
 
       <SymptomExample />
+      <AssistantExample />
 
       <section
         aria-labelledby="example"
@@ -109,22 +110,30 @@ export default function HomePage() {
           side by side, and see which medicines need a prescription.
         </Tile>
         <Tile
-          title="Check it at the source"
-          color="bg-topic-warnings text-topic-ink"
+          title="Put two labels side by side"
+          color="bg-topic-interactions text-topic-ink"
+          link={{ href: "/compare", text: "Compare two labels" }}
         >
-          Labels come from DailyMed, run by the National Library of Medicine.
-          Every label page links to the original.
+          Read the same part of both, such as their warnings or interactions, in
+          the words of each label.
         </Tile>
-        <Tile title="Older versions stay available" color="bg-tint text-ink">
-          Manufacturers revise their labels. RxAssist keeps the versions it has
-          loaded, and tells you when you’re reading an old one.
+        <Tile
+          title="See what changed"
+          color="bg-tint text-ink"
+          link={{
+            href: "/labels/19a69a72-ac5d-45d5-a94d-a5aaecbe4730/changes",
+            text: "See what changed in Jantoven",
+          }}
+        >
+          Manufacturers revise their labels. When RxAssist has the version
+          before, it marks what was added and what was removed.
         </Tile>
       </section>
 
-      <section className="mx-auto grid max-w-7xl gap-x-16 gap-y-12 px-5 pt-20 sm:px-8 sm:pt-28 md:grid-cols-2">
+      <section className="mx-auto grid max-w-7xl gap-x-16 gap-y-12 px-5 pt-20 sm:px-8 sm:pt-28 md:grid-cols-3">
         <div>
           <h2 className="text-3xl font-extrabold tracking-[-0.03em] sm:text-4xl">
-            Ask the AI assistant
+            Get it in plain words
           </h2>
           <p className="mt-3 max-w-md text-lg leading-relaxed text-muted">
             Claude explains the labels in plain words, with the exact quote
@@ -135,6 +144,21 @@ export default function HomePage() {
             className="mt-4 inline-block text-lg font-semibold text-accent hover:underline"
           >
             Ask a question
+          </Link>
+        </div>
+        <div>
+          <h2 className="text-3xl font-extrabold tracking-[-0.03em] sm:text-4xl">
+            Check it at the source
+          </h2>
+          <p className="mt-3 max-w-md text-lg leading-relaxed text-muted">
+            Labels come from DailyMed, run by the National Library of Medicine.
+            Every label page links to the original.
+          </p>
+          <Link
+            href="/evaluation"
+            className="mt-4 inline-block text-lg font-semibold text-accent hover:underline"
+          >
+            See how well it works
           </Link>
         </div>
         <div>
@@ -221,6 +245,76 @@ function SymptomExample() {
             >
               Read all of it
             </Link>
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// From a real run on 2026-12-22, shortened to one of its six statements.
+const run = {
+  question:
+    "Compare the warnings of Advil and Tylenol, and where can I buy them near 60603?",
+  steps: [
+    "Look up Advil",
+    "Look up Tylenol",
+    "Find stores near 60603",
+    "Compare warnings in 2 labels",
+  ],
+  statement:
+    "Advil also warns that NSAIDs other than aspirin raise the risk of heart attack, heart failure and stroke, more so if used more or longer than directed.",
+};
+
+function AssistantExample() {
+  return (
+    <section
+      aria-labelledby="assistant"
+      className="mx-auto mt-4 max-w-[96rem] sm:px-4"
+    >
+      <div className="grid items-center gap-x-16 gap-y-10 bg-topic-ink px-5 py-14 text-white sm:rounded-[2.5rem] sm:px-12 sm:py-20 lg:grid-cols-2 lg:px-20">
+        <div className="lg:order-last">
+          <h2
+            id="assistant"
+            className="max-w-[17ch] text-4xl leading-[1.02] font-extrabold tracking-[-0.04em] text-balance sm:text-6xl"
+          >
+            Ask for two things at once
+          </h2>
+          <p className="mt-5 max-w-md text-lg leading-relaxed text-white/80 sm:text-xl">
+            The assistant works out which steps your question needs and shows
+            you each one. Every sentence comes with a quote that was found in
+            the label.
+          </p>
+          <Link
+            href="/assistant"
+            className="mt-7 inline-block rounded-full bg-topic-warnings px-7 py-3.5 text-lg font-semibold text-topic-ink transition-transform hover:scale-[1.03] active:scale-[0.98]"
+          >
+            Try the assistant
+          </Link>
+        </div>
+        <div>
+          <p className="text-2xl leading-snug font-bold tracking-[-0.02em] sm:text-3xl">
+            “{run.question}”
+          </p>
+          <ol
+            aria-label="Steps it chose"
+            className="mt-8 ml-1.5 space-y-4 border-l-2 border-white/25 pl-7 text-lg sm:text-xl"
+          >
+            {run.steps.map((step) => (
+              <li key={step} className="relative">
+                <span
+                  aria-hidden
+                  className="absolute top-2 -left-[2.2rem] size-3.5 rounded-full bg-topic-warnings"
+                />
+                {step}
+              </li>
+            ))}
+          </ol>
+          <p className="mt-8 rounded-3xl bg-page p-6 text-lg leading-relaxed text-ink sm:p-7">
+            {run.statement}
+            <span className="mt-3 block text-base text-muted">
+              One sentence of its answer, which also listed six stores.
+            </span>
           </p>
         </div>
       </div>

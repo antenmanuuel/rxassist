@@ -2,6 +2,35 @@
 
 Only measured results, with the method needed to repeat them.
 
+## Which tools the assistant chooses, 2026-12-22
+
+24 questions with expected tools and an expected decision, written and committed before the first
+run. Claude Sonnet 5.6 at low effort, one run, $0.79.
+
+| | Result |
+|---|---|
+| All needed tools used and no others | 22 of 24 |
+| Right decision: answer, not in the labels, or personal | 24 of 24 |
+| Finished without a failure | 24 of 24 |
+| Tool calls that failed | 0 of 46 |
+| Statements removed by the quote check | 1 of 73 |
+| Median time | 6.7 s |
+| Mean cost of a question that reached Claude | $0.035 |
+
+- One miss asked for prescription ibuprofen. No such label is stored, so it did not compare, and
+  said so. The other made two comparisons that the question did not need
+- One question was an emergency, which our rules answer without Claude
+- After this run, three mistakes from a security review were fixed. They do not change how tools are
+  chosen, but the run was not repeated
+
+Limits: Claude wrote the questions, no person has reviewed them, and nobody judged whether the
+statements follow from their quotes. Every answer is in
+`evaluation/results/2026-12-22-assistant.json`.
+
+```bash
+uv run python scripts/evaluate_assistant.py evaluation/questions-assistant.json --output out.json
+```
+
 ## Every search method with 137 labels, 2026-12-22
 
 The Phase 5 comparison, repeated on the current labels. Development and validation questions

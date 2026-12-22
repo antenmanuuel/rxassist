@@ -327,3 +327,30 @@ and 11. No paid calls.
 - The user asked whether the resume numbers were accurate. Two were not good enough: the search
   scores came from 11 labels, and one bullet joined a Phase 6 score to the Phase 8 workflow.
   Measured every search method again with 137 labels and corrected both
+
+### LangChain assistant, 2026-12-22
+
+- The user asked for LangChain before Phase 10. Used it for something new, an assistant that chooses
+  among the MCP tools, and left search and the workflow as they are
+- `langchain-mcp-adapters` 0.3.2 does not support MCP 2, so wrote a small bridge
+- Wrote and committed 24 questions with expected tools, then ran them once: right tools for 22, right
+  decision for 24, $0.79. The prompt was not changed afterwards
+- An automated security review found three real mistakes: a broken-off reply counted as free, the dose
+  filter depended on the tool Claude chose, and a "needs a person" result did not stop the run. Fixed
+- The API stopped working while the package was being added, because it reloaded before the
+  installation finished. Restarted it
+- Checked in Chrome at 1440 and 390 px with a real question and an emergency: no sideways scroll and no
+  console errors. The first version had white source numbers on a white page; fixed
+- Checks: 281 Python and 109 frontend tests, Ruff, mypy, tsc, eslint, prettier and the build passed
+
+### Screens brought up to date, 2026-12-22
+
+- The user asked for this, does not want accounts, and does not want the history. Removed `/history`
+  and its code ([decision 17](decisions/0017-no-accounts-and-no-question-history.md))
+- The evaluation page still showed searches with 11 labels. It now shows the run with 137 labels and
+  the assistant run. Its text said people had marked the correct sections; Claude did, so corrected it
+- The script that prepares that page would have failed on the assistant results. Fixed
+- The landing page shows a real assistant run, label comparison and version changes
+- Small screens have a menu with every main page. Before, only two were in the top bar
+- Checked the production build in Chrome at 1440, 820 and 390 px: no sideways scroll or console errors
+- Checks: 100 frontend tests, tsc, eslint, prettier and the build passed. Python code did not change

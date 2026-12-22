@@ -3,7 +3,9 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from rxassist_agent.assistant import Assistant, create_model
 from rxassist_api.answers import router as answers_router
+from rxassist_api.assistant import router as assistant_router
 from rxassist_api.health import router as health_router
 from rxassist_api.labels import router as labels_router
 from rxassist_api.search import router as search_router
@@ -31,6 +33,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.answerer = Workflow(services.engine, services.searcher, claude)
         try:
             async with open_tools(settings, services.searcher) as app.state.tools:
+                app.state.assistant = Assistant(
+                    services.engine, app.state.tools, settings, create_model(settings)
+                )
                 yield
         finally:
             if claude_client:
@@ -55,6 +60,7 @@ def create_app() -> FastAPI:
     app.include_router(labels_router)
     app.include_router(search_router)
     app.include_router(answers_router)
+    app.include_router(assistant_router)
     app.include_router(suggestions_router)
     app.include_router(stores_router)
     app.include_router(tools_router)

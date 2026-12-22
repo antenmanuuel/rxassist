@@ -16,7 +16,7 @@ A phase is finished when it works, is tested and documented, and can be explaine
 | 4 | 9. Frontend product | Complete the assistant, explorer, viewer and comparison screens; refine the symptom, store and connect pages | Built, review open |
 | 4 | 10. Distributed systems | Kafka ingestion of labels and store lists, compared with the synchronous baseline | Not started |
 | 5 (Jan 18-22) | 11. Performance | Caching and tuning with before and after results, including symptom and store lookups | Not started |
-| 5 | 12. Authentication and privacy | Sign-in, authorization, per-user limits and privacy controls for questions, symptoms and locations | Not started |
+| 5 | 12. Security and privacy | Limits for each visitor and tests that questions, symptoms and locations are never stored. No accounts ([decision 17](docs/decisions/0017-no-accounts-and-no-question-history.md)) | Not started |
 | 5 | 13. AI evaluation | 150 or more reviewed questions with reports, including drugstore, symptom and safety questions | Not started |
 | 6 (Jan 25-29) | 14. Observability | Tracing, dashboards, load and resilience tests, including the MCP server | Not started |
 | 6 | 15. Infrastructure | CI, Kubernetes trial, Terraform, cost estimates, HTTPS and data refresh jobs | Not started |
@@ -38,6 +38,14 @@ Added on 2026-12-21 at the user's request, between Phases 7 and 8:
 - MCP tools for symptoms and stores, readable tool results, and examples on `/connect`
 - Sonnet 5.6 as the default answer model
 
+Added on 2026-12-22 at the user's request, after Phase 9:
+
+- An assistant at `/assistant` that chooses its own tools, with LangChain
+  ([decision 16](docs/decisions/0016-let-claude-choose-tools-with-langchain.md))
+- New order: Redis caching from Phase 11 comes before Phase 10
+- No accounts, and no question history
+  ([decision 17](docs/decisions/0017-no-accounts-and-no-question-history.md))
+
 ## What this changes in the remaining phases
 
 | Phase | Change |
@@ -46,7 +54,7 @@ Added on 2026-12-21 at the user's request, between Phases 7 and 8:
 | 9. Frontend product | The symptom, store and connect pages exist. Refine them and add the missing screens |
 | 10. Distributed systems | Refreshing the store list can become a job, like label ingestion |
 | 11. Performance | Measure and cache symptom results and store lookups. Answers about symptoms are the slowest and most expensive (about 16 seconds and 4 cents with Sonnet) |
-| 12. Authentication and privacy | Symptoms, locations and ZIP codes are sensitive. Per-user limits for answers. Test that none of them are logged or stored |
+| 12. Security and privacy | Symptoms, locations and ZIP codes are sensitive. Limits for each visitor on answers. Test that none of them are logged or stored |
 | 13. AI evaluation | Add drugstore and symptom questions and safety cases, such as chest pain, children and pregnancy. Ask a clinician to review the emergency and symptom rules if possible |
 | 14. Observability | Load-test the symptom and store endpoints and the MCP server, on our own services only |
 | 15. Infrastructure | Browsers share a location only over HTTPS. Plan regular refreshes of labels and stores |

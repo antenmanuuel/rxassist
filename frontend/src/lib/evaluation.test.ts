@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 
 import {
   current,
+  currentSearch,
   dollars,
   evaluation,
   judgedRun,
@@ -33,6 +34,12 @@ test("the current settings and the judged runs can be found", () => {
   expect(runTitle(current("comparison")!)).toBe(
     "Sonnet 5.6, workflow, Comparison",
   );
+});
+
+test("shows the search with every label loaded and the assistant run", () => {
+  expect(currentSearch("validation")?.source).toContain("137-labels");
+  const { summary, misses } = evaluation.assistantRun;
+  expect(misses).toHaveLength(summary.questions - summary.right_tools);
 });
 
 test("numbers are written the way people read them", () => {

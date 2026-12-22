@@ -66,6 +66,9 @@ Exact versions are locked in `uv.lock`.
 | pytest | 9.2.0 | Tests | https://docs.pytest.org/ | https://github.com/pytest-dev/pytest |
 | MCP Python SDK | 2.4.0 | MCP server and test client | https://py.sdk.modelcontextprotocol.io/ | https://github.com/modelcontextprotocol/python-sdk |
 | Anthropic SDK | 2.23.0 | Claude API client | https://platform.claude.com/docs/ | https://github.com/anthropics/anthropic-sdk-python |
+| LangGraph | 1.3.5 | The fixed steps of a written answer | https://docs.langchain.com/oss/python/langgraph/overview | https://github.com/langchain-ai/langgraph |
+| LangChain | 1.7.1 | The assistant that chooses its own tools | https://docs.langchain.com/oss/python/langchain/overview | https://github.com/langchain-ai/langchain |
+| langchain-anthropic | 1.9.3 | Claude for LangChain | https://pypi.org/project/langchain-anthropic/ | https://github.com/langchain-ai/langchain |
 | httpx2 | 2.18.1 | Used by the Anthropic SDK and the FastAPI test client | https://pypi.org/project/httpx2/ | |
 | Ruff | 0.17.8 | Linting and formatting | https://docs.astral.sh/ruff/ | https://github.com/astral-sh/ruff |
 | mypy | 2.5.0 | Static type checking | https://mypy.readthedocs.io/ | https://github.com/python/mypy |
@@ -77,6 +80,8 @@ Notes, checked on 2026-12-21:
   support was not checked.
 - Starlette, which FastAPI is built on, now lists `httpx2` as the dependency for
   its test client. Older examples use `httpx`.
+- Checked on 2026-12-22: LangChain and LangGraph are MIT licensed and need no account. We do not use
+  LangSmith, their online tracing service. `langchain-mcp-adapters` 0.3.2 does not support MCP 2.
 - `/health` shows the environment name. Review that before any public deployment.
 
 ## Database

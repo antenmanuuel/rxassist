@@ -11,6 +11,7 @@ import {
 import {
   type AnswerRun,
   current,
+  currentSearch,
   dollars,
   evaluation,
   type Failure,
@@ -44,9 +45,10 @@ export default function EvaluationPage(props: Props) {
         How well it works
       </h1>
       <p className="mt-5 max-w-2xl text-xl text-muted">
-        Every number here was measured on questions written for this project,
-        with the correct label sections marked by hand. It shows how the search
-        and the answers behave, not that anything is clinically validated.
+        Every number here was measured on questions that Claude wrote for this
+        project, along with the correct label sections. No person has reviewed
+        them yet. It shows how the app behaves, not that anything is clinically
+        validated.
       </p>
 
       <Suspense fallback={<p className="mt-12 text-lg text-muted">Loading…</p>}>
@@ -80,6 +82,7 @@ async function Results({ searchParams }: Props) {
       <Search params={params} href={href} />
       <Models params={params} href={href} />
       <Workflow />
+      <Assistant />
       <Failures params={params} href={href} runs={runsWithFailures} />
 
       <section className="mt-20 max-w-3xl text-muted">
@@ -90,8 +93,14 @@ async function Results({ searchParams }: Props) {
             results are flattering. Validation questions were not used for that.
           </li>
           <li>
-            The sets are small: 30 development, 30 validation, 10 safety and 6
-            comparison questions. One question moves a share by 3 to 17 points.
+            The sets are small: 30 development, 30 validation, 10 safety, 6
+            comparison and 24 assistant questions. One question moves a share by
+            3 to 17 points.
+          </li>
+          <li>
+            The correct sections were chosen when 11 labels were loaded. A
+            correct section in one of the 126 newer labels counts as wrong,
+            which lowers every search result.
           </li>
           <li>
             The judge is another Claude model. Its verdicts were not checked by
@@ -108,9 +117,9 @@ async function Results({ searchParams }: Props) {
 }
 
 function Headline() {
-  const search = evaluation.searchRuns
-    .find((run) => run.split === "validation")
-    ?.methods.find((m) => m.method === "reranked" && m.match_medication);
+  const search = currentSearch("validation")?.methods.find(
+    (m) => m.method === "reranked" && m.match_medication,
+  );
   const judged = judgedRun("validation", CURRENT_MODEL);
   const safety = current("safety");
   const answers = current("validation");
@@ -185,7 +194,7 @@ function Search({
   params: Params;
   href: (changes: Partial<Params>) => string;
 }) {
-  const run = evaluation.searchRuns.find((item) => item.split === params.split);
+  const run = currentSearch(params.split);
   if (!run) return null;
   const named = params.match === "named";
   const methods = run.methods.filter((m) => m.match_medication === named);
@@ -196,7 +205,7 @@ function Search({
       <SectionHeading
         id="search"
         title="Finding the right passages"
-        text={`Five ways to search, on the ${run.split === "dev" ? "development" : "validation"} questions the labels answer. A result counts when it is a section marked correct by hand.`}
+        text={`Five ways to search, on the ${run.split === "dev" ? "development" : "validation"} questions the labels answer, with all 137 labels loaded. A result counts when it is one of the sections marked correct beforehand.`}
       />
       <div className="mt-6 flex flex-wrap gap-3">
         <Choices label="Question set for search and models">
@@ -431,12 +440,67 @@ function Workflow() {
       </Table>
       <p className="mt-4 max-w-3xl text-sm text-muted">
         Cited sections expected is the share of cited sections that were marked
-        correct by hand. Correctly declined covers the questions the labels do
-        not answer. No judge was run here.
+        correct beforehand. Correctly declined covers the questions the labels
+        do not answer. No judge was run here.
       </p>
     </section>
   );
 }
+
+function Assistant() {
+  const { summary, misses, model } = evaluation.assistantRun;
+  const of = (count: number) => `${count} of ${summary.questions}`;
+  const figures = [
+    [of(summary.right_tools), "used the right tools and no others"],
+    [
+      of(summary.right_decision),
+      "were rightly answered, or rightly sent to a professional",
+    ],
+    [`${summary.median_seconds} s`, "for an answer, at the median"],
+    [dollars(summary.mean_cost_usd), "average cost of an answer"],
+  ];
+  return (
+    <section aria-labelledby="assistant" className="mt-20">
+      <SectionHeading
+        id="assistant"
+        title="Choosing its own steps"
+        text={`${summary.questions} questions for the assistant, written with the tools each one needs before the first run. ${model} chose from eight tools. One run.`}
+      />
+      <dl className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+        {figures.map(([value, text]) => (
+          <div key={text} className="border-t-2 border-accent pt-4">
+            <dt className="sr-only">{text}</dt>
+            <dd className="text-3xl font-extrabold tracking-[-0.03em] tabular-nums">
+              {value}
+            </dd>
+            <dd className="mt-1 text-muted">{text}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="mt-8 max-w-3xl">
+        <h3 className="text-xl font-bold">Where it chose differently</h3>
+        <ul className="mt-3 divide-y divide-line border-y border-line">
+          {misses.map(({ id, question, missing, wrong }) => (
+            <li key={id} className="py-3">
+              <p className="font-semibold">{question}</p>
+              <p className="mt-1 text-muted">
+                {missing.length > 0 &&
+                  `Did not use ${missing.map(toolName).join(", ")}. `}
+                {wrong.length > 0 &&
+                  `Also used ${wrong.map(toolName).join(", ")}, which it did not need.`}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p className="mt-4 max-w-3xl text-sm text-muted">
+        Nobody has judged yet whether its statements follow from their quotes.
+      </p>
+    </section>
+  );
+}
+
+const toolName = (name: string) => name.replaceAll("_", " ");
 
 const ORDER: FailureKind[] = [
   "answered",
