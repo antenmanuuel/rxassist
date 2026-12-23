@@ -19,7 +19,7 @@ NOT_OFFERED = {
     "get_source_metadata",  # Every result already names its source
 }
 
-# The most text of one result that Claude reads. Longer results say that they were cut.
+# The most text of one result that the model reads. Longer results say that they were cut.
 MAX_CHARACTERS = 12_000
 
 
@@ -38,7 +38,7 @@ def _bridge(server: MCPServer[Any], tool: Tool) -> BaseTool:
         text = "".join(item.text for item in result.content if isinstance(item, TextContent))
         if len(text) > MAX_CHARACTERS:
             text = text[:MAX_CHARACTERS] + "\n\n[Cut here. Ask for less, or for one section.]"
-        # Claude reads the text. The artifact is for our code and is never sent to Claude.
+        # The model reads the text. The artifact is for our code and is never sent to it.
         return text, {"ok": not result.is_error, "data": result.structured_content}
 
     return StructuredTool(

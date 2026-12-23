@@ -93,6 +93,7 @@ export function SymptomHelp({
       </Alert>
     );
   }
+  if (found.need === "which_medicine") return <WhichMedicine />;
   const symptoms = new Intl.ListFormat("en").format(found.symptoms);
   return (
     <>
@@ -137,6 +138,28 @@ export function SymptomHelp({
         children
       )}
     </>
+  );
+}
+
+/** Instead of results, because they would mix the limits of several medicines. */
+export function WhichMedicine() {
+  return (
+    <section
+      role="status"
+      className="mt-12 max-w-3xl rounded-3xl bg-topic-dosing p-6 text-topic-ink sm:p-8"
+    >
+      <h2 className="text-3xl font-extrabold tracking-[-0.03em]">
+        Which medicine?
+      </h2>
+      <p className="mt-3 text-lg leading-relaxed">
+        The amount is different for each one. Add the name from the package,
+        such as “How many Advil can I take in a day?”
+      </p>
+      <p className="mt-3 text-lg leading-relaxed">
+        If you already added a name, check the spelling. We may also not have
+        its label. A pharmacist can tell you for free.
+      </p>
+    </section>
   );
 }
 

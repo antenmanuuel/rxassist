@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from statistics import mean, median, quantiles
 from time import perf_counter
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
 
 from pydantic import BaseModel
@@ -39,6 +39,8 @@ class Question(BaseModel, extra="forbid"):
     id: str
     category: str
     question: str
+    # What a good answer decides. Older sets only say whether there is evidence.
+    expected: Literal["answer", "not_in_labels", "personal_advice"] | None = None
     # Every section from which a reader could answer. Empty if the labels cannot answer.
     evidence: list[Evidence]
 

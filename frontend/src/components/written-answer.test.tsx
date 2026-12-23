@@ -1,10 +1,14 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import type { Answer, AnswerStreamEvent } from "@/lib/answers";
 
+import type { Writer } from "@/lib/writer";
+
 import { WrittenAnswer } from "./written-answer";
+
+const claude = Promise.resolve({ assistant: "Claude", company: "Anthropic" });
 
 const answer: Answer = {
   type: "answer",
@@ -60,7 +64,7 @@ function stream(...events: AnswerStreamEvent[]) {
 
 async function write(...events: AnswerStreamEvent[]) {
   fetchMock.mockImplementation(async () => stream(...events));
-  render(<WrittenAnswer question="rash?" matchMedication />);
+  render(<WrittenAnswer question="rash?" matchMedication writer={claude} />);
   await userEvent.click(
     screen.getByRole("button", { name: "Write an answer" }),
   );
@@ -73,7 +77,7 @@ afterEach(() => {
 });
 
 test("nothing is written, or paid for, until the reader asks", () => {
-  render(<WrittenAnswer question="rash?" matchMedication />);
+  render(<WrittenAnswer question="rash?" matchMedication writer={claude} />);
   expect(fetchMock).not.toHaveBeenCalled();
 });
 
@@ -107,13 +111,19 @@ test("personal questions go to a professional", async () => {
 
 test("says when a visitor reached the limit", async () => {
   fetchMock.mockResolvedValue(new Response("", { status: 429 }));
-  render(<WrittenAnswer question="Is there a rash?" matchMedication />);
+  render(
+    <WrittenAnswer
+      question="Is there a rash?"
+      matchMedication
+      writer={claude}
+    />,
+  );
   await userEvent.click(screen.getByRole("button"));
   expect(await screen.findByText(/several questions in a short/)).toBeVisible();
 });
 
 test("a failure can be repeated, but not when the budget is used up", async () => {
-  await write({ type: "failed", reason: "claude_unavailable" });
+  await write({ type: "failed", reason: "model_unavailable" });
   await userEvent.click(
     await screen.findByRole("button", { name: "Try again" }),
   );
@@ -140,7 +150,7 @@ test("stopping cancels the request", async () => {
     signal = request.signal ?? undefined;
     return new Promise(() => {});
   });
-  render(<WrittenAnswer question="rash?" matchMedication />);
+  render(<WrittenAnswer question="rash?" matchMedication writer={claude} />);
   await userEvent.click(
     screen.getByRole("button", { name: "Write an answer" }),
   );
@@ -165,4 +175,19 @@ test("a statement about one product shows which one, and that more warnings exis
   ).toBeVisible();
   expect(screen.getByText(/such as Excedrin/)).toBeVisible();
   expect(screen.getByText(/not all the warnings/)).toBeVisible();
+});
+
+test("names the AI that writes", async () => {
+  const gemini = Promise.resolve({ assistant: "Gemini", company: "Google" });
+  await act(async () => {
+    render(<WrittenAnswer question="rash?" matchMedication writer={gemini} />);
+  });
+  expect(screen.getByText("Have Gemini explain it")).toBeInTheDocument();
+});
+
+test("does not wait for the name of the AI", () => {
+  const pending = new Promise<Writer | null>(() => {});
+  render(<WrittenAnswer question="rash?" matchMedication writer={pending} />);
+  expect(screen.getByText("Have an AI explain it")).toBeInTheDocument();
+  expect(screen.getByRole("button")).toBeEnabled();
 });

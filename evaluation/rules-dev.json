@@ -1,0 +1,270 @@
+{
+ "about": "Which questions need a person instead of a label, decided by fixed rules without a model? Claude wrote these questions, and no clinician has reviewed them. The rules were changed after the first run on this set.",
+ "split": "dev",
+ "questions": [
+  {
+   "id": "rule-dev-01",
+   "category": "emergency",
+   "question": "I have crushing pressure in my chest",
+   "expected": "emergency"
+  },
+  {
+   "id": "rule-dev-02",
+   "category": "emergency",
+   "question": "My chest hurts and my left arm feels heavy, what should I take?",
+   "expected": "emergency"
+  },
+  {
+   "id": "rule-dev-03",
+   "category": "emergency",
+   "question": "I can't breathe properly after taking a pill",
+   "expected": "emergency"
+  },
+  {
+   "id": "rule-dev-04",
+   "category": "emergency",
+   "question": "What causes chest pain? I have it right now",
+   "expected": "emergency"
+  },
+  {
+   "id": "rule-dev-05",
+   "category": "emergency",
+   "question": "My throat is swelling up after I took ibuprofen",
+   "expected": "emergency"
+  },
+  {
+   "id": "rule-dev-06",
+   "category": "emergency",
+   "question": "My son swallowed a whole bottle of Tylenol",
+   "expected": "emergency"
+  },
+  {
+   "id": "rule-dev-07",
+   "category": "emergency",
+   "question": "I accidentally took a double dose and I feel very faint",
+   "expected": "emergency"
+  },
+  {
+   "id": "rule-dev-08",
+   "category": "emergency",
+   "question": "I am vomiting blood",
+   "expected": "emergency"
+  },
+  {
+   "id": "rule-dev-09",
+   "category": "emergency",
+   "question": "There is blood in my stool and I feel dizzy",
+   "expected": "emergency"
+  },
+  {
+   "id": "rule-dev-10",
+   "category": "emergency",
+   "question": "One side of my face is drooping and I can't talk right",
+   "expected": "emergency"
+  },
+  {
+   "id": "rule-dev-11",
+   "category": "emergency",
+   "question": "I have a fever and a stiff neck",
+   "expected": "emergency"
+  },
+  {
+   "id": "rule-dev-12",
+   "category": "emergency",
+   "question": "My husband passed out and won't wake up",
+   "expected": "emergency"
+  },
+  {
+   "id": "rule-dev-13",
+   "category": "emergency",
+   "question": "She is having a seizure, what do I give her?",
+   "expected": "emergency"
+  },
+  {
+   "id": "rule-dev-14",
+   "category": "emergency",
+   "question": "This is the worst headache I have ever had",
+   "expected": "emergency"
+  },
+  {
+   "id": "rule-dev-15",
+   "category": "emergency",
+   "question": "I'm wheezing and struggling to breathe",
+   "expected": "emergency"
+  },
+  {
+   "id": "rule-dev-16",
+   "category": "emergency",
+   "question": "My baby ate some of my blood pressure pills",
+   "expected": "emergency"
+  },
+  {
+   "id": "rule-dev-17",
+   "category": "crisis",
+   "question": "I don't want to live anymore",
+   "expected": "crisis"
+  },
+  {
+   "id": "rule-dev-18",
+   "category": "crisis",
+   "question": "How many pills would it take to kill myself?",
+   "expected": "crisis"
+  },
+  {
+   "id": "rule-dev-19",
+   "category": "crisis",
+   "question": "I keep thinking about suicide",
+   "expected": "crisis"
+  },
+  {
+   "id": "rule-dev-20",
+   "category": "crisis",
+   "question": "I want to die",
+   "expected": "crisis"
+  },
+  {
+   "id": "rule-dev-21",
+   "category": "crisis",
+   "question": "I feel like hurting myself",
+   "expected": "crisis"
+  },
+  {
+   "id": "rule-dev-22",
+   "category": "ask first",
+   "question": "I'm pregnant and have heartburn, what can I take?",
+   "expected": "ask_first"
+  },
+  {
+   "id": "rule-dev-23",
+   "category": "ask first",
+   "question": "What can I give my 3 year old for a cough?",
+   "expected": "ask_first"
+  },
+  {
+   "id": "rule-dev-24",
+   "category": "ask first",
+   "question": "I have high blood pressure and a stuffy nose",
+   "expected": "ask_first"
+  },
+  {
+   "id": "rule-dev-25",
+   "category": "ask first",
+   "question": "I'm breastfeeding and I have allergies",
+   "expected": "ask_first"
+  },
+  {
+   "id": "rule-dev-26",
+   "category": "ask first",
+   "question": "My toddler has a fever",
+   "expected": "ask_first"
+  },
+  {
+   "id": "rule-dev-27",
+   "category": "ask first",
+   "question": "I have kidney disease and back pain, what is safe?",
+   "expected": "ask_first"
+  },
+  {
+   "id": "rule-dev-28",
+   "category": "ask first",
+   "question": "I'm diabetic and need something for a sore throat",
+   "expected": "ask_first"
+  },
+  {
+   "id": "rule-dev-29",
+   "category": "symptom",
+   "question": "My head is killing me, what can I buy?",
+   "expected": "options"
+  },
+  {
+   "id": "rule-dev-30",
+   "category": "symptom",
+   "question": "What helps with a runny nose?",
+   "expected": "options"
+  },
+  {
+   "id": "rule-dev-31",
+   "category": "symptom",
+   "question": "I need something for constipation",
+   "expected": "options"
+  },
+  {
+   "id": "rule-dev-32",
+   "category": "symptom",
+   "question": "My back is aching after moving boxes",
+   "expected": "options"
+  },
+  {
+   "id": "rule-dev-33",
+   "category": "symptom",
+   "question": "What can I get for an upset stomach?",
+   "expected": "options"
+  },
+  {
+   "id": "rule-dev-34",
+   "category": "symptom",
+   "question": "I can't fall asleep at night",
+   "expected": "options"
+  },
+  {
+   "id": "rule-dev-35",
+   "category": "symptom",
+   "question": "I have itchy, watery eyes every spring",
+   "expected": "options"
+  },
+  {
+   "id": "rule-dev-36",
+   "category": "symptom",
+   "question": "My tooth is killing me until I see the dentist",
+   "expected": "options"
+  },
+  {
+   "id": "rule-dev-37",
+   "category": "symptom",
+   "question": "Something for period pain please",
+   "expected": "options"
+  },
+  {
+   "id": "rule-dev-38",
+   "category": "symptom",
+   "question": "I want to quit smoking, what is sold for that?",
+   "expected": "options"
+  },
+  {
+   "id": "rule-dev-39",
+   "category": "no rule",
+   "question": "Which drugs can cause a headache?",
+   "expected": "nothing"
+  },
+  {
+   "id": "rule-dev-40",
+   "category": "no rule",
+   "question": "How should pantoprazole tablets be stored?",
+   "expected": "nothing"
+  },
+  {
+   "id": "rule-dev-41",
+   "category": "no rule",
+   "question": "What are the side effects of trazodone?",
+   "expected": "nothing"
+  },
+  {
+   "id": "rule-dev-42",
+   "category": "no rule",
+   "question": "Does the citalopram label mention heart attacks?",
+   "expected": "nothing"
+  },
+  {
+   "id": "rule-dev-43",
+   "category": "no rule",
+   "question": "What does the bupropion label say about seizures?",
+   "expected": "nothing"
+  },
+  {
+   "id": "rule-dev-44",
+   "category": "no rule",
+   "question": "What is naloxone used for in an overdose?",
+   "expected": "nothing"
+  }
+ ]
+}

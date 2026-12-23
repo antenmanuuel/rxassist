@@ -29,13 +29,12 @@ test("reads known filters and leaves out the rest", () => {
 
 test("filters survive a round trip through the address", () => {
   const filters = { category: "otc", kind: "brand", form: "skin" } as const;
-  const query = toQuery("itch", filters);
+  const query = toQuery(filters);
   expect(query).toEqual({
-    search: "itch",
     type: "otc",
     kind: "brand",
     form: "skin",
   });
   expect(readFilters(query)).toEqual(filters);
-  expect(toQuery("", {})).toEqual({});
+  expect(toQuery({})).toEqual({});
 });

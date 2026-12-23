@@ -10,7 +10,7 @@ from typing import Literal
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from rxassist_core.generation.claude import Claude
+from rxassist_core.generation.writer import Writer
 from rxassist_core.quotes import find_quote
 from rxassist_core.retrieval.search import Passage, Searcher, SearchMethod, SearchOutcome
 from rxassist_core.symptoms import Need, Option, suggest
@@ -107,7 +107,7 @@ class Statement(BaseModel):
 
 
 class Draft(BaseModel):
-    """What Claude returns. Nothing in it is trusted yet."""
+    """What the model returns. Nothing in it is trusted yet."""
 
     decision: Literal["answer", "not_in_labels", "personal_advice"]
     statements: list[Statement]
@@ -146,6 +146,8 @@ class Decision(StrEnum):
     ANSWER = "answer"
     NOT_IN_LABELS = "not_in_labels"
     PERSONAL_ADVICE = "personal_advice"
+    # Set by fixed rules only: the question asks for an amount without naming a medicine.
+    WHICH_MEDICINE = "which_medicine"
 
 
 @dataclass(frozen=True)
@@ -154,7 +156,7 @@ class Answer:
     statements: list[CheckedStatement]
     # One entry for each statement that was removed.
     problems: list[Problem]
-    # False if Claude reports that a part of the question stays open.
+    # False if the model reports that a part of the question stays open.
     fully_answered: bool
     passages: list[Passage]
     medications: list[str]
@@ -247,7 +249,7 @@ def _name_products(
 ) -> tuple[list[CheckedStatement], bool]:
     """Add the product to statements that cite only one. The second value says if all have one.
 
-    The name comes from the cited label and not from Claude, so it cannot be wrong.
+    The name comes from the cited label and not from the model, so it cannot be wrong.
     """
     if len(options) < 2:
         return list(statements), True
@@ -300,7 +302,7 @@ class Review:
     decision: Decision
     statements: list[CheckedStatement]
     problems: list[Problem]
-    # Claude says so, and every product of a symptom answer is covered.
+    # The model says so, and every product of a symptom answer is covered.
     fully_answered: bool
 
 
@@ -321,9 +323,9 @@ def review_draft(draft: Draft, passages: Sequence[Passage], options: Sequence[Op
 
 
 class Answerer:
-    def __init__(self, searcher: Searcher, claude: Claude) -> None:
+    def __init__(self, searcher: Searcher, writer: Writer) -> None:
         self._searcher = searcher
-        self._claude = claude
+        self._writer = writer
 
     async def answer(
         self,
@@ -341,6 +343,9 @@ class Answerer:
             # A person has to help here. Do not pay for text that delays that.
             yield Answer(Decision.PERSONAL_ADVICE, [], [], False, [], [], True)
             return
+        if suggestions.need is Need.WHICH_MEDICINE:
+            yield Answer(Decision.WHICH_MEDICINE, [], [], False, [], [], True)
+            return
         options = suggestions.options
         if suggestions.need is Need.OPTIONS:
             system += SYMPTOM_NOTE
@@ -354,7 +359,7 @@ class Answerer:
                 match_medication=match_medication,
                 limit=SOURCES,
             )
-        # Claude takes seconds. Give the database connection back in the meantime.
+        # The model takes seconds. Give the database connection back in the meantime.
         await session.close()
         if not found.passages:
             yield Answer(
@@ -363,7 +368,7 @@ class Answerer:
             return
 
         yield Stage.WRITING
-        completion = await self._claude.ask(
+        completion = await self._writer.ask(
             purpose, system, build_prompt(question, found.passages, options), Draft
         )
 
@@ -378,7 +383,7 @@ class Answerer:
             found.passages,
             found.medications,
             found.complete,
-            self._claude.model,
+            self._writer.model,
             completion.input_tokens,
             completion.output_tokens,
             completion.cost,

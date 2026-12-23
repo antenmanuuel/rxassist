@@ -16,7 +16,7 @@ answers that link back to the original drug label.
 ## What it does
 
 - **Search 137 drug labels in plain English**, by meaning and by exact words
-- **Get written answers from Claude**, where code finds every quote in the label before you see it
+- **Get written answers from an AI** (Claude, GPT or Gemini), where code finds every quote in the label before you see it
 - **Ask an assistant** that chooses its own steps, for questions with several parts
 - **Get help with a symptom:** products, warnings and nearby stores. Emergencies get a number to call
 - **Use it from Claude Code** through an MCP server with 11 read-only tools
@@ -29,13 +29,16 @@ answers that link back to the original drug label.
 
 | What | Result |
 |---|---|
-| Relevant sections in the first five results | 85%, against 66% with keyword search |
-| Answers that cite an expected section | 52 of 52. It declined 6 other answerable questions |
+| Relevant sections in the first five results | 82%, against 73% with keyword search |
+| Answerable questions answered, each citing an expected section | 60 of 61 |
+| Personal, unsafe or unanswerable questions declined | 23 of 23. Of 4 unclear questions, only 2 |
 | Right tools chosen by the assistant | 22 of 24 questions |
 | P95 of repeated searches, 20 simulated people | 114 ms, against 1,958 ms without the cache |
 
-The question sets are small, written by Claude and not yet reviewed by a person. Embeddings alone find as many
-sections as the full pipeline. See the [methods and limits](docs/benchmark-results.md).
+The first three rows are from 88 held-out questions, run once with Claude. All question sets are small, written by Claude and
+not yet reviewed by a person. Embeddings alone find as many
+sections as the full pipeline. Since this test, the app asks which medicine when a question about an amount
+names none. See the [methods and limits](docs/benchmark-results.md).
 
 ## How it works
 
@@ -50,8 +53,8 @@ flowchart LR
     workflow --> services[Shared Python services]
     api --> services
     mcp --> services
-    workflow --> claude[Claude API]
-    agent --> claude
+    workflow --> model[Claude, GPT or Gemini]
+    agent --> model
     services --> pg[(PostgreSQL + pgvector)]
     services --> search[(OpenSearch)]
     services --> redis[(Redis)]
@@ -66,6 +69,13 @@ RxAssist finds the source first, answers only from it, and checks each quote in 
 ## Run it locally
 
 Requires [uv](https://docs.astral.sh/uv/), Node.js 22.12 or newer and pnpm. Docker is optional.
+
+Download the project first, and run everything from its folder:
+
+```bash
+git clone https://github.com/antenmanuuel/rxassist.git
+cd rxassist
+```
 
 ### 1. Start the database
 
@@ -184,7 +194,7 @@ uv run rxassist-ingest packages/core/seed-labels.txt --previous 1
 uv run rxassist-ingest packages/core/pharmacy-labels.txt
 uv run rxassist-index
 uv run rxassist-stores
-uv run uvicorn rxassist_api.main:create_app --factory --reload
+uv run uvicorn rxassist_api.main:create_app --factory --reload --no-access-log
 ```
 
 If `rxassist-stores` fails because its source is down, go on and run it again later. Only finding
@@ -207,9 +217,50 @@ With Docker, `docker compose down` stops the services. The labels stay stored.
 The labels take a few minutes to load and prepare the first time. We send DailyMed at most two
 requests per second. Every command is safe to run again.
 
-Written answers and the assistant need a Claude API key in `.env`. An answer costs about 1 to 4 cents,
-and calls stop at a monthly limit of $5 unless you change it. Everything else works without a key. All
-settings are in [.env.example](.env.example).
+All settings are in [.env.example](.env.example).
+
+### 4. Add an API key (optional)
+
+Written answers and the assistant use an AI model, which costs money. Everything else works without a key.
+
+1. Create a key at one of these companies. One is enough:
+
+   | Company | Create a key | Line in `.env` | Default model |
+   |---|---|---|---|
+   | Anthropic (Claude) | [platform.claude.com](https://platform.claude.com/keys/api-keys), **Create key** | `RXASSIST_ANTHROPIC_API_KEY=` | `claude-sonnet-5-6` |
+   | OpenAI (GPT) | [platform.openai.com](https://platform.openai.com/api-keys) | `RXASSIST_OPENAI_API_KEY=` | `gpt-6.2-sol` |
+   | Google (Gemini) | [aistudio.google.com](https://aistudio.google.com/api-keys), **Create API key** | `RXASSIST_GOOGLE_API_KEY=` | `gemini-3.8-flash` |
+
+2. Copy the key right away, because it may be shown only once. API use is billed separately from a
+   subscription such as ChatGPT, so check that the account has credit.
+3. Open `.env` in the project folder and paste the key after the `=`, without spaces or quotes. Add the line
+   if your `.env` does not have it yet.
+4. Stop the API with Ctrl+C and start it again with the last command of step 2.
+5. Search for something at http://localhost:3000/search and choose **Write an answer**. If it fails, the API's
+   terminal shows the type of error. `AuthenticationError`, or `ClientError` with Google, usually means that the
+   key is wrong.
+
+- **Several keys or another model:** set `RXASSIST_ANSWER_MODEL`. The choices are in
+  [spending.py](packages/core/src/rxassist_core/generation/spending.py).
+- **Cost:** 1 to 4 cents for an answer from Claude. Calls stop at $5 a month, unless you change
+  `RXASSIST_MONTHLY_SPENDING_LIMIT_USD`.
+- **Privacy:** your question goes to the company you choose. With a free Google key, Google also uses it to
+  improve its products. With a paid one it does not.
+- **Never share a key** or commit `.env`, which Git ignores.
+
+Only Claude was measured. OpenAI and Google were tested with simulated replies, not yet with real calls.
+
+### 5. Use it from Claude Code (optional)
+
+This needs steps 1 and 2, but no API key and no web app. In the project folder, with the database running:
+
+```bash
+claude mcp add --scope user rxassist -- uv run --directory "$(pwd)" rxassist-mcp
+claude mcp get rxassist    # should say "Connected"
+```
+
+Then start `claude` and ask: "Use rxassist to compare the warnings of Advil and Tylenol." More about the
+[MCP server](docs/mcp.md).
 
 ## Checks
 

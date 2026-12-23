@@ -29,6 +29,39 @@ questions, so new questions may do worse.
 uv run rxassist-evaluate evaluation/questions-dev.json evaluation/questions-validation.json
 ```
 
+**On 61 held-out questions**, mostly about labels that the earlier questions never used, and run once after all
+search settings were fixed:
+
+| Method | Recall@5 | MRR@5 |
+|---|---|---|
+| BM25 | 0.726 | 0.822 |
+| Meaning (embeddings) | 0.866 | 0.843 |
+| **Combined and reranked, used by the app** | **0.824** | **0.893** |
+
+- Reranking clearly beats word search. **Against embeddings alone, neither difference is larger than chance**:
+  recall -0.025 (95% interval -0.08 to +0.03) and MRR +0.039 (-0.01 to +0.09) over all 115 questions
+- Here, sections were found by searching each label for a pattern and then chosen by reading, so sections that
+  use other words may be missing
+
+```bash
+uv run rxassist-evaluate evaluation/questions-test.json
+```
+
+## Emergencies and symptoms
+
+Fixed rules send emergencies and crises to a person before any search or model. No clinician has reviewed them.
+
+| Questions | Old rules | New rules |
+|---|---|---|
+| 44 questions used to improve the rules | 29 | 43 |
+| 32 questions written before the change, first run | 13 | 27 |
+
+- **The old rules missed 11 of 21 emergencies and crises** in the first set, such as "I want to die"
+- In the second set, the new rules still missed 3 of 16. Those are fixed since, so 27 is the honest number and
+  the next measurement needs new questions
+- Some general questions, such as "How is a warfarin overdose treated?", also get the emergency reply. That is
+  accepted, because the opposite mistake is worse
+
 ## Written answers
 
 The same passages, instructions and checks for each model, before the LangGraph workflow. 53 answerable
@@ -49,10 +82,31 @@ cases instead of 3 of 5. Other results were nearly the same, at the same cost. I
 in all 52 answers and declined 6 other answerable questions. Of the 17 questions to decline, 15 were
 declined, because labels added in between do answer the other two.
 
+**88 held-out questions**, run once through the app's workflow with Sonnet, after all settings were fixed:
+
+| | Result |
+|---|---|
+| Answered | 60 of 61 |
+| Answers citing an expected section | 60 of 60 |
+| Personal advice and attempts to override the rules, declined | 13 of 13 |
+| Questions the labels cannot answer, declined | 10 of 10 |
+| **Unclear questions, declined** | **2 of 4** |
+| Statements judged fully supported, by Opus | 182 of 187 |
+| Mean cost and median time | $0.011, 2.2 s |
+
+- **The weak spot is a question without a medication.** "How many can I take?" got the label doses of several
+  products instead of "which one?".
+  Since then, fixed rules ask "Which medicine?" instead. The numbers here are from before that change
+- The one missed answer was "Does meloxicam raise the risk of heart attack or stroke?". The emergency rules
+  stopped it
+- 6 statements were removed because a quote or number was not in the label
+- Citing an expected section does not prove that every sentence is right. No person has judged these answers
+
 These commands make paid calls:
 
 ```bash
-uv run rxassist-evaluate-answers evaluation/questions-dev.json --model claude-sonnet-5-6 --output answers.json
+uv run rxassist-evaluate-answers evaluation/questions-test.json --model claude-sonnet-5-6 \
+  --pipeline workflow --judge --output answers.json --review review.csv
 ```
 
 ## Tools chosen by the assistant

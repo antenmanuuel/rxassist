@@ -174,6 +174,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/writer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Which AI writes the answers
+         * @description So that a page can say where a question goes before someone asks it.
+         */
+        get: operations["writer_api_v1_writer_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/answers": {
         parameters: {
             query?: never;
@@ -406,7 +426,7 @@ export interface components {
          * Decision
          * @enum {string}
          */
-        Decision: "answer" | "not_in_labels" | "personal_advice";
+        Decision: "answer" | "not_in_labels" | "personal_advice" | "which_medicine";
         /** ErrorResponse */
         ErrorResponse: {
             /** Detail */
@@ -423,7 +443,7 @@ export interface components {
              * Reason
              * @enum {string}
              */
-            reason: "search_unavailable" | "claude_unavailable" | "spending_limit" | "refused" | "unusable";
+            reason: "search_unavailable" | "model_unavailable" | "spending_limit" | "refused" | "unusable";
         };
         /**
          * FormGroup
@@ -575,7 +595,7 @@ export interface components {
          * @description What the question calls for.
          * @enum {string}
          */
-        Need: "nothing" | "options" | "ask_first" | "emergency" | "crisis";
+        Need: "nothing" | "options" | "ask_first" | "which_medicine" | "emergency" | "crisis";
         /** OptionItem */
         OptionItem: {
             /** Ingredients */
@@ -959,6 +979,19 @@ export interface components {
             /** Source Url */
             source_url: string;
         };
+        /** WriterInfo */
+        WriterInfo: {
+            /**
+             * Assistant
+             * @description What people call the model, such as Claude
+             */
+            assistant: string;
+            /**
+             * Company
+             * @description Who receives the question
+             */
+            company: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -1312,6 +1345,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    writer_api_v1_writer_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriterInfo"];
                 };
             };
         };

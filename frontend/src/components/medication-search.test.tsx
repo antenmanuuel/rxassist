@@ -6,9 +6,6 @@ import { MedicationSearch } from "./medication-search";
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
-vi.mock("next/form", () => ({
-  default: (props: React.ComponentProps<"form">) => <form {...props} />,
-}));
 
 const matches = [
   { rxcui: "6809", name: "metformin" },
@@ -96,12 +93,17 @@ test("a complete medication name opens that medication", async () => {
   expect(push).toHaveBeenCalledExactlyOnceWith("/medications/6809");
 });
 
-test("only a medication name can be part of the form's address", () => {
-  const { rerender } = render(<MedicationSearch asks />);
-  expect(screen.getByRole("combobox")).not.toHaveAttribute("name");
+test("filtering keeps the text out of what a server receives", async () => {
+  render(<MedicationSearch />);
+  const input = screen.getByRole("combobox");
+  // Before the page is ready, the browser would send a field that has a name.
+  expect(input).not.toHaveAttribute("name");
 
-  rerender(<MedicationSearch />);
-  expect(screen.getByRole("combobox")).toHaveAttribute("name", "search");
+  await userEvent.type(input, "itchy skin{Enter}");
+
+  expect(window.location.hash).toBe("#itchy%20skin");
+  expect(window.location.search).toBe("");
+  expect(push).not.toHaveBeenCalled();
 });
 
 test("on the comparison page, a medication fills a slot", async () => {

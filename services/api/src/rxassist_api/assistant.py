@@ -12,12 +12,12 @@ from pydantic import BaseModel, ConfigDict, Field
 from rxassist_agent.assistant import Assistant, AssistantAnswer, ToolStarted
 from rxassist_api.answers import AnswerEvent, FailedEvent, present
 from rxassist_api.search import QuestionText
-from rxassist_core.generation.claude import (
-    ClaudeRefusedError,
-    ClaudeUnavailableError,
+from rxassist_core.generation.spending import SpendingLimitError
+from rxassist_core.generation.writer import (
+    ModelRefusedError,
+    ModelUnavailableError,
     UnusableOutputError,
 )
-from rxassist_core.generation.spending import SpendingLimitError
 from rxassist_core.symptoms import Need
 
 router = APIRouter(prefix="/api/v1", tags=["assistant"])
@@ -100,11 +100,11 @@ async def ask(body: AssistantRequest, request: Request) -> AsyncIterable[Assista
                 yield ToolStartedEvent(id=event.id, name=event.name, arguments=event.arguments)
             else:
                 yield ToolFinishedEvent(id=event.id, ok=event.ok)
-    except ClaudeUnavailableError:
-        yield FailedEvent(reason="claude_unavailable")
+    except ModelUnavailableError:
+        yield FailedEvent(reason="model_unavailable")
     except SpendingLimitError:
         yield FailedEvent(reason="spending_limit")
-    except ClaudeRefusedError:
+    except ModelRefusedError:
         yield FailedEvent(reason="refused")
     except (UnusableOutputError, TimeoutError):
         yield FailedEvent(reason="unusable")

@@ -60,7 +60,7 @@ export function Choices({
   children: React.ReactNode;
 }) {
   return (
-    <nav aria-label={label}>
+    <nav aria-label={label} className="max-w-full">
       <div className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-soft p-1">
         {children}
       </div>

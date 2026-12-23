@@ -136,7 +136,7 @@ export default function HomePage() {
             Get it in plain words
           </h2>
           <p className="mt-3 max-w-md text-lg leading-relaxed text-muted">
-            Claude explains the labels in plain words, with the exact quote
+            An AI explains the labels in plain words, with the exact quote
             behind every sentence. If the labels don’t say, it tells you so.
           </p>
           <Link

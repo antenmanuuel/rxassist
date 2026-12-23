@@ -1,6 +1,6 @@
 """The answer workflow as a LangGraph graph. See docs/architecture.md.
 
-Plain code decides everything except the wording of the answer. Claude writes it, at most
+Plain code decides everything except the wording of the answer. A model writes it, at most
 twice, and our checks decide what is shown.
 """
 
@@ -14,6 +14,7 @@ from typing import Annotated, Any, Literal, TypedDict
 from langgraph.config import get_stream_writer
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Send
+from langsmith import tracing_context
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from rxassist_core.catalog import named_labels
@@ -30,7 +31,7 @@ from rxassist_core.generation.answers import (
     build_prompt,
     review_draft,
 )
-from rxassist_core.generation.claude import Claude, Completion
+from rxassist_core.generation.writer import Completion, Writer
 from rxassist_core.retrieval.search import Passage, Searcher, SearchMethod, match_medications
 from rxassist_core.symptoms import Need, Option, suggest
 from rxassist_core.workflow.planning import (
@@ -106,12 +107,12 @@ class Workflow:
         self,
         engine: AsyncEngine,
         searcher: Searcher,
-        claude: Claude,
+        writer: Writer,
         min_score: float | None = None,
     ) -> None:
         self._sessions = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
         self._searcher = searcher
-        self._claude = claude
+        self._writer = writer
         # The reranker score below which a search found nothing useful. None: only an empty
         # result is weak. No score separated the questions in our sets.
         self._min_score = min_score
@@ -128,11 +129,19 @@ class Workflow:
         }
         final: dict[str, Any] = {}
         async with asyncio.timeout(TIMEOUT_SECONDS):
-            async for mode, data in self.graph.astream(
+            steps = self.graph.astream(
                 start,
                 {"recursion_limit": RECURSION_LIMIT},
                 stream_mode=["custom", "values"],
-            ):
+            )
+            while True:
+                # LangGraph sends every question to a tracing service if one is switched on for
+                # this computer. Questions can be about someone's health, so it never may.
+                with tracing_context(enabled=False):
+                    step = await anext(steps, None)
+                if step is None:
+                    break
+                mode, data = step
                 if mode == "custom":
                     yield Stage(data)
                 else:
@@ -150,16 +159,17 @@ class Workflow:
         graph.add_node("write", self._write)
         graph.add_node("finish", self._finish)
         graph.add_node("personal", self._personal)
+        graph.add_node("which_medicine", self._which_medicine)
         graph.add_node("abstain", self._abstain)
         graph.add_edge(START, "understand")
         graph.add_conditional_edges(
-            "understand", self._after_understand, ["personal", "write", "search"]
+            "understand", self._after_understand, ["personal", "which_medicine", "write", "search"]
         )
         graph.add_edge("search", "assess")
         graph.add_conditional_edges("assess", self._after_assess, ["search", "gather"])
         graph.add_conditional_edges("gather", self._after_gather, ["write", "abstain"])
         graph.add_conditional_edges("write", self._after_write, ["write", "finish"])
-        for end in ("finish", "personal", "abstain"):
+        for end in ("finish", "personal", "which_medicine", "abstain"):
             graph.add_edge(end, END)
         return graph.compile()
 
@@ -172,6 +182,8 @@ class Workflow:
             suggestions = await suggest(session, question)
             if suggestions.need in PERSONAL:
                 return {"intent": Intent.PERSONAL}
+            if suggestions.need is Need.WHICH_MEDICINE:
+                return {"intent": Intent.UNNAMED}
             if suggestions.need is Need.OPTIONS:
                 passages, every_option = _within_budget(suggestions.options)
                 return {
@@ -198,6 +210,8 @@ class Workflow:
         match state["intent"]:
             case Intent.PERSONAL:
                 return "personal"
+            case Intent.UNNAMED:
+                return "which_medicine"
             case Intent.SYMPTOM:
                 return "write"
             case _:
@@ -271,7 +285,7 @@ class Workflow:
         if state.get("attempts"):
             system += RETRY_NOTE
         options = state.get("options", [])
-        completion = await self._claude.ask(
+        completion = await self._writer.ask(
             state["purpose"],
             system,
             build_prompt(state["question"], state["passages"], options),
@@ -303,7 +317,7 @@ class Workflow:
                 state["passages"],
                 sorted(state.get("medications", {})),
                 state.get("complete", True),
-                self._claude.model,
+                self._writer.model,
                 sum(attempt.completion.input_tokens for attempt in attempts),
                 sum(attempt.completion.output_tokens for attempt in attempts),
                 sum((attempt.completion.cost for attempt in attempts), Decimal(0)),
@@ -314,6 +328,9 @@ class Workflow:
     async def _personal(self, state: State) -> State:
         # A person has to help here. Do not pay for text that delays that.
         return {"answer": Answer(Decision.PERSONAL_ADVICE, [], [], False, [], [], True)}
+
+    async def _which_medicine(self, state: State) -> State:
+        return {"answer": Answer(Decision.WHICH_MEDICINE, [], [], False, [], [], True)}
 
     async def _abstain(self, state: State) -> State:
         return {

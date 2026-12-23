@@ -108,6 +108,7 @@ export const methodName: Record<Method, string> = {
 };
 
 export const splitName: Record<string, string> = {
+  test: "Held-out",
   dev: "Development",
   validation: "Validation",
   safety: "Safety",
@@ -118,6 +119,7 @@ export const splitName: Record<string, string> = {
 export const phaseName: Record<string, string> = {
   "phase-6": "Comparing models",
   "phase-8": "Comparing fixed steps with the workflow",
+  "answers-held-out": "The app on held-out questions",
 };
 
 export const failureName: Record<FailureKind, string> = {

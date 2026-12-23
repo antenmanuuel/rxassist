@@ -18,8 +18,8 @@ flowchart TD
     read --> rerank[Cross-encoder reranking]
     rerank -->|stored for an hour, if complete| passages
     passages -->|5| page([Search page])
-    passages -->|8, only when asked| claude[Claude: decision, statements, quotes]
-    claude --> check[Find every quote and number in its passage]
+    passages -->|8, only when asked| model[AI model: decision, statements, quotes]
+    model --> check[Find every quote and number in its passage]
     check -->|only what passed| answer([Written answer with citations])
 ```
 
@@ -34,30 +34,32 @@ Plain code decides everything except the wording.
 flowchart TD
     start([Question]) --> understand[Understand: fixed rules, medication names, plan]
     understand -->|emergency, crisis or ask a doctor first| personal([Fixed reply, no model call])
+    understand -->|an amount, but no medicine named| which([Asks which medicine, no model call])
     understand -->|symptom| write
     understand -->|one search for each part, in parallel| search[Search]
     search --> assess{Found something?}
     assess -->|no: wider search, once| search
     assess -->|yes, or already retried| gather[Gather the best 8 passages]
     gather -->|nothing found| abstain([Not in the labels, no model call])
-    gather --> write[Claude writes statements with quotes]
+    gather --> write[The model writes statements with quotes]
     write --> check{Code checks quotes and numbers}
     check -->|more removed than kept: write again, once| write
     check --> finish([Only checked statements are sent])
 ```
 
-Before each call to Claude, its highest possible cost is reserved. A call that could pass the monthly limit
+Claude writes by default. With another key it is GPT or Gemini, through the same steps and checks.
+Before each call, its highest possible cost is reserved. A call that could pass the monthly limit
 is never sent.
 
 ## Assistant: LangChain
 
-Claude chooses the steps, and code checks what comes back.
+The model chooses the steps, and code checks what comes back.
 
 ```mermaid
 sequenceDiagram
     participant B as Browser
     participant A as FastAPI
-    participant C as Claude
+    participant C as Claude, GPT or Gemini
     participant M as MCP server, in the same process
     B->>A: POST /api/v1/assistant
     A->>A: Fixed rules: emergency, crisis, ask a doctor first
@@ -89,13 +91,17 @@ erDiagram
 ```
 
 PostgreSQL is the source of truth. OpenSearch and Redis can be rebuilt from it. Stored label versions never
-change, so a citation always leads to the same text. Questions and answers are not stored.
+change, so a citation always leads to the same text.
+
+Questions, symptoms and locations are not stored or logged. A test sends rare words through every endpoint,
+then looks for them in the logs, in every table and in Redis. LangSmith tracing stays off, even if a computer
+switches it on.
 
 ## When something fails
 
 | Failure | What the reader gets |
 |---|---|
-| Claude is unavailable, or the spending limit is reached | The passages, without a written answer |
+| The model is unavailable, or the spending limit is reached | The passages, without a written answer |
 | OpenSearch is down | Search by meaning only, and a note that it is incomplete |
 | Redis is down | The same results, more slowly |
 | Not enough evidence | "The labels do not say", instead of an answer |

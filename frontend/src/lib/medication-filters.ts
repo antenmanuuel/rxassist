@@ -40,12 +40,14 @@ export function readFilters(params: Params): MedicationFilters {
   return filters;
 }
 
-/** The address parameters for a search and its filters, without the empty ones. */
-export function toQuery(
-  search: string,
-  { category, kind, form, manufacturer }: MedicationFilters,
-): Record<string, string> {
-  const query = { search, type: category, kind, form, manufacturer };
+/** The address parameters for the filters, without the empty ones. */
+export function toQuery({
+  category,
+  kind,
+  form,
+  manufacturer,
+}: MedicationFilters): Record<string, string> {
+  const query = { type: category, kind, form, manufacturer };
   return Object.fromEntries(
     Object.entries(query).filter((entry): entry is [string, string] =>
       Boolean(entry[1]),

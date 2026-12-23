@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 
 import type { Passage, SearchResults } from "@/lib/labels";
 import { type Method, readQuestion, searchPath } from "@/lib/search";
+import { useHash } from "@/lib/use-hash";
+import type { Writer } from "@/lib/writer";
 
 import { MedicationSearch } from "./medication-search";
 import { CategoryBadge } from "./category-badge";
@@ -38,18 +40,8 @@ const methods: { value: Method; name: string }[] = [
 
 type Outcome = { key: string; results: SearchResults | null };
 
-function subscribe(onChange: () => void) {
-  window.addEventListener("hashchange", onChange);
-  return () => window.removeEventListener("hashchange", onChange);
-}
-
-export function LabelSearch() {
-  const hash = useSyncExternalStore(
-    subscribe,
-    () => window.location.hash,
-    () => "",
-  );
-  const question = readQuestion(hash);
+export function LabelSearch({ writer }: { writer: Promise<Writer | null> }) {
+  const question = readQuestion(useHash());
   const [method, setMethod] = useState<Method>("reranked");
   // The question for which the reader asked to search every label.
   const [widened, setWidened] = useState("");
@@ -94,6 +86,7 @@ export function LabelSearch() {
               key={`${matchMedication} ${question}`}
               question={question}
               matchMedication={matchMedication}
+              writer={writer}
             />
           }
         >

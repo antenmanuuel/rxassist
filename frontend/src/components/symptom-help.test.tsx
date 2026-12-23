@@ -96,3 +96,20 @@ test("the usual results still show when the check fails", async () => {
     "AI assistant",
   );
 });
+
+test("an amount without a medicine asks for the name and shows no results", async () => {
+  show(() =>
+    Response.json({
+      need: "which_medicine",
+      symptoms: [],
+      options: [],
+      danger_signs: [],
+    }),
+  );
+
+  expect(
+    await screen.findByRole("heading", { name: "Which medicine?" }),
+  ).toBeVisible();
+  expect(screen.queryByText("AI assistant")).not.toBeInTheDocument();
+  expect(screen.queryByText("Usual results")).not.toBeInTheDocument();
+});

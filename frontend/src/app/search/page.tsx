@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { LabelSearch } from "@/components/label-search";
+import { getWriter } from "@/lib/writer";
 
 export const metadata: Metadata = { title: "Search labels" };
 
@@ -10,7 +11,7 @@ export default function SearchPage() {
       <h1 className="text-5xl font-extrabold tracking-[-0.045em] sm:text-7xl">
         Search the labels
       </h1>
-      <LabelSearch />
+      <LabelSearch writer={getWriter()} />
     </main>
   );
 }

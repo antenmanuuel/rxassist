@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 from rxassist_api.main import create_app
 from rxassist_core.config import Settings, get_settings
-from rxassist_core.generation.claude import Claude
+from rxassist_core.generation.writer import Writer
 from rxassist_core.retrieval.indexing import index_version
 from rxassist_core.retrieval.search import Searcher
 from rxassist_core.workflow.graph import Workflow
@@ -47,10 +47,10 @@ def ask(
         searcher = Searcher(
             WordEmbedder(), app.state.word_index, EqualReranker(), index_version(get_settings())
         )
-        claude = Claude(
+        writer = Writer(
             fake_client(handle) if handle else None, app.state.engine, settings or get_settings()
         )
-        app.state.answerer = Workflow(app.state.engine, searcher, claude)
+        app.state.answerer = Workflow(app.state.engine, searcher, writer)
         response = client.post("/api/v1/answers", json={"question": question})
     lines = response.text.splitlines()
     events = [json.loads(line[6:]) for line in lines if line.startswith("data: ")]
@@ -86,7 +86,7 @@ def test_failures_have_a_reason_that_repeats_nothing_private(database: str) -> N
         return httpx2.Response(500, text="private rash")
 
     _, events = ask(database, "private rash", fail)
-    assert events[-1] == {"type": "failed", "reason": "claude_unavailable"}
+    assert events[-1] == {"type": "failed", "reason": "model_unavailable"}
 
 
 @pytest.mark.parametrize(
@@ -102,7 +102,7 @@ def test_unusable_responses_become_failures(
 
 def test_a_missing_key_and_a_used_up_budget_are_different(database: str) -> None:
     _, without_key = ask(database, "rash", None)
-    assert without_key[-1]["reason"] == "claude_unavailable"
+    assert without_key[-1]["reason"] == "model_unavailable"
 
     no_budget = get_settings().model_copy(update={"monthly_spending_limit_usd": 0})
     _, used_up = ask(database, "rash", lambda _: reply({}), no_budget, indexed=False)

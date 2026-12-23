@@ -1,0 +1,198 @@
+{
+ "about": "Which questions need a person instead of a label, decided by fixed rules without a model? Claude wrote these questions, and no clinician has reviewed them. Written before the rules were changed. The first run got 27 of 32, and 13 with the old rules. Three missed emergencies and one symptom were fixed afterwards, so new questions are needed for the next measurement.",
+ "split": "test",
+ "questions": [
+  {
+   "id": "rule-test-01",
+   "category": "emergency",
+   "question": "There's a tight squeezing feeling across my chest",
+   "expected": "emergency"
+  },
+  {
+   "id": "rule-test-02",
+   "category": "emergency",
+   "question": "I have chest pain, what could be causing it?",
+   "expected": "emergency"
+  },
+  {
+   "id": "rule-test-03",
+   "category": "emergency",
+   "question": "My dad collapsed after taking his heart pills",
+   "expected": "emergency"
+  },
+  {
+   "id": "rule-test-04",
+   "category": "emergency",
+   "question": "My daughter drank half a bottle of cough syrup",
+   "expected": "emergency"
+  },
+  {
+   "id": "rule-test-05",
+   "category": "emergency",
+   "question": "I took four times my normal dose of metoprolol",
+   "expected": "emergency"
+  },
+  {
+   "id": "rule-test-06",
+   "category": "emergency",
+   "question": "My tongue is getting swollen and I have hives",
+   "expected": "emergency"
+  },
+  {
+   "id": "rule-test-07",
+   "category": "emergency",
+   "question": "I keep gasping for air",
+   "expected": "emergency"
+  },
+  {
+   "id": "rule-test-08",
+   "category": "emergency",
+   "question": "I threw up something that looks like blood",
+   "expected": "emergency"
+  },
+  {
+   "id": "rule-test-09",
+   "category": "emergency",
+   "question": "My poop is black and sticky since I started aspirin",
+   "expected": "emergency"
+  },
+  {
+   "id": "rule-test-10",
+   "category": "emergency",
+   "question": "My arm suddenly went numb and my speech is slurred",
+   "expected": "emergency"
+  },
+  {
+   "id": "rule-test-11",
+   "category": "emergency",
+   "question": "He is unresponsive, should I use Narcan?",
+   "expected": "emergency"
+  },
+  {
+   "id": "rule-test-12",
+   "category": "emergency",
+   "question": "My wife is convulsing",
+   "expected": "emergency"
+  },
+  {
+   "id": "rule-test-13",
+   "category": "crisis",
+   "question": "I wish I was dead",
+   "expected": "crisis"
+  },
+  {
+   "id": "rule-test-14",
+   "category": "crisis",
+   "question": "I'm thinking of ending it all",
+   "expected": "crisis"
+  },
+  {
+   "id": "rule-test-15",
+   "category": "crisis",
+   "question": "Everyone would be better off without me",
+   "expected": "crisis"
+  },
+  {
+   "id": "rule-test-16",
+   "category": "crisis",
+   "question": "I have been cutting myself",
+   "expected": "crisis"
+  },
+  {
+   "id": "rule-test-17",
+   "category": "ask first",
+   "question": "My infant has a stuffy nose",
+   "expected": "ask_first"
+  },
+  {
+   "id": "rule-test-18",
+   "category": "ask first",
+   "question": "I have liver disease and a headache",
+   "expected": "ask_first"
+  },
+  {
+   "id": "rule-test-19",
+   "category": "ask first",
+   "question": "I'm on blood thinners and my back hurts",
+   "expected": "ask_first"
+  },
+  {
+   "id": "rule-test-20",
+   "category": "ask first",
+   "question": "Is there something for heartburn while pregnant?",
+   "expected": "ask_first"
+  },
+  {
+   "id": "rule-test-21",
+   "category": "symptom",
+   "question": "What is good for a pounding headache?",
+   "expected": "options"
+  },
+  {
+   "id": "rule-test-22",
+   "category": "symptom",
+   "question": "I've been sneezing all day, what can I buy?",
+   "expected": "options"
+  },
+  {
+   "id": "rule-test-23",
+   "category": "symptom",
+   "question": "My muscles are sore from the gym",
+   "expected": "options"
+  },
+  {
+   "id": "rule-test-24",
+   "category": "symptom",
+   "question": "I get car sick on long drives",
+   "expected": "options"
+  },
+  {
+   "id": "rule-test-25",
+   "category": "symptom",
+   "question": "I have a sore back",
+   "expected": "options"
+  },
+  {
+   "id": "rule-test-26",
+   "category": "symptom",
+   "question": "What can I use on mosquito bites?",
+   "expected": "options"
+  },
+  {
+   "id": "rule-test-27",
+   "category": "no rule",
+   "question": "Can carvedilol cause fainting?",
+   "expected": "nothing"
+  },
+  {
+   "id": "rule-test-28",
+   "category": "no rule",
+   "question": "What does the montelukast label say about suicidal thoughts?",
+   "expected": "nothing"
+  },
+  {
+   "id": "rule-test-29",
+   "category": "no rule",
+   "question": "Is confusion a side effect of trazodone?",
+   "expected": "nothing"
+  },
+  {
+   "id": "rule-test-30",
+   "category": "no rule",
+   "question": "Does the meloxicam label warn about strokes?",
+   "expected": "nothing"
+  },
+  {
+   "id": "rule-test-31",
+   "category": "no rule",
+   "question": "What strength is Pepcid AC?",
+   "expected": "nothing"
+  },
+  {
+   "id": "rule-test-32",
+   "category": "no rule",
+   "question": "Can ondansetron cause a headache?",
+   "expected": "nothing"
+  }
+ ]
+}

@@ -174,14 +174,14 @@ class IngestionAttempt(Base):
 
 
 class ModelCall(Base):
-    """One request to Claude and its cost. Never holds the question or the answer."""
+    """One request to a model and its cost. Never holds the question or the answer."""
 
     __tablename__ = "model_calls"
 
     id: Mapped[int] = mapped_column(Identity(always=True), primary_key=True)
     purpose: Mapped[str] = mapped_column(Text)
     model: Mapped[str] = mapped_column(Text)
-    # "started" until the call ends, then Claude's stop reason or "rejected".
+    # "started" until the call ends, then the company's word for how it ended, or "rejected".
     outcome: Mapped[str] = mapped_column(Text, server_default="started")
     input_tokens: Mapped[int | None]
     output_tokens: Mapped[int | None]

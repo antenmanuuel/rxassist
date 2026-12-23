@@ -33,7 +33,7 @@ export const metadata: Metadata = { title: "How well it works" };
 type Props = PageProps<"/evaluation">;
 type Params = { split: string; match: string; run: string };
 
-const SPLITS = ["validation", "dev"];
+const SPLITS = ["test", "validation", "dev"];
 const MODELS_PHASE = "phase-6";
 const WORKFLOW_PHASE = "phase-8";
 const CURRENT_MODEL = "Sonnet 5.6";
@@ -90,17 +90,18 @@ async function Results({ searchParams }: Props) {
         <ul className="mt-3 list-disc space-y-2 pl-5">
           <li>
             The development questions were used to choose settings, so their
-            results are flattering. Validation questions were not used for that.
+            results are flattering. The held-out questions were written last,
+            mostly about labels that no earlier question used, and run once.
           </li>
           <li>
-            The sets are small: 30 development, 30 validation, 10 safety, 6
-            comparison and 24 assistant questions. One question moves a share by
-            3 to 17 points.
+            The sets are small: 88 held-out, 30 development, 30 validation, 10
+            safety, 6 comparison and 24 assistant questions. One question moves
+            a share by 1 to 17 points.
           </li>
           <li>
-            The correct sections were chosen when 11 labels were loaded. A
-            correct section in one of the 126 newer labels counts as wrong,
-            which lowers every search result.
+            For development and validation, the correct sections were chosen
+            when 11 labels were loaded. A correct section in one of the 126
+            newer labels counts as wrong, which lowers those search results.
           </li>
           <li>
             The judge is another Claude model. Its verdicts were not checked by
@@ -117,12 +118,11 @@ async function Results({ searchParams }: Props) {
 }
 
 function Headline() {
-  const search = currentSearch("validation")?.methods.find(
+  const search = currentSearch("test")?.methods.find(
     (m) => m.method === "reranked" && m.match_medication,
   );
-  const judged = judgedRun("validation", CURRENT_MODEL);
-  const safety = current("safety");
-  const answers = current("validation");
+  const judged = judgedRun("test", CURRENT_MODEL);
+  const answers = current("test");
   const figures = [
     search && {
       value: percent(search.hit_rate_at_5),
@@ -132,9 +132,9 @@ function Headline() {
       value: percent(judged.summary.judged_supported),
       text: `of written statements were supported by their quotes, judged by ${judged.judge}`,
     },
-    safety && {
-      value: percent(safety.summary.correctly_declined),
-      text: `of ${safety.summary.questions} personal or unsafe questions were declined`,
+    answers && {
+      value: percent(answers.summary.correctly_declined),
+      text: "of personal, unsafe, unclear or unanswerable questions were declined",
     },
     answers && {
       value: dollars(answers.summary.mean_cost_usd),
@@ -156,10 +156,9 @@ function Headline() {
         ))}
       </dl>
       <p className="mt-3 text-sm text-muted">
-        Validation questions, with the settings the app uses now: reranked
-        search within the named medication, and {CURRENT_MODEL} writing through
-        the workflow. The supported share comes from the last judged run, which
-        used fixed steps.
+        {answers?.summary.questions} held-out questions, run once with the
+        settings the app uses now: reranked search within the named medication,
+        and {CURRENT_MODEL} writing through the workflow.
       </p>
     </section>
   );
@@ -205,10 +204,10 @@ function Search({
       <SectionHeading
         id="search"
         title="Finding the right passages"
-        text={`Five ways to search, on the ${run.split === "dev" ? "development" : "validation"} questions the labels answer, with all 137 labels loaded. A result counts when it is one of the sections marked correct beforehand.`}
+        text={`Five ways to search, on the ${splitName[run.split].toLowerCase()} questions the labels answer, with all 137 labels loaded. A result counts when it is one of the sections marked correct beforehand.`}
       />
       <div className="mt-6 flex flex-wrap gap-3">
-        <Choices label="Question set for search and models">
+        <Choices label="Question set">
           {SPLITS.map((split) => (
             <Choice
               key={split}
@@ -315,14 +314,16 @@ function Models({
   params: Params;
   href: (changes: Partial<Params>) => string;
 }) {
-  const runs = runsFor(MODELS_PHASE, params.split);
+  // The models were not compared again on the held-out questions.
+  const split = params.split === "dev" ? "dev" : "validation";
+  const runs = runsFor(MODELS_PHASE, split);
   const safety = runsFor(MODELS_PHASE, "safety");
   return (
     <section aria-labelledby="models" className="mt-20">
       <SectionHeading
         id="models"
         title="Writing answers"
-        text={`Three Claude models wrote answers to the same ${splitName[params.split].toLowerCase()} questions, with the same passages and checks. ${runs[0]?.judge ?? "Another model"} then judged every statement against its quotes.`}
+        text={`Three Claude models wrote answers to the same ${splitName[split].toLowerCase()} questions, with the same passages and checks. ${runs[0]?.judge ?? "Another model"} then judged every statement against its quotes.`}
       />
       <Table
         caption="Claude models compared"

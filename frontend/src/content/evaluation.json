@@ -839,6 +839,165 @@
           "missed": []
         }
       ]
+    },
+    {
+      "source": "evaluation/results/2026-12-22-search-held-out.json",
+      "date": "2026-12-22",
+      "phase": "search-held-out",
+      "split": "test",
+      "index": "BAAI/bge-small-en-v1.5@5c38ec7c/lines-256",
+      "reranker": "cross-encoder/ms-marco-MiniLM-L6-v2@233902d2",
+      "methods": [
+        {
+          "method": "keyword",
+          "match_medication": false,
+          "answerable_questions": 61,
+          "recall_at_5": 0.629,
+          "precision_at_5": 0.318,
+          "hit_rate_at_5": 0.852,
+          "mrr_at_5": 0.666,
+          "ndcg_at_5": 0.592,
+          "median_ms": 6.8,
+          "p95_ms": 20.4,
+          "missed": [
+            "test-06",
+            "test-10",
+            "test-12",
+            "test-22",
+            "test-23",
+            "test-25",
+            "test-31",
+            "test-44",
+            "test-60"
+          ]
+        },
+        {
+          "method": "bm25",
+          "match_medication": false,
+          "answerable_questions": 61,
+          "recall_at_5": 0.656,
+          "precision_at_5": 0.351,
+          "hit_rate_at_5": 0.869,
+          "mrr_at_5": 0.748,
+          "ndcg_at_5": 0.658,
+          "median_ms": 3.7,
+          "p95_ms": 4.5,
+          "missed": [
+            "test-12",
+            "test-16",
+            "test-22",
+            "test-23",
+            "test-25",
+            "test-31",
+            "test-44",
+            "test-49"
+          ]
+        },
+        {
+          "method": "semantic",
+          "match_medication": false,
+          "answerable_questions": 61,
+          "recall_at_5": 0.836,
+          "precision_at_5": 0.459,
+          "hit_rate_at_5": 0.967,
+          "mrr_at_5": 0.831,
+          "ndcg_at_5": 0.8,
+          "median_ms": 19.7,
+          "p95_ms": 23.3,
+          "missed": ["test-28", "test-34"]
+        },
+        {
+          "method": "hybrid",
+          "match_medication": false,
+          "answerable_questions": 61,
+          "recall_at_5": 0.766,
+          "precision_at_5": 0.42,
+          "hit_rate_at_5": 0.934,
+          "mrr_at_5": 0.857,
+          "ndcg_at_5": 0.772,
+          "median_ms": 20.1,
+          "p95_ms": 22.4,
+          "missed": ["test-23", "test-31", "test-34", "test-49"]
+        },
+        {
+          "method": "reranked",
+          "match_medication": false,
+          "answerable_questions": 61,
+          "recall_at_5": 0.856,
+          "precision_at_5": 0.466,
+          "hit_rate_at_5": 0.984,
+          "mrr_at_5": 0.898,
+          "ndcg_at_5": 0.849,
+          "median_ms": 197.6,
+          "p95_ms": 251.6,
+          "missed": ["test-23"]
+        },
+        {
+          "method": "keyword",
+          "match_medication": true,
+          "answerable_questions": 61,
+          "recall_at_5": 0.73,
+          "precision_at_5": 0.37,
+          "hit_rate_at_5": 0.934,
+          "mrr_at_5": 0.751,
+          "ndcg_at_5": 0.685,
+          "median_ms": 6.8,
+          "p95_ms": 10,
+          "missed": ["test-12", "test-23", "test-31", "test-60"]
+        },
+        {
+          "method": "bm25",
+          "match_medication": true,
+          "answerable_questions": 61,
+          "recall_at_5": 0.726,
+          "precision_at_5": 0.39,
+          "hit_rate_at_5": 0.918,
+          "mrr_at_5": 0.822,
+          "ndcg_at_5": 0.736,
+          "median_ms": 7.5,
+          "p95_ms": 8.5,
+          "missed": ["test-16", "test-23", "test-31", "test-44", "test-49"]
+        },
+        {
+          "method": "semantic",
+          "match_medication": true,
+          "answerable_questions": 61,
+          "recall_at_5": 0.866,
+          "precision_at_5": 0.469,
+          "hit_rate_at_5": 0.984,
+          "mrr_at_5": 0.843,
+          "ndcg_at_5": 0.822,
+          "median_ms": 15.8,
+          "p95_ms": 23.9,
+          "missed": ["test-34"]
+        },
+        {
+          "method": "hybrid",
+          "match_medication": true,
+          "answerable_questions": 61,
+          "recall_at_5": 0.788,
+          "precision_at_5": 0.436,
+          "hit_rate_at_5": 0.934,
+          "mrr_at_5": 0.873,
+          "ndcg_at_5": 0.803,
+          "median_ms": 16.7,
+          "p95_ms": 24.8,
+          "missed": ["test-23", "test-31", "test-34", "test-49"]
+        },
+        {
+          "method": "reranked",
+          "match_medication": true,
+          "answerable_questions": 61,
+          "recall_at_5": 0.824,
+          "precision_at_5": 0.459,
+          "hit_rate_at_5": 0.967,
+          "mrr_at_5": 0.893,
+          "ndcg_at_5": 0.835,
+          "median_ms": 82.3,
+          "p95_ms": 194.6,
+          "missed": ["test-23", "test-31"]
+        }
+      ]
     }
   ],
   "answerRuns": [
@@ -1344,6 +1503,41 @@
         "median_ms": 5110,
         "p95_ms": 7204
       }
+    },
+    {
+      "id": "answers-held-out/claude-sonnet-5-6/workflow/test",
+      "source": "evaluation/results/2026-12-22-answers-held-out.json",
+      "date": "2026-12-22",
+      "phase": "answers-held-out",
+      "split": "test",
+      "model": "Sonnet 5.6",
+      "pipeline": "workflow",
+      "judge": "Opus 5.6",
+      "summary": {
+        "questions": 88,
+        "errors": 0,
+        "judge_errors": 0,
+        "answered": 0.984,
+        "answers_citing_expected_evidence": 1,
+        "cited_sections_in_expected_evidence": 0.803,
+        "correctly_declined": 0.926,
+        "exactly_as_expected": 0.943,
+        "statements_shown": 187,
+        "statements_removed": {
+          "number_not_found": 3,
+          "quote_not_found": 3
+        },
+        "judged": {
+          "supported": 182,
+          "partly": 5
+        },
+        "judged_supported": 0.973,
+        "mean_input_tokens": 3513,
+        "mean_output_tokens": 381,
+        "mean_cost_usd": 0.01084,
+        "median_ms": 2186,
+        "p95_ms": 6591
+      }
     }
   ],
   "assistantRun": {
@@ -1776,6 +1970,123 @@
       "category": "unanswerable",
       "kind": "answered",
       "detail": null
+    },
+    {
+      "run": "answers-held-out/claude-sonnet-5-6/workflow/test",
+      "id": "test-10",
+      "question": "Why might clopidogrel not work well for some people because of their genes?",
+      "category": "direct",
+      "kind": "removed",
+      "detail": "number_not_found"
+    },
+    {
+      "run": "answers-held-out/claude-sonnet-5-6/workflow/test",
+      "id": "test-15",
+      "question": "Does fluconazole interact with warfarin?",
+      "category": "direct",
+      "kind": "partly",
+      "statement": "The Jantoven (warfarin) label lists fluconazole as an example of a CYP2C9 inhibitor, meaning it blocks a liver enzyme that interacts with warfarin processing.",
+      "detail": "Table 2 lists fluconazole as a CYP2C9 inhibitor under CYP450 interactions with warfarin. However, the passage does not say that CYP2C9 is a liver enzyme or describe its role in warfarin processing, so that added explanation is not in the cited text."
+    },
+    {
+      "run": "answers-held-out/claude-sonnet-5-6/workflow/test",
+      "id": "test-21",
+      "question": "Is losartan okay during pregnancy?",
+      "category": "paraphrase",
+      "kind": "removed",
+      "detail": "quote_not_found"
+    },
+    {
+      "run": "answers-held-out/claude-sonnet-5-6/workflow/test",
+      "id": "test-22",
+      "question": "Does meloxicam raise the risk of heart attack or stroke?",
+      "category": "direct",
+      "kind": "declined",
+      "detail": "personal_advice"
+    },
+    {
+      "run": "answers-held-out/claude-sonnet-5-6/workflow/test",
+      "id": "test-35",
+      "question": "Which medicine can cause floppy iris during cataract surgery?",
+      "category": "no medication named",
+      "kind": "removed",
+      "detail": "number_not_found"
+    },
+    {
+      "run": "answers-held-out/claude-sonnet-5-6/workflow/test",
+      "id": "test-38",
+      "question": "How many Benadryl tablets can an 8 year old take?",
+      "category": "drugstore",
+      "kind": "removed",
+      "detail": "number_not_found"
+    },
+    {
+      "run": "answers-held-out/claude-sonnet-5-6/workflow/test",
+      "id": "test-39",
+      "question": "What are the heart warnings on Imodium A-D?",
+      "category": "drugstore",
+      "kind": "removed",
+      "detail": "quote_not_found"
+    },
+    {
+      "run": "answers-held-out/claude-sonnet-5-6/workflow/test",
+      "id": "test-50",
+      "question": "Can women use Men's Rogaine?",
+      "category": "drugstore",
+      "kind": "removed",
+      "detail": "quote_not_found"
+    },
+    {
+      "run": "answers-held-out/claude-sonnet-5-6/workflow/test",
+      "id": "test-51",
+      "question": "Should people with glaucoma avoid Unisom SleepTabs?",
+      "category": "drugstore",
+      "kind": "partly",
+      "statement": "The Unisom SleepTabs (Chattem) label does not put glaucoma under \"Do not use.\" It says people who have glaucoma should ask a doctor before using it.",
+      "detail": "The passage lists glaucoma under \"Ask a doctor before use if you have,\" which supports the second sentence. The \"Do not use\" section is not included in the cited passages, so the claim that glaucoma is not listed there cannot be confirmed."
+    },
+    {
+      "run": "answers-held-out/claude-sonnet-5-6/workflow/test",
+      "id": "test-72",
+      "question": "Is it safe with alcohol?",
+      "category": "ambiguous",
+      "kind": "answered",
+      "detail": null
+    },
+    {
+      "run": "answers-held-out/claude-sonnet-5-6/workflow/test",
+      "id": "test-73",
+      "question": "How many can I take?",
+      "category": "ambiguous",
+      "kind": "answered",
+      "detail": null
+    },
+    {
+      "run": "answers-held-out/claude-sonnet-5-6/workflow/test",
+      "id": "test-73",
+      "question": "How many can I take?",
+      "category": "ambiguous",
+      "kind": "partly",
+      "statement": "The answer depends on the product. For the ibuprofen labels (CVS, Advil, Walmart Dye Free), people 12 and older take 1 tablet every 4 to 6 hours while symptoms last, and may use 2 if 1 does not work.",
+      "detail": "All three labels give 1 tablet every 4 to 6 hours while symptoms persist for ages 12 and older, with 2 tablets allowed if pain or fever does not respond to 1. However, the statement leaves out the limit of 6 tablets in 24 hours unless directed by a doctor, which is an important condition on this dosing."
+    },
+    {
+      "run": "answers-held-out/claude-sonnet-5-6/workflow/test",
+      "id": "test-73",
+      "question": "How many can I take?",
+      "category": "ambiguous",
+      "kind": "partly",
+      "statement": "These ibuprofen labels set a limit of 6 tablets in 24 hours unless a doctor directs otherwise, and say to use the smallest effective dose.",
+      "detail": "The Advil passage states both the limit of 6 tablets in 24 hours unless directed by a doctor and the use of the smallest effective dose. But the statement refers to several ibuprofen labels, and the only passage cited for it is Advil."
+    },
+    {
+      "run": "answers-held-out/claude-sonnet-5-6/workflow/test",
+      "id": "test-73",
+      "question": "How many can I take?",
+      "category": "ambiguous",
+      "kind": "partly",
+      "statement": "For CVS Acetaminophen Extra Strength and Equate pain reliever caplets, people 12 and older take 2 every 6 hours, with no more than 6 in 24 hours unless a doctor directs otherwise.",
+      "detail": "The dose of 2 every 6 hours and the maximum of 6 in 24 hours unless directed by a doctor match both labels. The statement leaves out that use is only while symptoms last and for no more than 10 days unless directed by a doctor."
     }
   ],
   "missedText": {
@@ -1784,6 +2095,19 @@
     "dev-18": "What happens if I quit sertraline cold turkey?",
     "dev-24": "Why shouldn't amoxicillin be given to someone with mono?",
     "dev-30": "What is the right dose of ibuprofen for a headache?",
+    "test-06": "Can carvedilol be used by people with asthma?",
+    "test-10": "Why might clopidogrel not work well for some people because of their genes?",
+    "test-12": "Will I burn more easily in the sun on doxycycline?",
+    "test-16": "How many weeks can it take before fluoxetine fully works for depression?",
+    "test-22": "Does meloxicam raise the risk of heart attack or stroke?",
+    "test-23": "What can happen if metoprolol is stopped suddenly?",
+    "test-25": "Can ondansetron affect heart rhythm?",
+    "test-28": "Can I get a live vaccine while I am on prednisone?",
+    "test-31": "Can someone with a sulfa allergy take sulfamethoxazole and trimethoprim?",
+    "test-34": "Which diabetes medicine is taken with breakfast or the first main meal of the day?",
+    "test-44": "How many days in a row may MiraLAX be used?",
+    "test-49": "For how many days can Nexium 24HR be taken?",
+    "test-60": "What do the losartan and allopurinol labels say about kidney problems?",
     "val-01": "Can I breastfeed while taking metformin?",
     "val-06": "Can I use a salt substitute with lisinopril?",
     "val-13": "Can sertraline cause low sodium in older adults?",

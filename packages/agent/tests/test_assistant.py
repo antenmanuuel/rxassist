@@ -1,4 +1,4 @@
-"""The real loop, tools and database, with a scripted model instead of Claude."""
+"""The real loop, tools and database, with a scripted model instead of a real one."""
 
 import asyncio
 import json
@@ -26,13 +26,16 @@ from rxassist_agent.assistant import (
     ToolStarted,
 )
 from rxassist_agent.evaluation import Question, compare_tools
-from rxassist_agent.spending import _was_never_billed
 from rxassist_agent.tools import NOT_OFFERED, load_tools
 from rxassist_core.config import get_settings
 from rxassist_core.database import create_engine
 from rxassist_core.generation.answers import Decision, Problem
-from rxassist_core.generation.claude import ClaudeRefusedError, UnusableOutputError
 from rxassist_core.generation.spending import SpendingLimitError
+from rxassist_core.generation.writer import (
+    ModelRefusedError,
+    UnusableOutputError,
+    was_never_billed,
+)
 from rxassist_core.symptoms import Need
 from rxassist_mcp.server import create_server
 
@@ -78,7 +81,7 @@ def reply(content: str = "", *calls: dict[str, Any], stop: str | None = None) ->
             for number, call in enumerate(calls)
         ],
         usage_metadata={"input_tokens": 1000, "output_tokens": 100, "total_tokens": 1100},
-        response_metadata={"stop_reason": stop or ("tool_use" if calls else "end_turn")},
+        response_metadata={"normalized_finish_reason": stop or ("tool_call" if calls else "stop")},
     )
 
 
@@ -173,6 +176,25 @@ def test_an_emergency_never_reaches_the_model(database: str) -> None:
 
 
 @pytest.mark.integration
+def test_an_amount_without_a_medicine_never_reaches_the_model(indexed_database: str) -> None:
+    events, model = ask("How many can I take?", report())
+
+    [result] = events
+    assert result.need is Need.WHICH_MEDICINE
+    assert result.answer.decision is Decision.WHICH_MEDICINE
+    assert model._seen == []
+
+
+@pytest.mark.integration
+def test_a_danger_comes_before_the_question_for_a_name(indexed_database: str) -> None:
+    crisis, _ = ask("How many pills would it take to kill myself?", report())
+    child, _ = ask("My 3 year old has a fever, how much can I give?", report())
+
+    assert crisis[-1].need is Need.CRISIS
+    assert child[-1].need is Need.ASK_FIRST
+
+
+@pytest.mark.integration
 def test_a_warning_from_the_symptom_tool_stops_the_run(indexed_database: str) -> None:
     pregnant = {"name": "find_otc_options", "args": {"question": "headache while pregnant"}}
     events, model = ask(
@@ -205,12 +227,12 @@ def test_amounts_are_removed_for_a_symptom_whatever_tool_is_chosen(database: str
     assert events[-1].answer.problems == [Problem.AMOUNT]
 
 
-@pytest.mark.parametrize(("status", "free"), [(200, False), (400, True), (529, True)])
+@pytest.mark.parametrize(("status", "free"), [(200, False), (400, True), (504, False), (529, True)])
 def test_a_reply_that_breaks_off_keeps_its_reservation(status: int, free: bool) -> None:
     response = httpx2.Response(status, request=httpx2.Request("POST", "https://example.test"))
     error = anthropic.APIStatusError("broken", response=response, body=None)
 
-    assert _was_never_billed(error) is free
+    assert was_never_billed(error) is free
 
 
 @pytest.mark.integration
@@ -249,7 +271,7 @@ def test_no_call_is_made_beyond_the_spending_limit(
 
 @pytest.mark.integration
 def test_a_refusal_is_not_shown_as_an_answer(indexed_database: str) -> None:
-    with pytest.raises(ClaudeRefusedError):
+    with pytest.raises(ModelRefusedError):
         ask("How do I store Alpha?", reply("No.", stop="refusal"))
 
 

@@ -1,9 +1,11 @@
 from decimal import Decimal
 from functools import lru_cache
-from typing import Literal
+from typing import Literal, Self
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+type Effort = Literal["low", "medium", "high"]
 
 
 class Settings(BaseSettings):
@@ -34,14 +36,16 @@ class Settings(BaseSettings):
     redis_url: SecretStr = SecretStr("redis://localhost:6379/0")
     search_cache_seconds: int = Field(default=3600, ge=1, le=86400)
 
-    # Without a key, everything works except written answers.
+    # Without a key, everything works except written answers and the assistant. One is enough.
     anthropic_api_key: SecretStr | None = None
-    # Same measured quality as Opus 5.6 on our questions, at half the price.
-    answer_model: str = "claude-sonnet-5-6"
-    answer_effort: Literal["low", "medium", "high"] = "low"
+    openai_api_key: SecretStr | None = None
+    google_api_key: SecretStr | None = None
+    # Its name decides which key is used. If it is empty, the key decides: see below.
+    answer_model: str = ""
+    answer_effort: Effort = "low"
     # Includes thinking. Also the most that one answer can cost.
     answer_max_tokens: int = Field(default=8000, ge=1024, le=32000)
-    # Counts every Claude call since the start of the month, in UTC.
+    # Counts every model call since the start of the month, in UTC.
     monthly_spending_limit_usd: Decimal = Field(default=Decimal(5), ge=0)
 
     # Protects the MCP server when it runs over HTTP. Not needed for local assistants.
@@ -52,6 +56,19 @@ class Settings(BaseSettings):
     # Accept requests only when the models are loaded. The public version uses it, so that visitors
     # never meet a search that is still starting.
     wait_for_models: bool = False
+
+    @model_validator(mode="after")
+    def choose_model(self) -> Self:
+        """Use the company whose key is set. Claude comes first, because we measured it."""
+        if not self.answer_model:
+            if self.openai_api_key and not self.anthropic_api_key:
+                self.answer_model = "gpt-6.2-sol"
+            elif self.google_api_key and not self.anthropic_api_key:
+                self.answer_model = "gemini-3.8-flash"
+            else:
+                # Same measured quality as Opus 5.6 on our questions, at half the price.
+                self.answer_model = "claude-sonnet-5-6"
+        return self
 
 
 @lru_cache

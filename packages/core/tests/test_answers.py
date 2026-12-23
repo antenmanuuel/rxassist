@@ -26,7 +26,7 @@ from rxassist_core.generation.answers import (
     build_prompt,
     check,
 )
-from rxassist_core.generation.claude import Claude
+from rxassist_core.generation.writer import Writer
 from rxassist_core.models import Label, LabelCategory, Section
 from rxassist_core.quotes import find_quote
 from rxassist_core.retrieval.indexing import index_version
@@ -140,7 +140,7 @@ def ask(database: str, question: str, response: httpx2.Response) -> tuple[list[o
             searcher = Searcher(
                 WordEmbedder(), word_index, EqualReranker(), index_version(settings)
             )
-            answerer = Answerer(searcher, Claude(fake_client(handle), engine, settings))
+            answerer = Answerer(searcher, Writer(fake_client(handle), engine, settings))
             async with AsyncSession(engine) as session:
                 return [event async for event in answerer.answer(session, question)]
         finally:

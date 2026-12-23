@@ -55,6 +55,10 @@ GUIDANCE = {
         "Tell the person to talk to a doctor or pharmacist before taking any of these, and to see "
         "a doctor first with any of the danger signs. Do not choose a product or give a dose."
     ),
+    Need.WHICH_MEDICINE: (
+        "The question asks how much or how often to take something, without naming a medicine we "
+        "have a label for. Ask the person for the name on the package. Do not give any amount."
+    ),
     Need.NOTHING: (
         "No known symptom, no product for it, or the question names a medication. Use "
         "search_drug_documentation instead."

@@ -4,6 +4,8 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import { LabelSearch } from "./label-search";
 
+const unknown = Promise.resolve(null);
+
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 // Has its own tests.
 vi.mock("./symptom-help", () => ({
@@ -60,7 +62,7 @@ afterEach(() => {
 });
 
 test("shows the passage and links to its exact place in the label", async () => {
-  render(<LabelSearch />);
+  render(<LabelSearch writer={unknown} />);
   ask("Is 5% of it a rash?");
 
   expect(await screen.findByText("May cause a rash.")).toBeVisible();
@@ -77,7 +79,7 @@ test("shows the passage and links to its exact place in the label", async () => 
 });
 
 test("searches again when the way to match changes", async () => {
-  render(<LabelSearch />);
+  render(<LabelSearch writer={unknown} />);
   ask("rash");
   await screen.findByText("May cause a rash.");
   fetchMock.mockImplementation(async () =>
@@ -94,7 +96,7 @@ test("a failed search can be repeated", async () => {
   fetchMock.mockImplementationOnce(
     async () => new Response(null, { status: 503 }),
   );
-  render(<LabelSearch />);
+  render(<LabelSearch writer={unknown} />);
   ask("rash");
 
   await userEvent.click(
@@ -106,7 +108,7 @@ test("a failed search can be repeated", async () => {
 
 test("a damaged address shows the examples", () => {
   window.location.hash = "%E0%A4%A";
-  render(<LabelSearch />);
+  render(<LabelSearch writer={unknown} />);
 
   expect(screen.getByText("Try one of these")).toBeVisible();
   expect(fetchMock).not.toHaveBeenCalled();
@@ -116,7 +118,7 @@ test("says when only some labels were searched, and can search them all", async 
   fetchMock.mockImplementationOnce(async () =>
     Response.json({ ...results, medications: ["metformin", "warfarin"] }),
   );
-  render(<LabelSearch />);
+  render(<LabelSearch writer={unknown} />);
   ask("metformin or warfarin?");
   expect(await screen.findByText("metformin and warfarin")).toBeVisible();
 
@@ -136,7 +138,7 @@ test("says when part of the search was unavailable", async () => {
   fetchMock.mockImplementation(async () =>
     Response.json({ ...results, complete: false }),
   );
-  render(<LabelSearch />);
+  render(<LabelSearch writer={unknown} />);
   ask("rash");
 
   expect(await screen.findByText(/Part of the search/)).toBeVisible();

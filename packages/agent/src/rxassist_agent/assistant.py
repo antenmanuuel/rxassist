@@ -1,8 +1,8 @@
 """An assistant that decides by itself which tools to use. See docs/decisions.md.
 
-LangChain runs the loop: Claude asks for tools, our MCP server runs them, and Claude reads the
+LangChain runs the loop: a model asks for tools, our MCP server runs them, and it reads the
 results, until it can answer. Plain code decides what comes before and after: emergencies never
-reach Claude, and only statements with a real quote are shown.
+reach it, and only statements with a real quote are shown.
 """
 
 import asyncio
@@ -13,7 +13,6 @@ from typing import Any, Literal
 from langchain.agents import create_agent
 from langchain.agents.middleware import ToolCallLimitMiddleware
 from langchain.agents.structured_output import ProviderStrategy
-from langchain_anthropic import ChatAnthropic
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.tools import BaseTool
@@ -22,6 +21,7 @@ from mcp.server.mcpserver import MCPServer
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
+from rxassist_agent.chat_models import NO_MORE_TOOLS
 from rxassist_agent.evidence import locate, passages_from
 from rxassist_agent.spending import Meter
 from rxassist_agent.tools import load_tools
@@ -34,12 +34,12 @@ from rxassist_core.generation.answers import (
     Problem,
     check,
 )
-from rxassist_core.generation.claude import (
-    SILENCE_SECONDS,
-    ClaudeUnavailableError,
+from rxassist_core.generation.providers import company_of
+from rxassist_core.generation.spending import SpendingLedger, price_of
+from rxassist_core.generation.writer import (
+    ModelUnavailableError,
     UnusableOutputError,
 )
-from rxassist_core.generation.spending import PRICES, SpendingLedger
 from rxassist_core.retrieval.search import Passage
 from rxassist_core.symptoms import DangerSign, Need, suggest
 
@@ -100,7 +100,7 @@ class DraftStatement(BaseModel):
 
 
 class Report(BaseModel):
-    """What Claude returns at the end. Nothing in it is trusted yet."""
+    """What the model returns at the end. Nothing in it is trusted yet."""
 
     decision: Literal["answer", "not_in_labels", "personal_advice"]
     statements: list[DraftStatement]
@@ -123,7 +123,7 @@ class ToolFinished:
 @dataclass(frozen=True)
 class AssistantAnswer:
     answer: Answer
-    # Copied from tool results by code, never written by Claude.
+    # Copied from tool results by code, never written by the model.
     stores: list[dict[str, Any]] = field(default_factory=list)
     histories: list[dict[str, Any]] = field(default_factory=list)
     danger_signs: list[DangerSign] = field(default_factory=list)
@@ -139,24 +139,6 @@ class Findings:
     danger_signs: list[DangerSign] = field(default_factory=list)
     about_symptom: bool = False
     need: Need = Need.NOTHING
-
-
-def create_model(settings: Settings) -> ChatAnthropic | None:
-    key = settings.anthropic_api_key
-    if not key:
-        return None
-    return ChatAnthropic(
-        model=settings.answer_model,
-        api_key=key,
-        max_tokens=settings.answer_max_tokens,
-        timeout=SILENCE_SECONDS,
-        stop=None,
-        # Each reservation in the ledger has to stand for one request.
-        max_retries=0,
-        # Keeps the connection alive while Claude thinks.
-        streaming=True,
-        output_config={"effort": settings.answer_effort},
-    )
 
 
 class Assistant:
@@ -184,18 +166,23 @@ class Assistant:
             # Do not pay for text that delays that.
             yield _send_to_a_person(need)
             return
+        name = self._settings.answer_model
+        if need is Need.WHICH_MEDICINE:
+            unnamed = Answer(Decision.WHICH_MEDICINE, [], [], False, [], [], True)
+            yield AssistantAnswer(unnamed, need=need)
+            return
         if self._model is None:
-            raise ClaudeUnavailableError("Set RXASSIST_ANTHROPIC_API_KEY to use the assistant.")
+            raise ModelUnavailableError(f"Set the API key for {name} to use the assistant.")
         self._tools = self._tools or await load_tools(self._server)
 
-        name = self._settings.answer_model
         meter = Meter(
             self._ledger,
             purpose=purpose,
             model=name,
-            price=PRICES[name],  # A model without a known price must not run.
+            price=price_of(name),
             max_tokens=self._settings.answer_max_tokens,
             max_calls=MAX_MODEL_CALLS,
+            no_more_tools=NO_MORE_TOOLS[company_of(name)],
         )
         agent: Any = create_agent(
             self._model,
@@ -204,7 +191,7 @@ class Assistant:
             middleware=[ToolCallLimitMiddleware(run_limit=MAX_TOOL_CALLS), meter],
             response_format=ProviderStrategy(Report),
         )
-        # From the question itself, so that it does not depend on which tools Claude chooses.
+        # From the question itself, so that it does not depend on which tools the model chooses.
         findings = Findings(about_symptom=need is Need.OPTIONS)
         report: Report | None = None
         calls: dict[str, ToolStarted] = {}
@@ -237,7 +224,7 @@ class Assistant:
                                 await self._collect(calls[message.tool_call_id], result, findings)
                             yield ToolFinished(message.tool_call_id, result["ok"])
                             if findings.need in NEEDS_A_PERSON:
-                                # The same rules, on the words that Claude passed to the tool.
+                                # The same rules, on the words that the model passed to the tool.
                                 yield _send_to_a_person(findings.need)
                                 return
         if report is None:

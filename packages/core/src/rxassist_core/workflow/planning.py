@@ -16,6 +16,8 @@ MAX_TASKS = 4
 class Intent(StrEnum):
     PERSONAL = "personal"
     """A person has to help: an emergency, a crisis, or someone who should ask first."""
+    UNNAMED = "unnamed"
+    """An amount is asked for, but no medicine is named."""
     SYMPTOM = "symptom"
     """Products whose labels name the symptom."""
     COMPARISON = "comparison"

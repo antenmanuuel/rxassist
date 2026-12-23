@@ -1,22 +1,47 @@
-import Form from "next/form";
+"use client";
+
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useId } from "react";
 
 import type { MedicationFilters as Filters } from "@/lib/labels";
-import { formName, kindName, toQuery } from "@/lib/medication-filters";
+import {
+  formName,
+  kindName,
+  readFilters,
+  toQuery,
+} from "@/lib/medication-filters";
 
 import { categoryName } from "./category-badge";
 
 export function MedicationFilters({
-  search,
+  hash,
   filters,
   manufacturers,
 }: {
-  search: string;
+  /** The text someone searched for, as "#…". It stays out of what a server receives. */
+  hash: string;
   filters: Filters;
   manufacturers: { name: string; label_count: number }[];
 }) {
-  const query = toQuery(search, filters);
+  const router = useRouter();
+  const address = (query: Record<string, string>) => {
+    const text = new URLSearchParams(query).toString();
+    return `/medications${text && `?${text}`}${hash}`;
+  };
+
+  function apply(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const chosen = new FormData(event.currentTarget);
+    router.push(
+      address(
+        toQuery(
+          readFilters(Object.fromEntries(chosen) as Record<string, string>),
+        ),
+      ),
+    );
+  }
+
   const narrowed = filters.kind || filters.form || filters.manufacturer;
   return (
     <>
@@ -25,10 +50,7 @@ export function MedicationFilters({
           {([undefined, "otc", "prescription"] as const).map((option) => (
             <li key={option ?? "all"}>
               <Link
-                href={{
-                  pathname: "/medications",
-                  query: toQuery(search, { ...filters, category: option }),
-                }}
+                href={address(toQuery({ ...filters, category: option }))}
                 aria-current={option === filters.category || undefined}
                 className="block rounded-full px-4 py-2.5 font-semibold text-muted hover:text-ink aria-[current]:bg-page aria-[current]:text-ink aria-[current]:shadow-sm sm:px-5"
               >
@@ -38,14 +60,14 @@ export function MedicationFilters({
           ))}
         </ul>
       </nav>
-      <Form
+      <form
         // A new address starts the menus over, so they always show what is applied.
-        key={JSON.stringify(query)}
+        key={JSON.stringify(filters)}
         action="/medications"
+        onSubmit={apply}
         aria-label="Filter medications"
         className="mt-5 flex flex-wrap items-end gap-3"
       >
-        {search && <input type="hidden" name="search" value={search} />}
         {filters.category && (
           <input type="hidden" name="type" value={filters.category} />
         )}
@@ -78,16 +100,13 @@ export function MedicationFilters({
         </button>
         {narrowed && (
           <Link
-            href={{
-              pathname: "/medications",
-              query: toQuery(search, { category: filters.category }),
-            }}
+            href={address(toQuery({ category: filters.category }))}
             className="flex h-12 items-center px-3 font-semibold text-accent hover:underline"
           >
             Clear filters
           </Link>
         )}
-      </Form>
+      </form>
       <p className="mt-4 max-w-prose text-sm text-muted">
         Labels don’t say whether a product is a brand. Here, a store brand is
         sold by CVS, Walgreens or Walmart, and a generic is sold under the name

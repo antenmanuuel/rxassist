@@ -31,6 +31,8 @@ test("the saved results have the shape the page reads", () => {
 test("the current settings and the judged runs can be found", () => {
   expect(current("validation")?.pipeline).toBe("workflow");
   expect(judgedRun("validation", "Sonnet 5.6")?.judge).toBe("Opus 5.6");
+  // The headline numbers. Without this run they would silently disappear.
+  expect(current("test")?.judge).toBe("Opus 5.6");
   expect(runTitle(current("comparison")!)).toBe(
     "Sonnet 5.6, workflow, Comparison",
   );

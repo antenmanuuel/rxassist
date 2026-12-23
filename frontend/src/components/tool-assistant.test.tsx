@@ -6,6 +6,8 @@ import type { AssistantAnswer, AssistantStreamEvent } from "@/lib/assistant";
 
 import { ToolAssistant } from "./tool-assistant";
 
+const gpt = Promise.resolve({ assistant: "GPT", company: "OpenAI" });
+
 const result: AssistantAnswer = {
   type: "assistant_answer",
   need: "nothing",
@@ -71,13 +73,13 @@ afterEach(() => {
 });
 
 async function ask(question = "Compare them near 60603") {
-  render(<ToolAssistant />);
+  render(<ToolAssistant writer={gpt} />);
   await userEvent.type(screen.getByLabelText("Your question"), question);
   await userEvent.click(screen.getByRole("button", { name: "Ask" }));
 }
 
 test("an example fills the question and costs nothing yet", async () => {
-  render(<ToolAssistant />);
+  render(<ToolAssistant writer={gpt} />);
   await userEvent.click(screen.getByRole("button", { name: /Jantoven/ }));
 
   expect(screen.getByLabelText("Your question")).toHaveProperty(
@@ -156,4 +158,11 @@ test("says when a visitor reached the limit", async () => {
   fetchMock.mockResolvedValue(new Response("", { status: 429 }));
   await ask();
   await screen.findByText(/several questions in a short time/);
+});
+
+test("says which company receives the question", async () => {
+  render(<ToolAssistant writer={gpt} />);
+  expect(
+    await screen.findByText(/Your question goes to GPT, made by OpenAI/),
+  ).toBeInTheDocument();
 });

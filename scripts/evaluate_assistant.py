@@ -1,11 +1,12 @@
-"""Measure which tools the assistant chooses. Makes paid Claude calls.
+"""Measure which tools the assistant chooses. Makes paid calls.
 
 uv run python scripts/evaluate_assistant.py evaluation/questions-assistant.json --output out.json
 """
 
 import asyncio
 
-from rxassist_agent.assistant import Assistant, create_model
+from rxassist_agent.assistant import Assistant
+from rxassist_agent.chat_models import create_model
 from rxassist_agent.evaluation import run
 from rxassist_api.tools import open_tools
 from rxassist_core.config import get_settings

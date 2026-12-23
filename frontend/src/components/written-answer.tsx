@@ -14,6 +14,9 @@ import {
   toPlainText,
 } from "@/lib/answers";
 import { nameIngredients } from "@/lib/format";
+import type { Writer } from "@/lib/writer";
+
+import { WriterText } from "./writer-text";
 
 const stages: { value: Stage; name: string }[] = [
   { value: "searching", name: "Finding the passages" },
@@ -27,11 +30,21 @@ export type Failure = FailureReason | "too_many";
 export const failures: Record<Failure, string> = {
   too_many: "You’ve asked several questions in a short time.",
   search_unavailable: "The labels can’t be searched right now.",
-  claude_unavailable: "The writing service can’t be reached right now.",
+  model_unavailable: "The writing service can’t be reached right now.",
   spending_limit: "This month’s budget for written answers is used up.",
   refused: "The writing service declined this question.",
   unusable: "The answer arrived incomplete, so it isn’t shown.",
 };
+
+export function WrittenBy({ writer }: { writer: Promise<Writer | null> }) {
+  return (
+    <WriterText writer={writer}>
+      {(known) =>
+        known ? `Written by ${known.assistant}, an AI.` : "Written by an AI."
+      }
+    </WriterText>
+  );
+}
 
 type State =
   | { step: "idle" }
@@ -43,9 +56,11 @@ type State =
 export function WrittenAnswer({
   question,
   matchMedication,
+  writer,
 }: {
   question: string;
   matchMedication: boolean;
+  writer: Promise<Writer | null>;
 }) {
   const [state, setState] = useState<State>({ step: "idle" });
   const request = useRef<AbortController | null>(null);
@@ -55,7 +70,7 @@ export function WrittenAnswer({
     const controller = new AbortController();
     request.current = controller;
     setState({ step: "working", stage: "searching" });
-    let last: State = { step: "failed", reason: "claude_unavailable" };
+    let last: State = { step: "failed", reason: "model_unavailable" };
     try {
       const response = await fetch("/api/answers", {
         method: "POST",
@@ -97,7 +112,9 @@ export function WrittenAnswer({
         <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-5">
           <div>
             <h2 className="text-2xl font-extrabold tracking-[-0.02em] sm:text-3xl">
-              Have Claude explain it
+              <WriterText writer={writer}>
+                {(known) => `Have ${known?.assistant ?? "an AI"} explain it`}
+              </WriterText>
             </h2>
             <p className="mt-2 max-w-xl text-lg text-muted">
               It reads these labels, answers in plain words, and shows the label
@@ -111,7 +128,9 @@ export function WrittenAnswer({
       )}
       <div aria-live="polite">
         {state.step === "working" && <Progress stage={state.stage} />}
-        {state.step === "done" && <Result answer={state.answer} />}
+        {state.step === "done" && (
+          <Result answer={state.answer} writer={writer} />
+        )}
         {state.step === "failed" && (
           <p className="text-xl font-semibold">
             {failures[state.reason]}{" "}
@@ -177,12 +196,25 @@ function Progress({ stage }: { stage: Stage }) {
   );
 }
 
-function Result({ answer }: { answer: Answer }) {
+function Result({
+  answer,
+  writer,
+}: {
+  answer: Answer;
+  writer: Promise<Writer | null>;
+}) {
   if (answer.decision === "personal_advice") {
     return (
       <Message title="This one is for your doctor or pharmacist">
         It asks what to do in a personal situation, and a label can’t answer
         that. The passages below show what the labels say in general.
+      </Message>
+    );
+  }
+  if (answer.decision === "which_medicine") {
+    return (
+      <Message title="Which medicine?">
+        The amount is different for each one. Add the name from the package.
       </Message>
     );
   }
@@ -208,8 +240,8 @@ function Result({ answer }: { answer: Answer }) {
       <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 border-t border-ink/10 pt-6">
         <CopyButton answer={answer} />
         <p className="max-w-2xl flex-1 basis-72 text-muted">
-          Written by Claude, an AI. Each quote was found in the label, but the
-          wording around it can still be wrong. Not medical advice.
+          <WrittenBy writer={writer} /> Each quote was found in the label, but
+          the wording around it can still be wrong. Not medical advice.
         </p>
       </div>
     </>

@@ -571,6 +571,28 @@
         }
       }
     },
+    "/api/v1/writer": {
+      "get": {
+        "tags": [
+          "answers"
+        ],
+        "summary": "Which AI writes the answers",
+        "description": "So that a page can say where a question goes before someone asks it.",
+        "operationId": "writer_api_v1_writer_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WriterInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/answers": {
       "post": {
         "tags": [
@@ -1147,7 +1169,8 @@
         "enum": [
           "answer",
           "not_in_labels",
-          "personal_advice"
+          "personal_advice",
+          "which_medicine"
         ],
         "title": "Decision"
       },
@@ -1176,7 +1199,7 @@
             "type": "string",
             "enum": [
               "search_unavailable",
-              "claude_unavailable",
+              "model_unavailable",
               "spending_limit",
               "refused",
               "unusable"
@@ -1589,6 +1612,7 @@
           "nothing",
           "options",
           "ask_first",
+          "which_medicine",
           "emergency",
           "crisis"
         ],
@@ -2538,6 +2562,26 @@
           "source_url"
         ],
         "title": "VersionItem"
+      },
+      "WriterInfo": {
+        "properties": {
+          "assistant": {
+            "type": "string",
+            "title": "Assistant",
+            "description": "What people call the model, such as Claude"
+          },
+          "company": {
+            "type": "string",
+            "title": "Company",
+            "description": "Who receives the question"
+          }
+        },
+        "type": "object",
+        "required": [
+          "assistant",
+          "company"
+        ],
+        "title": "WriterInfo"
       }
     }
   }

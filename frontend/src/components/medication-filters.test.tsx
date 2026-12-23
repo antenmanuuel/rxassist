@@ -1,44 +1,41 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
 
 import { MedicationFilters } from "./medication-filters";
 
-vi.mock("next/form", () => ({
-  default: (props: React.ComponentProps<"form">) => <form {...props} />,
-}));
+const push = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
 const manufacturers = [{ name: "CVS", label_count: 18 }];
 
-test("applying a filter keeps the search and the type", () => {
+test("applying a filter keeps the search and the type", async () => {
   render(
     <MedicationFilters
-      search="pain"
+      hash="#pain"
       filters={{ category: "otc", kind: "store", manufacturer: "CVS" }}
       manufacturers={manufacturers}
     />,
   );
-  const form = screen.getByRole<HTMLFormElement>("form");
-  expect(Object.fromEntries(new FormData(form))).toEqual({
-    search: "pain",
-    type: "otc",
-    kind: "store",
-    form: "",
-    manufacturer: "CVS",
-  });
+  await userEvent.selectOptions(screen.getByLabelText("Form"), "tablet");
+  await userEvent.click(screen.getByRole("button", { name: "Apply" }));
+  expect(push).toHaveBeenCalledExactlyOnceWith(
+    "/medications?type=otc&kind=store&form=tablet&manufacturer=CVS#pain",
+  );
   // Changing the type keeps the filters, and clearing them keeps the type.
   expect(screen.getByRole("link", { name: "Prescription" })).toHaveAttribute(
     "href",
-    "/medications?search=pain&type=prescription&kind=store&manufacturer=CVS",
+    "/medications?type=prescription&kind=store&manufacturer=CVS#pain",
   );
   expect(screen.getByRole("link", { name: "Clear filters" })).toHaveAttribute(
     "href",
-    "/medications?search=pain&type=otc",
+    "/medications?type=otc#pain",
   );
 });
 
 test("there is nothing to clear without a filter", () => {
   render(
-    <MedicationFilters search="" filters={{}} manufacturers={manufacturers} />,
+    <MedicationFilters hash="" filters={{}} manufacturers={manufacturers} />,
   );
   expect(screen.queryByRole("link", { name: "Clear filters" })).toBeNull();
 });

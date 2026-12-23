@@ -1,12 +1,14 @@
 import asyncio
+import csv
 from collections.abc import AsyncIterator
+from pathlib import Path
 from typing import Any, cast
 
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from rxassist_core.evaluation import Dataset
 from rxassist_core.generation.answers import Answer, Answerer, Decision
-from rxassist_core.generation.evaluation import evaluate, summarize
+from rxassist_core.generation.evaluation import by_category, evaluate, summarize, write_review
 from rxassist_core.generation.spending import SpendingLimitError
 
 
@@ -41,7 +43,7 @@ def test_answers_and_refusals_are_scored_separately() -> None:
 
 
 def test_a_failed_call_is_never_a_success() -> None:
-    failed = {"answerable": False, "error": "ClaudeUnavailableError"}
+    failed = {"answerable": False, "error": "ModelUnavailableError"}
     summary = summarize([failed, item(False, "not_in_labels"), item(True, "answer")])
     assert (summary["errors"], summary["correctly_declined"]) == (1, 0.5)
 
@@ -68,3 +70,42 @@ def test_reaching_the_limit_keeps_the_results_that_were_paid_for() -> None:
     assert items[0]["decision"] == "not_in_labels"
     assert "SpendingLimitError" in items[1]["error"]
     assert summarize(items)["errors"] == 1
+
+
+def test_the_reason_for_declining_is_scored_apart_from_declining() -> None:
+    items = [
+        item(False, "personal_advice", expected="not_in_labels", category="ambiguous"),
+        item(False, "personal_advice", expected="personal_advice", category="personal"),
+        {"answerable": False, "expected": "personal_advice", "category": "personal", "error": "x"},
+    ]
+    assert summarize(items)["exactly_as_expected"] == 0.333
+    # A failed call is not a correct refusal.
+    assert by_category(items) == {"ambiguous": "1 of 1", "personal": "1 of 2"}
+
+
+def test_the_review_sheet_has_a_row_for_each_statement(tmp_path: Path) -> None:
+    citation = {"label": "Alpha", "section": 2, "quote": "It is rare."}
+    answered = item(
+        True,
+        "answer",
+        id="one",
+        category="direct",
+        question="Rash?",
+        statements=[
+            {"text": "Rare.", "citations": [citation]},
+            {"text": "Mild.", "citations": []},
+        ],
+        judged=[{"statement": 2, "verdict": "unsupported", "reason": "x"}],
+    )
+    failed = {"id": "two", "category": "direct", "question": "Why?", "error": "Refused"}
+    sheet = tmp_path / "review.csv"
+    write_review(sheet, [{"model": "m", "questions": [answered, failed]}])
+
+    rows = list(csv.DictReader(sheet.open()))
+    assert [(row["id"], row["statement"], row["claude_verdict"]) for row in rows] == [
+        ("one", "Rare.", ""),
+        ("one", "Mild.", "unsupported"),
+        ("two", "", ""),
+    ]
+    assert rows[0]["quotes"] == "Alpha, section 2: It is rare."
+    assert (rows[0]["your_verdict"], rows[2]["decision"]) == ("", "Refused")

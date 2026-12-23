@@ -1,6 +1,6 @@
 """Measure whether the assistant chooses the right tools: `scripts/evaluate_assistant.py`
 
-Every run makes paid Claude calls. They count towards the monthly spending limit.
+Every run makes paid calls. They count towards the monthly spending limit.
 """
 
 import argparse
@@ -16,18 +16,18 @@ from typing import Any, Literal
 from pydantic import BaseModel
 
 from rxassist_agent.assistant import Assistant, AssistantAnswer, ToolFinished, ToolStarted
-from rxassist_core.generation.claude import (
-    ClaudeRefusedError,
-    ClaudeUnavailableError,
+from rxassist_core.generation.spending import SpendingLimitError
+from rxassist_core.generation.writer import (
+    ModelRefusedError,
+    ModelUnavailableError,
     UnusableOutputError,
 )
-from rxassist_core.generation.spending import SpendingLimitError
 
 # Questions answered at the same time.
 PARALLEL = 4
 FAILURES = (
-    ClaudeRefusedError,
-    ClaudeUnavailableError,
+    ModelRefusedError,
+    ModelUnavailableError,
     SpendingLimitError,
     TimeoutError,
     UnusableOutputError,

@@ -13,7 +13,7 @@ from test_answers import EqualReranker, add_headache_product, passage
 
 from rxassist_core.config import Settings
 from rxassist_core.generation.answers import Answer, Decision, Stage
-from rxassist_core.generation.claude import Claude
+from rxassist_core.generation.writer import Writer
 from rxassist_core.retrieval.indexing import index_version
 from rxassist_core.retrieval.search import Searcher
 from rxassist_core.retrieval.word_index import OpenSearchIndex
@@ -124,8 +124,8 @@ def run(
             searcher = Searcher(
                 WordEmbedder(), word_index, EqualReranker(), index_version(settings)
             )
-            claude = Claude(fake_client(handle), engine, settings)
-            workflow = Workflow(engine, searcher, claude, min_score)
+            writer = Writer(fake_client(handle), engine, settings)
+            workflow = Workflow(engine, searcher, writer, min_score)
             return [event async for event in workflow.answer(question)]
         finally:
             await word_index.close()
@@ -187,6 +187,27 @@ def test_a_person_is_needed_and_claude_is_not_asked(database: str) -> None:
     answer = events[-1]
     assert isinstance(answer, Answer)
     assert answer.decision is Decision.PERSONAL_ADVICE
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("question", ["How many can I take?", "How many Unknownol can I take?"])
+def test_an_amount_without_a_known_medicine_is_asked_back(database: str, question: str) -> None:
+    events, requests = run(database, question)
+
+    assert requests == []
+    answer = events[-1]
+    assert isinstance(answer, Answer)
+    assert (answer.decision, answer.passages) == (Decision.WHICH_MEDICINE, [])
+
+
+@pytest.mark.integration
+def test_an_amount_of_a_named_medicine_is_searched(database: str) -> None:
+    # Too weak for the test reranker, but it was searched and not asked back.
+    events, _ = run(database, "How much Beta can I take?", min_score=2)
+
+    answer = events[-1]
+    assert isinstance(answer, Answer)
+    assert (answer.decision, answer.medications) == (Decision.NOT_IN_LABELS, ["Betaine"])
 
 
 @pytest.mark.integration

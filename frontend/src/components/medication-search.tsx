@@ -1,6 +1,5 @@
 "use client";
 
-import Form from "next/form";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 
@@ -89,9 +88,13 @@ export function MedicationSearch({
       if (chosen) open(chosen);
       return;
     }
-    close();
-    if (!asks) return;
     event.preventDefault();
+    close();
+    if (!asks) {
+      // Only the part after "#" changes, so the filters stay and no server sees the text.
+      window.location.hash = encodeURIComponent(value.trim());
+      return;
+    }
     if (match) return open(match);
     if (!value.trim()) return;
     if (window.location.pathname === "/search") {
@@ -118,7 +121,7 @@ export function MedicationSearch({
   }
 
   return (
-    <Form
+    <form
       action="/medications"
       role="search"
       onSubmit={submit}
@@ -133,9 +136,8 @@ export function MedicationSearch({
         }`}
       >
         <input
-          // Without a name, a form sent before the page is ready leaves a question out
-          // of the address.
-          name={asks ? undefined : "search"}
+          // Without a name, a form sent before the page is ready leaves the text out of the
+          // address.
           type="search"
           value={value}
           onChange={(event) => {
@@ -218,6 +220,6 @@ export function MedicationSearch({
         {items &&
           (items.length === 1 ? "1 suggestion" : `${items.length} suggestions`)}
       </p>
-    </Form>
+    </form>
   );
 }

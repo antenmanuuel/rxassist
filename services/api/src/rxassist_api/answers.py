@@ -8,13 +8,15 @@ from pydantic import BaseModel, Field
 
 from rxassist_api.dependencies import AnswererDependency
 from rxassist_api.search import QuestionText
+from rxassist_core.config import get_settings
 from rxassist_core.generation.answers import Answer, Decision, Stage
-from rxassist_core.generation.claude import (
-    ClaudeRefusedError,
-    ClaudeUnavailableError,
+from rxassist_core.generation.providers import company_of
+from rxassist_core.generation.spending import SpendingLimitError
+from rxassist_core.generation.writer import (
+    ModelRefusedError,
+    ModelUnavailableError,
     UnusableOutputError,
 )
-from rxassist_core.generation.spending import SpendingLimitError
 from rxassist_core.retrieval.local_model import ModelNotAvailableError
 from rxassist_core.retrieval.search import IndexNotReadyError
 
@@ -76,13 +78,25 @@ class AnswerEvent(BaseModel):
 class FailedEvent(BaseModel):
     type: Literal["failed"] = "failed"
     reason: Literal[
-        "search_unavailable", "claude_unavailable", "spending_limit", "refused", "unusable"
+        "search_unavailable", "model_unavailable", "spending_limit", "refused", "unusable"
     ]
 
 
 AnswerStreamEvent = Annotated[
     ProgressEvent | AnswerEvent | FailedEvent, Field(discriminator="type")
 ]
+
+
+class WriterInfo(BaseModel):
+    assistant: str = Field(description="What people call the model, such as Claude")
+    company: str = Field(description="Who receives the question")
+
+
+@router.get("/writer", summary="Which AI writes the answers")
+async def writer() -> WriterInfo:
+    """So that a page can say where a question goes before someone asks it."""
+    company = company_of(get_settings().answer_model)
+    return WriterInfo(assistant=company.assistant, company=company.name)
 
 
 @router.post(
@@ -104,11 +118,11 @@ async def answer(
                 yield ProgressEvent(stage=event)
     except (IndexNotReadyError, ModelNotAvailableError):
         yield FailedEvent(reason="search_unavailable")
-    except ClaudeUnavailableError:
-        yield FailedEvent(reason="claude_unavailable")
+    except ModelUnavailableError:
+        yield FailedEvent(reason="model_unavailable")
     except SpendingLimitError:
         yield FailedEvent(reason="spending_limit")
-    except ClaudeRefusedError:
+    except ModelRefusedError:
         yield FailedEvent(reason="refused")
     except (UnusableOutputError, TimeoutError):
         yield FailedEvent(reason="unusable")

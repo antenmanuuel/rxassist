@@ -57,9 +57,11 @@ def create_server(
         instructions=INSTRUCTIONS,
         version=version("rxassist-mcp"),
         lifespan=lambda _: open_app(),
-        # Below this level, the SDK logs arguments that can be about someone's health.
         log_level="WARNING",
     )
+    # Below this level, the SDK logs arguments that can be about someone's health. Set here too,
+    # because the level above does nothing in a program that has set up its own logs.
+    logging.getLogger("mcp").setLevel(logging.WARNING)
     # Shared, so that the limits cover tools and resources together.
     guard = guard or Guard(RateLimiter(CALLS_PER_MINUTE))
     add_tools(server, guard)

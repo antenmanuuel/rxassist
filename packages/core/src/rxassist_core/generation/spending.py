@@ -1,4 +1,4 @@
-"""Track what Claude calls cost, and stop before a monthly limit is passed."""
+"""Track what model calls cost, and stop before a monthly limit is passed."""
 
 from dataclasses import dataclass
 from decimal import Decimal
@@ -25,13 +25,30 @@ class Price:
         return (self.input * input_tokens + self.output * output_tokens) / MILLION
 
 
-# From platform.claude.com/docs/en/about-claude/pricing, read on 2026-12-21.
-# Haiku costs more for prompts above 100,000 tokens, which these never reach.
+# Only models in this table can run. Prices are for paid use without caching:
+# - platform.claude.com/docs/en/about-claude/pricing, read on 2026-12-21
+# - developers.openai.com/api/docs/pricing, read on 2026-12-22
+# - ai.google.dev/gemini-api/docs/pricing, read on 2026-12-22
+# Some cost more for prompts above 100,000 tokens or more, which these never reach.
 PRICES = {
     "claude-opus-5-6": Price(Decimal(4), Decimal(20)),
     "claude-sonnet-5-6": Price(Decimal(2), Decimal(10)),
     "claude-haiku-5-5": Price(Decimal("0.10"), Decimal("0.50")),
+    "gpt-6.3-astra": Price(Decimal(8), Decimal(40)),
+    "gpt-6.2-sol": Price(Decimal(2), Decimal(10)),
+    "gpt-6-luna": Price(Decimal("0.10"), Decimal("0.50")),
+    "gemini-4-carbon": Price(Decimal(4), Decimal(20)),
+    # From 2027-01-01. Half as much before, so until then the ledger counts too much.
+    "gemini-3.8-flash": Price(Decimal("1.50"), Decimal("7.50")),
+    "gemini-3.5-flash-lite": Price(Decimal("0.30"), Decimal("2.50")),
 }
+
+
+def price_of(model: str) -> Price:
+    """A model without a known price must not run."""
+    if model not in PRICES:
+        raise ValueError(f"RXASSIST_ANSWER_MODEL can be {', '.join(PRICES)}, not {model}.")
+    return PRICES[model]
 
 
 class SpendingLimitError(Exception):

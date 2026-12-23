@@ -34,8 +34,10 @@ def settings_environment(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     monkeypatch.setenv("RXASSIST_PRELOAD_MODEL", "false")
     monkeypatch.setenv("RXASSIST_OPENSEARCH_URL", "http://127.0.0.1:1")
     monkeypatch.setenv("RXASSIST_REDIS_URL", "redis://127.0.0.1:1/0")
-    # Tests must never spend money, even if .env holds a key.
-    monkeypatch.setenv("RXASSIST_ANTHROPIC_API_KEY", "")
+    # Tests must never spend money, even if .env holds keys.
+    for company in ("ANTHROPIC", "OPENAI", "GOOGLE"):
+        monkeypatch.setenv(f"RXASSIST_{company}_API_KEY", "")
+    monkeypatch.setenv("RXASSIST_ANSWER_MODEL", "")
     get_settings.cache_clear()
     yield
     get_settings.cache_clear()

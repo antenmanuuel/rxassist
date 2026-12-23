@@ -11,9 +11,10 @@ import {
   type Step,
 } from "@/lib/assistant";
 import { MAX_QUESTION } from "@/lib/search";
+import type { Writer } from "@/lib/writer";
 
 import { StoreCard } from "./nearby-stores";
-import { SymptomHelp } from "./symptom-help";
+import { SymptomHelp, WhichMedicine } from "./symptom-help";
 import {
   Button,
   CitedStatement,
@@ -22,7 +23,9 @@ import {
   failures,
   Message,
   Notices,
+  WrittenBy,
 } from "./written-answer";
+import { WriterText } from "./writer-text";
 
 const examples = [
   "Compare the warnings of Advil and Tylenol, and where can I buy them near 60603?",
@@ -37,7 +40,7 @@ type State =
   | { step: "failed"; reason: Failure };
 
 /** Runs only when asked, because each question costs money. */
-export function ToolAssistant() {
+export function ToolAssistant({ writer }: { writer: Promise<Writer | null> }) {
   const id = useId();
   const [question, setQuestion] = useState("");
   const [asked, setAsked] = useState("");
@@ -52,7 +55,7 @@ export function ToolAssistant() {
     setAsked(question.trim());
     setSteps([]);
     setState({ step: "working" });
-    let last: State = { step: "failed", reason: "claude_unavailable" };
+    let last: State = { step: "failed", reason: "model_unavailable" };
     try {
       const response = await fetch("/api/assistant", {
         method: "POST",
@@ -130,8 +133,14 @@ export function ToolAssistant() {
             </button>
           )}
           <p className="flex-1 basis-64 text-muted">
-            Your question goes to Claude, made by Anthropic. Leave out names and
-            other personal details.
+            <WriterText writer={writer}>
+              {(known) =>
+                known
+                  ? `Your question goes to ${known.assistant}, made by ${known.company}.`
+                  : "Your question goes to a company that runs the AI."
+              }
+            </WriterText>{" "}
+            Leave out names and other personal details.
           </p>
         </div>
       </form>
@@ -177,7 +186,7 @@ export function ToolAssistant() {
               <p className="text-xl font-semibold">{failures[state.reason]}</p>
             )}
             {state.step === "done" && (
-              <Result question={asked} result={state.result} />
+              <Result question={asked} result={state.result} writer={writer} />
             )}
           </div>
         </div>
@@ -225,13 +234,16 @@ function Trail({ steps, working }: { steps: Step[]; working: boolean }) {
 function Result({
   question,
   result,
+  writer,
 }: {
   question: string;
   result: AssistantAnswer;
+  writer: Promise<Writer | null>;
 }) {
   const { answer, stores, histories, danger_signs: signs } = result;
+  if (result.need === "which_medicine") return <WhichMedicine />;
   if (result.need !== "nothing") {
-    // The same messages as the search page. The question never reached Claude.
+    // The same messages as the search page. The question never reached the model.
     return (
       <SymptomHelp
         question={question}
@@ -310,8 +322,8 @@ function Result({
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 border-t border-ink/10 pt-6">
             <CopyButton answer={answer} />
             <p className="max-w-2xl flex-1 basis-72 text-muted">
-              Written by Claude, an AI. Each quote was found in the label, but
-              the wording around it can still be wrong. Not medical advice.
+              <WrittenBy writer={writer} /> Each quote was found in the label,
+              but the wording around it can still be wrong. Not medical advice.
             </p>
           </div>
         </section>

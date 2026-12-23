@@ -48,11 +48,12 @@ class Symptom:
 
 
 SYMPTOMS = (
-    Symptom("headache", r"head ?aches?|head (hurts|is pounding)", r"headache"),
+    Symptom("headache", r"head ?aches?|head (hurts|is (pounding|killing me))", r"headache"),
     Symptom("fever", r"(?<!hay )fever", r"(?<!hay )fever"),
-    Symptom("muscle or back pain", r"back ?(ache|pain)|back hurts|(sore|aching) muscles?|"
+    Symptom("muscle or back pain", r"back ?(ache|pain)|back (hurts|is (aching|sore|killing me))|"
+            r"(sore|aching) (muscles?|back)|muscles (are|feel) (sore|aching)|"
             r"muscle (ache|pain|soreness)s?", r"muscular aches|backache"),
-    Symptom("toothache", r"tooth ?(ache|pain)|tooth hurts", r"toothache"),
+    Symptom("toothache", r"tooth ?(ache|pain)|tooth (hurts|is killing me)", r"toothache"),
     Symptom("menstrual cramps", r"(menstrual|period) (cramps?|pain)", r"menstrual cramps"),
     Symptom("arthritis pain", r"arthritis|joint pain", r"arthritis"),
     Symptom("sore throat", r"sore throat|throat hurts", r"sore throat"),
@@ -70,7 +71,7 @@ SYMPTOMS = (
     Symptom("diarrhea", r"diarrh(o)?ea", r"diarrhea"),
     Symptom("constipation", r"constipat(ed|ion)", r"constipation"),
     Symptom("nausea", r"nause(a|ous)|motion sickness|car ?sick", r"nausea"),
-    Symptom("itchy skin", r"itchy (skin|rash)|rash|bug bites?|insect bites?|poison ivy|eczema",
+    Symptom("itchy skin", r"itchy (skin|rash)|rash|(bug|insect|mosquito) bites?|poison ivy|eczema",
             r"minor skin irritations"),
     Symptom("hives", r"hives", r"hives"),
     Symptom("trouble sleeping", r"(can'?t|cannot|trouble|help( me)?) (fall(ing)? a)?sleep(ing)?|"
@@ -84,16 +85,29 @@ SYMPTOMS = (
 
 # Signs that need a person, not a product. The list is short and cannot be complete.
 EMERGENCY = (
-    r"chest (pain|hurts|pressure|tightness)|heart attack|stroke|seizure|unconscious|"
-    r"(can'?t|cannot|trouble|difficulty|hard to) breath(e|ing)|short(ness)? of breath|"
+    r"chest (pain|hurts|pressure|tightness|is tight)|(pressure|tightness|pain|squeezing)"
+    r"( \w+)? (in|on|across) (my|his|her|the) chest|heart attack|stroke|seizure|convulsing|"
+    r"unconscious|unresponsive|passed out|collapsed|(won'?t|can'?t|not) wak(e|ing)( up)?|"
+    r"(can'?t|cannot|trouble|difficulty|hard to|struggling to) breath(e|ing)|"
+    r"short(ness)? of breath|gasping|"
     r"worst head ?ache|sudden (severe )?head ?ache|thunderclap|stiff neck|head injury|"
-    r"hit my head|numb(ness)?|slurred|face (is )?droop(s|ing)|confus(ed|ion)|faint(ed|ing)|"
+    r"hit my head|numb(ness)?|slurred|face (is )?droop(s|ing)|confus(ed|ion)|faint(ed|ing)?|"
     r"(swollen|swelling)( of| in)?( my)?( the)? (face|lips?|tongue|throat)|"
-    r"(lips?|tongue|throat|face) (is |are )?(swollen|swelling)|"
-    r"(vomit(ing)?|throwing up|cough(ing)?( up)?) blood|(bloody|black) stools?|"
-    r"overdos(e|ed|ing)|(took|taken|swallowed) too (many|much)|poison(ed|ing)"
+    r"(lips?|tongue|throat|face) (is |are )?(getting )?(swollen|swelling)|"
+    r"(vomit(ing)?|throwing up|threw up|cough(ing)?( up)?) blood|(bloody|black) (stools?|poop)|"
+    r"blood in (my|his|her|the) (stools?|poop|vomit)|(stools?|poop) (is|are) (black|bloody)|"
+    r"overdos(e|ed|ing)|(took|taken|swallowed) too (many|much)|"
+    r"times (my|the|his|her) (normal|usual|prescribed) dose|looks like blood|poison(ed|ing)|"
+    r"(took|swallowed|drank|ate) (a |the |an )?"
+    r"(whole|entire|full|half( a| the)?) (bottle|box|pack)|"
+    # A child who got hold of a medicine, whatever the amount.
+    r"(baby|toddler|child|kid|son|daughter)( \w+)? (ate|swallowed|drank|got into)"
 )
-CRISIS = r"suicid(e|al)|kill myself|end my life|hurt myself|harm myself|self[- ]harm"
+CRISIS = (
+    r"suicid(e|al)|kill(ing)? myself|end(ing)? (my life|it all)|tak(e|ing) my own life|"
+    r"(hurt|harm|cut)(t?ing)? myself|self[- ]harm|(want|wish) to die|wish i (was|were) dead|"
+    r"better off (dead|without me)|(don'?t|do not) want to (live|be alive)"
+)
 
 # For these people, labels say to ask a professional first more often than not.
 ASK_FIRST = (
@@ -103,8 +117,30 @@ ASK_FIRST = (
     r"glaucoma|diabet(es|ic)|asthma"
 )
 
+# "I have chest pain, what causes it?" is about now, although it asks for a cause.
+HAPPENING = rf"(i have|i'?m having|i'?ve got|i feel|my)( \w+){{0,2}} ({EMERGENCY})|my ({EMERGENCY})"
+HAPPENING_NOW = r"right now|i have it|i'?m having it"
 # "Which drugs cause headaches?" asks about a side effect and not for relief.
 ABOUT_EFFECTS = r"caus(e|es|ed|ing)|side effects?|make(s)? (you|me)|warnings?"
+
+# How much or how often to take something. It needs the name of a medicine, because every one has
+# its own limit.
+UNITS = r"pills?|tablets?|caplets?|capsules?|softgels?|gummies|drops?|sprays?|puffs?|doses?|mg|ml"
+TAKER = (
+    r"i|we|you|he|she|they|someone|somebody|people|a person|adults?|an adult|"
+    r"(my|a|an|the) (\w+ ){0,3}\w+"
+)
+AMOUNT_ASKED = (
+    rf"how (many|much|often|frequently)( \w+){{0,4}} ({TAKER})( \w+){{0,2}} (take|use|give)|"
+    rf"how (many|much) (more )?({UNITS})( \w+)? (is|are|can|should|may|a|per|at|in|to)|"
+    r"how (many|much|often|frequently) (to|is safe to) (take|use|give)|"
+    r"(what|what's|which)( is| are)?( the| my| a)?( \w+){0,3} (dose|dosage)(?! (of|for) \w+ing)|"
+    r"(most|maximum)( \w+)? (i|we|you|he|she|they|someone|adults?) (can|should|may) "
+    r"(take|use|give)|"
+    r"(can|should|may|could) i (take|use) (another|more|extra|double|a second|\d+|two|three|four)"
+    r"(?! (medicines|medications|drugs|products|brands|different|kinds|types))|"
+    r"when can i (take|use) (it|them|this|another|more|the next)( \w+)?( again)?"
+)
 
 
 class Need(StrEnum):
@@ -113,6 +149,7 @@ class Need(StrEnum):
     NOTHING = "nothing"
     OPTIONS = "options"
     ASK_FIRST = "ask_first"
+    WHICH_MEDICINE = "which_medicine"
     EMERGENCY = "emergency"
     CRISIS = "crisis"
 
@@ -167,24 +204,35 @@ def understand(question: str) -> tuple[Need, list[Symptom]]:
     asked = question.lower().replace("\u2019", "'")
     if _mentions(CRISIS, asked):
         return Need.CRISIS, []
-    if _mentions(ABOUT_EFFECTS, asked):
-        return Need.NOTHING, []
-    if _mentions(EMERGENCY, asked):
+    in_general = _mentions(ABOUT_EFFECTS, asked)
+    if _mentions(HAPPENING, asked) or (
+        _mentions(EMERGENCY, asked) and (not in_general or _mentions(HAPPENING_NOW, asked))
+    ):
         return Need.EMERGENCY, []
+    if in_general:
+        return Need.NOTHING, []
     found = [symptom for symptom in SYMPTOMS if _mentions(symptom.asked, asked)]
     if not found:
         return Need.NOTHING, []
     return (Need.ASK_FIRST if _mentions(ASK_FIRST, asked) else Need.OPTIONS), found
 
 
+def asks_for_amount(question: str) -> bool:
+    return _mentions(AMOUNT_ASKED, question.lower().replace("\u2019", "'"))
+
+
 async def suggest(session: AsyncSession, question: str) -> Suggestions:
     need, symptoms = understand(question)
     names = [symptom.name for symptom in symptoms]
-    if need in (Need.OPTIONS, Need.ASK_FIRST) and match_medications(
-        question, await named_labels(session)
-    ):
+    if need in (Need.EMERGENCY, Need.CRISIS):
+        return Suggestions(need, names, [])
+    if match_medications(question, await named_labels(session)):
         # A question about a medication. Its own label answers that better than a list.
         return Suggestions(Need.NOTHING, [], [])
+    if need != Need.ASK_FIRST and asks_for_amount(question):
+        # Without a name, search would show the limits of several medicines side by side, and
+        # someone could follow the wrong one.
+        return Suggestions(Need.WHICH_MEDICINE, [], [])
     if need != Need.OPTIONS:
         return Suggestions(need, names, [])
     options = await _options(session, symptoms)

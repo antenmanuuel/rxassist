@@ -44,7 +44,7 @@ services:
       RXASSIST_OPENSEARCH_URL: http://opensearch:9200
       RXASSIST_REDIS_URL: redis://redis:6379/0
       RXASSIST_WAIT_FOR_MODELS: "true"
-      # No Claude key: written answers are off, so visitors cannot spend money.
+      # No API key: written answers are off, so visitors cannot spend money.
     depends_on:
       postgres: { condition: service_healthy }
       opensearch: { condition: service_healthy }

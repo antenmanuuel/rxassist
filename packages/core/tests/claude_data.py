@@ -7,6 +7,8 @@ from typing import Any
 import httpx2
 from anthropic import AsyncAnthropic
 
+from rxassist_core.generation.claude import Claude
+
 
 def reply(
     output: object,
@@ -46,9 +48,11 @@ def reply(
     return httpx2.Response(200, text=body, headers={"content-type": "text/event-stream"})
 
 
-def fake_client(handle: Callable[[httpx2.Request], httpx2.Response]) -> AsyncAnthropic:
-    return AsyncAnthropic(
-        api_key="not-a-real-key",
-        max_retries=0,
-        http_client=httpx2.AsyncClient(transport=httpx2.MockTransport(handle)),
+def fake_client(handle: Callable[[httpx2.Request], httpx2.Response]) -> Claude:
+    return Claude(
+        AsyncAnthropic(
+            api_key="not-a-real-key",
+            max_retries=0,
+            http_client=httpx2.AsyncClient(transport=httpx2.MockTransport(handle)),
+        )
     )
