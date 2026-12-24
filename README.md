@@ -68,7 +68,7 @@ RxAssist finds the source first, answers only from it, and checks each quote in 
 
 ## Run it locally
 
-Requires [uv](https://docs.astral.sh/uv/), Node.js 22.12 or newer and pnpm. Docker is optional.
+Requires [uv](https://docs.astral.sh/uv/), Node.js 22.22.2+, 24.15+ or 26+, and pnpm 11. Docker is optional.
 
 Download the project first, and run everything from its folder:
 
