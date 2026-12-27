@@ -190,7 +190,10 @@ def test_a_person_is_needed_and_claude_is_not_asked(database: str) -> None:
 
 
 @pytest.mark.integration
-@pytest.mark.parametrize("question", ["How many can I take?", "How many Unknownol can I take?"])
+@pytest.mark.parametrize(
+    "question",
+    ["How many can I take?", "How many Unknownol can I take?", "How many Alphaene can I take?"],
+)
 def test_an_amount_without_a_known_medicine_is_asked_back(database: str, question: str) -> None:
     events, requests = run(database, question)
 

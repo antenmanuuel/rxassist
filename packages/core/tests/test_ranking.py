@@ -77,6 +77,17 @@ def test_brands_lead_to_their_own_label_or_to_the_ingredient(
     assert match_medications(question, STORE) == expected
 
 
+def test_a_misspelled_ingredient_is_found_next_to_a_correct_one() -> None:
+    question = "Is sertralin safe with Tylenol?"
+    assert match_medications(question, STORE) == {"acetaminophen": {1}, "sertraline": {3}}
+    assert match_medications(question, STORE, misspelled=False) == {"acetaminophen": {1}}
+
+
+def test_a_known_word_is_not_a_misspelling() -> None:
+    labels = [NamedLabel(1, "trimazone", "Alpha"), NamedLabel(2, "zinc", "Beta", ["Trimazole"])]
+    assert match_medications("Is Trimazole safe?", labels) == {"zinc": {2}}
+
+
 def test_only_helpful_brands_are_shown() -> None:
     brands = ["Acephen", "Feverall", "Mapap", "Tylenol"]
     assert familiar_brands(brands, ["TYLENOL Extra Strength", "Pain relief"]) == ["Tylenol"]

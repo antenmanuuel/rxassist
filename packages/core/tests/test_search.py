@@ -166,12 +166,16 @@ def test_the_reranker_decides_the_final_order(database: str) -> None:
     assert lengths == sorted(lengths)
 
 
-def test_a_named_medication_limits_the_search_to_its_labels(database: str) -> None:
+@pytest.mark.parametrize("name", ["Beta", "betaine", "betiane"])
+def test_a_named_medication_limits_the_search_to_its_labels(database: str, name: str) -> None:
     async def use(engine: AsyncEngine, session: AsyncSession) -> list[SearchOutcome]:
         await index_labels(engine, WordEmbedder(), Settings())
         return [
             await searcher().search(
-                session, "Does Beta cause a rash?", method=SearchMethod.HYBRID, match_medication=on
+                session,
+                f"Does {name} cause a rash?",
+                method=SearchMethod.HYBRID,
+                match_medication=on,
             )
             for on in (True, False)
         ]

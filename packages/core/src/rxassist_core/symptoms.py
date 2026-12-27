@@ -226,7 +226,8 @@ async def suggest(session: AsyncSession, question: str) -> Suggestions:
     names = [symptom.name for symptom in symptoms]
     if need in (Need.EMERGENCY, Need.CRISIS):
         return Suggestions(need, names, [])
-    if match_medications(question, await named_labels(session)):
+    labels = await named_labels(session)
+    if match_medications(question, labels, misspelled=False):
         # A question about a medication. Its own label answers that better than a list.
         return Suggestions(Need.NOTHING, [], [])
     if need != Need.ASK_FIRST and asks_for_amount(question):
@@ -235,6 +236,9 @@ async def suggest(session: AsyncSession, question: str) -> Suggestions:
         return Suggestions(Need.WHICH_MEDICINE, [], [])
     if need != Need.OPTIONS:
         return Suggestions(need, names, [])
+    if match_medications(question, labels):
+        # Only after the checks above: a guessed name is not enough to show an amount.
+        return Suggestions(Need.NOTHING, [], [])
     options = await _options(session, symptoms)
     return Suggestions(
         Need.OPTIONS if options else Need.NOTHING, names, options, find_danger_signs(options)

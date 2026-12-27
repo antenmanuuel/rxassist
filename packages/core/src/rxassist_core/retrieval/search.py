@@ -16,6 +16,7 @@ from rxassist_core.catalog import NamedLabel, current_version, named_labels
 from rxassist_core.models import Chunk, Label, LabelCategory, LabelVersion, Section
 from rxassist_core.retrieval.embedding import Embedder
 from rxassist_core.retrieval.reranking import Reranker
+from rxassist_core.retrieval.spelling import correct
 from rxassist_core.retrieval.word_index import Candidate, WordIndex, WordSearchUnavailableError
 
 # How many sections each search contributes before the lists are combined.
@@ -102,14 +103,21 @@ def fuse(*rankings: Sequence[Candidate]) -> list[Candidate]:
 MORE_BRANDS = ("DayQuil", "Excedrin", "Gas-X", "Neosporin", "NicoDerm", "NyQuil", "Robitussin")
 
 
-def match_medications(question: str, labels: Sequence[NamedLabel]) -> dict[str, set[int]]:
+def match_medications(
+    question: str, labels: Sequence[NamedLabel], *, misspelled: bool = True
+) -> dict[str, set[int]]:
     """Find medications named in a question, with the IDs of their labels.
 
     A brand leads to its own labels. Without any, it leads to labels with the same ingredient,
     because a generic answers a question about Zoloft too. Product titles do not count: many
     are only a description or a store, such as "Laxative" or "Equate".
+
+    Misspelled ingredients count as well, unless `misspelled` is off. Brands do not, because many
+    are one letter away from an ordinary word, such as "Medicone".
     """
     asked = f" {_words(question)} "
+    if misspelled:
+        asked += f"{' '.join(_corrected(asked.split(), labels))} "
     named = [label for label in labels if f" {_words(label.medication)} " in asked]
     brands = {brand for label in labels for brand in label.brand_names}
     for brand in {
@@ -121,6 +129,18 @@ def match_medications(question: str, labels: Sequence[NamedLabel]) -> dict[str, 
     for label in named:
         found.setdefault(label.medication, set()).add(label.label_id)
     return found
+
+
+def _corrected(words: Sequence[str], labels: Sequence[NamedLabel]) -> list[str]:
+    ingredients = {name for label in labels if " " not in (name := _words(label.medication))}
+    known = {
+        word
+        for label in labels
+        for name in (label.medication, label.product, *label.brand_names, *MORE_BRANDS)
+        for word in _words(name).split()
+    }
+    guesses = [correct(word, ingredients) for word in words if word not in known]
+    return [name for name in guesses if name]
 
 
 def _words(text: str) -> str:

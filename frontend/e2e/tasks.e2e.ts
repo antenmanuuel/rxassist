@@ -62,6 +62,22 @@ test("a question never becomes part of an address that a server sees", async ({
   expect(sent.filter((address) => address.includes("zebrafish"))).toEqual([]);
 });
 
+test("a misspelled name limits the search, says so and can be undone", async ({
+  page,
+}) => {
+  await ask(page, "Is a rash common with betiane?");
+  await expect(
+    page.getByText("Showing only labels for Betaine."),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Alpha" })).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Search all labels" }).click();
+
+  await expect(
+    page.getByRole("heading", { name: "Alpha" }).first(),
+  ).toBeVisible();
+});
+
 test("an emergency gets a number to call and no passages", async ({ page }) => {
   await ask(page, "I have chest pain and can't breathe");
 
