@@ -25,6 +25,17 @@ test("finds a medication while typing and opens its label", async ({
   await expect(page.getByText("A rash is common.")).toBeVisible();
 });
 
+test("the list does not replace a search box that someone may be typing in", async ({
+  request,
+}) => {
+  // The page arrives in two parts. A box in the first part, sent again with the second,
+  // would lose the text typed in between.
+  const html = await (await request.get("/medications")).text();
+
+  expect(html).toContain("Alphaine");
+  expect(html.match(/<input[^>]*type="search"/g)).toHaveLength(1);
+});
+
 test("a search result opens the label at its section", async ({ page }) => {
   await ask(page, "Is a rash common with Alpha?");
   const result = page.getByRole("article").first();

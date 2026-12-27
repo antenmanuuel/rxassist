@@ -13,7 +13,6 @@ import { useHash } from "@/lib/use-hash";
 
 import { CategoryBadge } from "./category-badge";
 import { MedicationFilters } from "./medication-filters";
-import { MedicationSearch } from "./medication-search";
 
 type Outcome = { key: string; list: List | null };
 
@@ -59,9 +58,6 @@ export function MedicationList({
   const list = term ? found?.list : everything;
   return (
     <>
-      <div className="mt-8 max-w-2xl">
-        <MedicationSearch key={term} defaultValue={term} />
-      </div>
       <MedicationFilters
         hash={hash}
         filters={filters}

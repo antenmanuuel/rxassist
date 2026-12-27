@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { MedicationList } from "@/components/medication-list";
-import { MedicationSearch } from "@/components/medication-search";
+import { MedicationListSearch } from "@/components/medication-list-search";
 import { listManufacturers, listMedications } from "@/lib/labels";
 import { readFilters } from "@/lib/medication-filters";
 
@@ -18,16 +18,10 @@ export default function MedicationsPage({
       <h1 className="text-5xl font-extrabold tracking-[-0.045em] sm:text-7xl">
         Medications
       </h1>
-      <Suspense
-        fallback={
-          <>
-            <div className="mt-8 max-w-2xl">
-              <MedicationSearch />
-            </div>
-            <p className="mt-12 text-lg text-muted">Loading…</p>
-          </>
-        }
-      >
+      <div className="mt-8 max-w-2xl">
+        <MedicationListSearch />
+      </div>
+      <Suspense fallback={<p className="mt-12 text-lg text-muted">Loading…</p>}>
         <Results searchParams={searchParams} />
       </Suspense>
     </main>
