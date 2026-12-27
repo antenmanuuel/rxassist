@@ -29,6 +29,7 @@ rxassist-evaluate = "rxassist_core.evaluation:main"
 rxassist-evaluate-answers = "rxassist_core.generation.evaluation:main"
 rxassist-index = "rxassist_core.retrieval.indexing:main"
 rxassist-ingest = "rxassist_core.cli:main"
+rxassist-reparse = "rxassist_core.reparsing:main"
 rxassist-stores = "rxassist_core.stores:main"
 
 [build-system]

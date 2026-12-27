@@ -52,7 +52,7 @@ class Label(Base):
 
 
 class LabelVersion(Base):
-    """A published version of a label. Rows are never changed after they are stored."""
+    """A published version of a label. Only reparsing.py changes a row after it is stored."""
 
     __tablename__ = "label_versions"
     __table_args__ = (

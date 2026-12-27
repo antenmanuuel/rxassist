@@ -7,7 +7,7 @@
 | **Fixed steps with LangGraph for label questions** | The order of the safety checks never depends on the model. Comparisons cite both labels | Cannot answer questions that nobody planned a path for |
 | **A separate LangChain assistant that chooses its own tools** | Answers questions with several parts, using the MCP tools | About three times the cost, and the steps can differ between runs |
 | **Fixed rules for symptoms and emergencies**, before any model | The app must not diagnose, recommend or give a dose | Knows 26 symptoms in English. No clinician has reviewed the rules |
-| **Never change a stored label version** | Old citations must stay checkable | More storage |
+| **Never change a stored label version** | Old citations must stay checkable | More storage. A parser fix reaches stored labels only when someone runs `rxassist-reparse --apply` |
 | **Cache reranked searches in Redis for an hour** | Only search was slow with many users | New questions are not faster |
 | **Stay one application.** No message queue, copies or accounts | Loading is rare, and several copies on one computer were measured and not faster | If the computer stops, the site stops |
 | **Let the API key choose the company:** Claude, OpenAI or Google | People can use the account they have. The spending limit and quote checks stay the same | Only Claude was measured. Three SDKs to keep up to date |

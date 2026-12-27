@@ -86,28 +86,10 @@ class LabelIngestor:
                 )
             # Look everything up before opening a transaction, so that a slow service
             # never holds database locks.
-            ingredients = await self._find_ingredients(label)
+            ingredients = await find_ingredients(self._rxnorm, label)
             return await self._store(label, xml, ingredients)
         except (SourceError, SplParseError, LabelConflictError) as error:
             return await self._record_failure(set_id, version, error)
-
-    async def _find_ingredients(self, label: ParsedLabel) -> Ingredients:
-        """Map each active ingredient on the label to RxNorm.
-
-        The substance comes first, because its moiety can have a name that nobody uses:
-        the moiety of bisacodyl is deacetylbisacodyl.
-        """
-        found: Ingredients = {}
-        for active in {item for product in label.products for item in product.active_ingredients}:
-            substance = active.unii and await self._rxnorm.ingredient_for_unii(active.unii)
-            if substance:
-                found[active] = [substance]
-                continue
-            moieties = [await self._rxnorm.ingredient_for_unii(u) for u in active.moiety_uniis]
-            found[active] = [moiety for moiety in moieties if moiety]
-            if not found[active]:
-                logger.warning("RxNorm has no single ingredient for %s", active)
-        return found
 
     async def _store(
         self, label: ParsedLabel, xml: bytes, ingredients: Ingredients
@@ -126,7 +108,7 @@ class LabelIngestor:
                 )
             status: Status = "unchanged" if stored_hash else "stored"
             # RxNorm changes, so what comes from it is refreshed even when the label is the same.
-            medications = await _save_medications(session, ingredients)
+            medications = await save_medications(session, ingredients)
             if status == "stored":
                 session.add(_build_version(label, label_id, xml, content_hash, medications))
             else:
@@ -144,6 +126,25 @@ class LabelIngestor:
         return IngestionResult(set_id, version, "failed", str(error))
 
 
+async def find_ingredients(rxnorm: RxNorm, label: ParsedLabel) -> Ingredients:
+    """Map each active ingredient on the label to RxNorm.
+
+    The substance comes first, because its moiety can have a name that nobody uses:
+    the moiety of bisacodyl is deacetylbisacodyl.
+    """
+    found: Ingredients = {}
+    for active in {item for product in label.products for item in product.active_ingredients}:
+        substance = active.unii and await rxnorm.ingredient_for_unii(active.unii)
+        if substance:
+            found[active] = [substance]
+            continue
+        moieties = [await rxnorm.ingredient_for_unii(unii) for unii in active.moiety_uniis]
+        found[active] = [moiety for moiety in moieties if moiety]
+        if not found[active]:
+            logger.warning("RxNorm has no single ingredient for %s", active)
+    return found
+
+
 async def _lock_label(session: AsyncSession, set_id: UUID) -> int:
     """Create the label if needed, and make other loads of it wait for this one."""
     await session.execute(insert(Label).values(set_id=set_id).on_conflict_do_nothing())
@@ -152,7 +153,7 @@ async def _lock_label(session: AsyncSession, set_id: UUID) -> int:
     ).one()
 
 
-async def _save_medications(session: AsyncSession, ingredients: Ingredients) -> Medications:
+async def save_medications(session: AsyncSession, ingredients: Ingredients) -> Medications:
     """Return the medications for each active ingredient, creating missing ones."""
     by_code = {item.rxcui: item for found in ingredients.values() for item in found}
     if not by_code:
@@ -223,29 +224,37 @@ def _build_version(
         source_xml=xml,
         content_hash=content_hash,
         retrieved_at=datetime.now(UTC),
-        products=[
-            Product(
-                position=position,
-                ndc=product.ndc,
-                name=product.name,
-                generic_name=product.generic_name,
-                dosage_form=product.dosage_form,
-                strength=product.strength,
-                routes=list(product.routes),
-                medications=_medications_in(product, medications),
-            )
-            for position, product in enumerate(label.products, start=1)
-        ],
-        sections=[
-            Section(
-                position=section.position,
-                parent_position=section.parent_position,
-                depth=section.depth,
-                loinc_code=section.loinc_code,
-                number=section.number,
-                title=section.title,
-                text=section.text,
-            )
-            for section in label.sections
-        ],
+        products=build_products(label, medications),
+        sections=build_sections(label),
     )
+
+
+def build_products(label: ParsedLabel, medications: Medications) -> list[Product]:
+    return [
+        Product(
+            position=position,
+            ndc=product.ndc,
+            name=product.name,
+            generic_name=product.generic_name,
+            dosage_form=product.dosage_form,
+            strength=product.strength,
+            routes=list(product.routes),
+            medications=_medications_in(product, medications),
+        )
+        for position, product in enumerate(label.products, start=1)
+    ]
+
+
+def build_sections(label: ParsedLabel) -> list[Section]:
+    return [
+        Section(
+            position=section.position,
+            parent_position=section.parent_position,
+            depth=section.depth,
+            loinc_code=section.loinc_code,
+            number=section.number,
+            title=section.title,
+            text=section.text,
+        )
+        for section in label.sections
+    ]

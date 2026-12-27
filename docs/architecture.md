@@ -90,8 +90,10 @@ erDiagram
     products }o--o{ medications : "has active ingredient"
 ```
 
-PostgreSQL is the source of truth. OpenSearch and Redis can be rebuilt from it. Stored label versions never
-change, so a citation always leads to the same text.
+PostgreSQL is the source of truth. OpenSearch and Redis can be rebuilt from it. The stored original of a
+label version never changes, and neither does its text, so a citation always leads to the same words. The one
+exception is a mistake in the parser: after a fix, `rxassist-reparse` lists every stored version that would now be
+read differently, and changes the text only with `--apply`. Run `rxassist-index` afterwards.
 
 Questions, symptoms and locations are not stored or logged. A test sends rare words through every endpoint,
 then looks for them in the logs, in every table and in Redis. LangSmith tracing stays off, even if a computer
