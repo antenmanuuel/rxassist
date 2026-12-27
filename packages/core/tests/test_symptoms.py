@@ -25,6 +25,8 @@ EVALUATION = Path(__file__).parents[3] / "evaluation"
         # Not a request for relief.
         ("Which drugs cause headaches?", Need.NOTHING, []),
         ("How should tablets be stored?", Need.NOTHING, []),
+        ("What does the Ozempic label say about nausea?", Need.NOTHING, []),
+        ("What is sold for a cough, and what do the labels warn about?", Need.OPTIONS, ["cough"]),
         # A person is needed now.
         ("I have the worst headache of my life", Need.EMERGENCY, []),
         ("headache and a stiff neck", Need.EMERGENCY, []),
@@ -39,6 +41,70 @@ def test_a_question_is_understood_with_fixed_rules(
 ) -> None:
     found, symptoms = understand(question)
     assert (found, [symptom.name for symptom in symptoms]) == (need, names)
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "I take Eliquis and have a headache",
+        "i take warfarin what can i take for a headache",
+        "I\u2019m on Xarelto, what helps with back pain?",
+        "I take blood pressure medicine and have a stuffy nose",
+        "I'm on my blood pressure meds and have a cold",
+        "I'm currently taking sertraline and can't sleep, what can I buy?",
+        "My mom takes metformin and has diarrhea",
+        "My husband is on lithium and has a headache",
+        "I was prescribed prednisone and have heartburn",
+        "What can I buy for a cough while taking phenelzine?",
+        "Which headache medicine is safe with Eliquis?",
+        "Taking lisinopril, need something for a cough",
+        "What cough syrup can I take with lisinopril?",
+        "I use insulin and have the flu",
+        "What's good for a headache if you're on Xarelto?",
+        # The name or "my pills" is enough, however the sentence is built.
+        "I'm a Xarelto patient with a headache",
+        "Is there a cold medicine I can have with my heart pills?",
+        "My husband's Parkinson's medication makes no difference to his back pain",
+        # Another product could be the same medicine again.
+        "I take Excedrin for my headaches, is there anything else?",
+        "I took Advil an hour ago and still have a headache",
+        # The medicine is for something else.
+        "I take aspirin for my heart and have a headache",
+        "I take a statin and have muscle pain",
+    ],
+)
+def test_someone_who_takes_a_medicine_should_ask_first(question: str) -> None:
+    assert understand(question)[0] is Need.ASK_FIRST
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "What can I take for a headache?",
+        "what should i take for heartburn",
+        "which medicine i can take for headache",
+        "What do I take for a cold?",
+        "Is there something I take once for allergies?",
+        "I'm on vacation and have a headache",
+        "I'm on my feet all day, what helps with back pain?",
+        "I'm on my period and have period cramps",
+        "I'm taking a flight, what helps with motion sickness?",
+        "I took a walk and now have itchy eyes",
+        "I'm on the night shift and can't sleep",
+        "I use a CPAP and have a stuffy nose",
+        "I took the day off with a fever",
+        "I'm on day two of a cold",
+        "What can I take with food for a headache?",
+    ],
+)
+def test_other_people_still_get_the_list(question: str) -> None:
+    assert understand(question)[0] is Need.OPTIONS
+
+
+def test_taking_a_medicine_does_not_hide_an_emergency_or_a_side_effect() -> None:
+    assert understand("I take warfarin and have the worst headache of my life")[0] is Need.EMERGENCY
+    assert understand("I'm on sertraline and want to end my life")[0] is Need.CRISIS
+    assert understand("I take metformin, does it cause diarrhea?")[0] is Need.NOTHING
 
 
 def test_a_label_must_say_that_it_treats_the_symptom() -> None:

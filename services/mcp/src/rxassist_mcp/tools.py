@@ -48,8 +48,9 @@ GUIDANCE = {
         "danger. Do not discuss products."
     ),
     Need.ASK_FIRST: (
-        "Common products may not be safe for a child, during pregnancy or with some health "
-        "conditions, so none are listed. Tell the person to ask a pharmacist or doctor first."
+        "Common products may not be safe for a child, during pregnancy, with other medicines or "
+        "with some health conditions, so none are listed. Tell the person to ask a pharmacist or "
+        "doctor first."
     ),
     Need.OPTIONS: (
         "Tell the person to talk to a doctor or pharmacist before taking any of these, and to see "

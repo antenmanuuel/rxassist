@@ -85,6 +85,11 @@ def test_only_products_whose_label_names_the_symptom_are_listed(client: TestClie
     [
         ("the worst headache of my life", "emergency"),
         ("I am pregnant and have a headache", "ask_first"),
+        # Whether we have a label for the medicine or not.
+        ("I take alphamine and have a headache", "ask_first"),
+        ("I take unknownol and have a headache", "ask_first"),
+        ("I take alphamine for headaches, is that safe?", "nothing"),
+        ("I take alphamine, can I drink wine?", "nothing"),
         ("Does alphamine help a headache?", "nothing"),
         # A misspelled name counts, but never before these checks.
         ("Does alphamin help a headache?", "nothing"),

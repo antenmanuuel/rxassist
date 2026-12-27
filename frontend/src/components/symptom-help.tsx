@@ -104,8 +104,9 @@ export function SymptomHelp({
           </h2>
           <p className="mt-3 text-lg leading-relaxed">
             Common products for {symptoms} may not be safe for a child, during
-            pregnancy or with some health conditions, so none are listed here.
-            Pharmacists answer questions for free, without an appointment.
+            pregnancy, with other medicines or with some health conditions, so
+            none are listed here. Pharmacists answer questions for free, without
+            an appointment.
           </p>
         </section>
       )}

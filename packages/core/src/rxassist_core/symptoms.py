@@ -117,11 +117,75 @@ ASK_FIRST = (
     r"glaucoma|diabet(es|ic)|asthma"
 )
 
+# Someone who already takes a medicine, whatever its name is. Another product may not be safe with
+# it, or may be the same medicine again. "What can I take?" does not say that.
+MEDICINE = (
+    r"med(s|ication|ications|icine|icines)?|pills?|tablets?|drugs?|thinners?|statins?|insulin|"
+    r"antibiotics?|antidepressants?|steroids?|inhalers?|prescriptions?|beta blockers?|opioids?"
+)
+# After "a", "my" and similar words, only a word for a medicine counts: "my pills", not "my feet".
+SOME_MEDICINE = (
+    rf"((a|an|the|my|his|her|their|our|some|other|several|many|two|three|daily)( \w+){{0,3}} "
+    rf"({MEDICINE})|(?!(a|an|the|my|his|her|their|our|some|other|several|many|two|three|daily|for|"
+    rf"to|with|in|at|on|and|or|if|when|before|after|off|out|up|part|place|care|time|it|this|that|"
+    rf"these|them|nothing|anything|something|one|once|more|less|vacation|holiday|break|food|water|leave|day|"
+    rf"milk|meals?|coffee|sundays?|weekends?|top|foot|hand|sale|time)\b)\w+)"
+)
+# Prescription medicines that often do not mix with products from a drugstore. Names that we have a
+# label for are recognized without this list. It cannot be complete.
+OTHER_MEDICINES = (
+    # Against blood clots
+    r"eliquis|apixaban|xarelto|rivaroxaban|pradaxa|dabigatran|savaysa|edoxaban|brilinta|ticagrelor|"
+    r"effient|prasugrel|enoxaparin|lovenox|heparin|"
+    # Blood pressure and heart
+    r"valsartan|olmesartan|benicar|irbesartan|telmisartan|candesartan|entresto|ramipril|enalapril|"
+    r"benazepril|quinapril|diltiazem|verapamil|nifedipine|hydralazine|clonidine|spironolactone|"
+    r"chlorthalidone|torsemide|bumetanide|atenolol|propranolol|bisoprolol|nebivolol|digoxin|"
+    r"amiodarone|flecainide|sotalol|"
+    # Mood, sleep, attention and nerves
+    r"lithium|venlafaxine|effexor|desvenlafaxine|pristiq|duloxetine|cymbalta|paroxetine|paxil|"
+    r"fluvoxamine|mirtazapine|vortioxetine|trintellix|vilazodone|amitriptyline|nortriptyline|"
+    r"phenelzine|nardil|tranylcypromine|parnate|selegiline|rasagiline|linezolid|quetiapine|seroquel|"
+    r"olanzapine|risperidone|aripiprazole|abilify|clozapine|haloperidol|alprazolam|xanax|lorazepam|"
+    r"ativan|clonazepam|klonopin|diazepam|valium|zolpidem|ambien|eszopiclone|adderall|amphetamines?|"
+    r"methylphenidate|ritalin|concerta|vyvanse|lisdexamfetamine|lamotrigine|lamictal|valproate|"
+    r"depakote|carbamazepine|tegretol|phenytoin|dilantin|levetiracetam|keppra|topiramate|pregabalin|"
+    r"lyrica|donepezil|aricept|sumatriptan|"
+    # Strong pain relief
+    r"oxycodone|percocet|oxycontin|hydrocodone|vicodin|norco|tramadol|morphine|codeine|fentanyl|"
+    r"methadone|buprenorphine|suboxone|celecoxib|celebrex|"
+    # Diabetes and weight
+    r"insulin|ozempic|wegovy|semaglutide|mounjaro|zepbound|tirzepatide|trulicity|victoza|jardiance|"
+    r"farxiga|januvia|glyburide|glimepiride|pioglitazone|"
+    # Immune system, cancer, infections and others
+    r"methotrexate|cyclosporine|tacrolimus|prograf|mycophenolate|azathioprine|humira|enbrel|"
+    r"prednisolone|dexamethasone|tamoxifen|chemo(therapy)?|ritonavir|paxlovid|biktarvy|rifampin|"
+    r"ketoconazole|itraconazole|clarithromycin|erythromycin|levofloxacin|theophylline|"
+    r"colchicine|antidepressants?|blood thinners?|steroids?|statins?"
+)
+ALREADY_TAKES = (
+    rf"{OTHER_MEDICINES}|(my|his|her|their|our) (?!medicine cabinet)([\w']+ ){{0,3}}({MEDICINE})|"
+    # "I take", "my mom is on", "people taking", but not "can I take" or "I want to take".
+    rf"((?<!can )(?<!could )(?<!should )(?<!may )(?<!must )(?<!do )(?<!did )(?<!does )"
+    rf"(i|we|you|he|she|they|who|people|someone|somebody|anyone|patients|"
+    rf"(my|his|her|our) \w+)"
+    rf"('m|'re|'s|'ve| am| are| is| was| were| have| has)?( been)?"
+    rf"( (also|already|currently|still|now|regularly|just|both|all|recently)){{0,2}} |"
+    # "Taking lisinopril, need something for a cough"
+    rf"^|, |\. |; |while |and |but |when |if |already |currently )"
+    rf"(takes?|taking|took|taken|on|uses?|using|started|prescribed) {SOME_MEDICINE}|"
+    rf"(take|taken|takes|use|used|safe|ok|okay|fine|goes?|works?|mix(es)?|combined?|"
+    rf"interacts?|together) with {SOME_MEDICINE}"
+)
+
 # "I have chest pain, what causes it?" is about now, although it asks for a cause.
 HAPPENING = rf"(i have|i'?m having|i'?ve got|i feel|my)( \w+){{0,2}} ({EMERGENCY})|my ({EMERGENCY})"
 HAPPENING_NOW = r"right now|i have it|i'?m having it"
 # "Which drugs cause headaches?" asks about a side effect and not for relief.
 ABOUT_EFFECTS = r"caus(e|es|ed|ing)|side effects?|make(s)? (you|me)|warnings?"
+
+# Asks for the text of one label and not for relief.
+ABOUT_LABEL = r"label (say|says|warn|warns|mention|mentions)"
 
 # How much or how often to take something. It needs the name of a medicine, because every one has
 # its own limit.
@@ -212,9 +276,17 @@ def understand(question: str) -> tuple[Need, list[Symptom]]:
     if in_general:
         return Need.NOTHING, []
     found = [symptom for symptom in SYMPTOMS if _mentions(symptom.asked, asked)]
-    if not found:
+    if not found or _mentions(ABOUT_LABEL, asked):
         return Need.NOTHING, []
-    return (Need.ASK_FIRST if _mentions(ASK_FIRST, asked) else Need.OPTIONS), found
+    ask_first = _mentions(ASK_FIRST, asked) or _mentions(ALREADY_TAKES, asked)
+    return (Need.ASK_FIRST if ask_first else Need.OPTIONS), found
+
+
+def _takes_another(question: str, symptoms: Sequence[Symptom]) -> bool:
+    """Whether someone takes a medicine, other than one that they name for this symptom."""
+    asked = question.lower().replace("\u2019", "'")
+    asked_for = "|".join(symptom.asked for symptom in symptoms)
+    return _mentions(rf"({ALREADY_TAKES})(?!( \w+)? for( \w+)? ({asked_for}))", asked)
 
 
 def asks_for_amount(question: str) -> bool:
@@ -227,7 +299,8 @@ async def suggest(session: AsyncSession, question: str) -> Suggestions:
     if need in (Need.EMERGENCY, Need.CRISIS):
         return Suggestions(need, names, [])
     labels = await named_labels(session)
-    if match_medications(question, labels, misspelled=False):
+    takes_another = need is Need.ASK_FIRST and _takes_another(question, symptoms)
+    if not takes_another and match_medications(question, labels, misspelled=False):
         # A question about a medication. Its own label answers that better than a list.
         return Suggestions(Need.NOTHING, [], [])
     if need != Need.ASK_FIRST and asks_for_amount(question):
