@@ -269,6 +269,10 @@ uv run ruff check . && uv run mypy
 uv run pytest                        # needs Docker
 uv run pytest -m "not integration"   # quick, no Docker
 cd frontend && pnpm lint && pnpm typecheck && pnpm test
+
+# In a real browser, with made-up labels and without a key. Needs Docker.
+pnpm exec playwright install --only-shell chromium   # once
+pnpm build && pnpm test:browser
 ```
 
 ## Data
