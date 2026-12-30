@@ -9,13 +9,21 @@ import httpx
 import pytest
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import selectinload, undefer
 
 from rxassist_core.cli import read_set_ids
 from rxassist_core.ingestion import LabelIngestor, Status
-from rxassist_core.models import IngestionAttempt, Label, LabelVersion, Medication, Product, Section
+from rxassist_core.models import (
+    IngestionAttempt,
+    Label,
+    LabelVersion,
+    Medication,
+    Product,
+    ProductMedication,
+    Section,
+)
 from rxassist_core.sources.dailymed import DailyMed
 from rxassist_core.sources.http import SourceClient
 from rxassist_core.sources.rxnorm import RxNorm
@@ -229,3 +237,37 @@ def test_the_listed_substance_wins_over_its_moiety_also_for_a_stored_label(
     assert run(database, sources, use) == [{"examplamine", "testazide"}, {"examplamine"}]
     sources.ingredients["SALT000001"] = ("103", "examplamine salt")
     assert run(database, sources, use) == [{"examplamine salt", "testazide"}, {"examplamine"}]
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize("parser_change", ["finds more products", "finds fewer products"])
+def test_a_stored_label_that_the_parser_reads_differently_is_reported(
+    database: str, sources: FakeSources, parser_change: str
+) -> None:
+    async def use(
+        ingestor: LabelIngestor, session: AsyncSession
+    ) -> tuple[str, str | None, list[str], list[str]]:
+        await ingestor.ingest_version(SET_ID)
+        first, second = (await session.scalars(select(Product).order_by(Product.position))).all()
+        if parser_change == "finds more products":
+            await session.execute(
+                delete(ProductMedication).where(ProductMedication.product_id == second.id)
+            )
+            await session.execute(delete(Product).where(Product.id == second.id))
+        else:
+            session.add(
+                Product(
+                    label_version_id=first.label_version_id, position=3, name="Extra", routes=[]
+                )
+            )
+        await session.commit()
+        names = select(Product.name).order_by(Product.position)
+        before = list(await session.scalars(names))
+        await session.commit()
+        result = await ingestor.ingest_version(SET_ID)
+        return result.status, result.error, before, list(await session.scalars(names))
+
+    status, error, before, after = run(database, sources, use)
+    assert status == "failed"
+    assert "rxassist-reparse" in (error or "")
+    assert after == before

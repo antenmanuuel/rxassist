@@ -186,6 +186,12 @@ async def _refresh_medications(
         .options(selectinload(Product.medications))
     )
     by_position = {product.position: product for product in stored}
+    if len(by_position) != len(label.products):
+        # The document is the same, so the parser was fixed after this version was stored.
+        raise LabelConflictError(
+            f"Version {label.version} is stored with {len(by_position)} products, but the parser "
+            f"now finds {len(label.products)}. Run rxassist-reparse"
+        )
     changed = False
     for position, product in enumerate(label.products, start=1):
         found = _medications_in(product, medications)
